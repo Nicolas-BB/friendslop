@@ -11,6 +11,8 @@ extends CharacterBody3D
 signal menu_asked
 
 const WALK_SPEED := 4.5
+## While holding a fallen friend, who would slip from the hands of who walks faster.
+const CARRY_SPEED := 2.2
 const GROUND_ACCELERATION := 30.0
 const AIR_ACCELERATION := 8.0
 const JUMP_SPEED := 4.5
@@ -51,6 +53,7 @@ var look_rotation := Vector3.ZERO:
 @onready var head: Node3D = $Head
 @onready var _fall: PlayerFall = $Fall
 @onready var _shove: PlayerShove = $Shove
+@onready var _grabber: Grabber = %Grabber
 @onready var _operator: CameraOperator = $CameraOperator
 @onready var _viewer: ClipViewer = $ClipViewer
 @onready var _editing: EditingScreen = $EditingScreen
@@ -121,7 +124,8 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, look_rotation.y)
 	var acceleration := GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
-	horizontal = horizontal.move_toward(direction * WALK_SPEED, acceleration * delta)
+	var speed := CARRY_SPEED if _grabber.get_held_body() != null else WALK_SPEED
+	horizontal = horizontal.move_toward(direction * speed, acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	_shove.step()

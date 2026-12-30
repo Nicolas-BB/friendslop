@@ -9,6 +9,8 @@ extends Node
 
 ## Host only: a prop hit the player of another PC, who has to fall there.
 signal knocked
+## Host only: someone threw the fallen player of another PC, who has to fly there.
+signal thrown(direction: Vector3)
 
 enum State { STANDING, FALLEN, RISING }
 
@@ -35,12 +37,17 @@ const MAX_FLIGHT_TIME := 2.0
 ## Who walks against a landed body drags it this fast, when this close to one of its parts.
 const DRAG_SPEED := 1.2
 const DRAG_DISTANCE := 0.5
+## How fast a friend throws the body (K1-A). A light prop flies at 9.
+const THROWN_SPEED := 5.0
+## A thrown body goes through who is this close to it, or it would hit who threw it.
+const THROWER_DISTANCE := 1.8
 
 var state := State.STANDING
 ## True from the start of the fall until the body lands. Only then it hits the others: a
 ## body lying on the floor knocks nobody down (X1-A), and is heavy to push (X2-A).
 var is_flying := false
 var _time := 0.0
+var _flight_time := 0.0
 var _ragdoll: Ragdoll
 var _last_vertical_speed := 0.0
 ## Where the head was when the player started to get up, in the space of the player.
@@ -71,6 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	_flight_time += delta
 	match state:
 		State.STANDING:
 			var landed_hard := _player.is_on_floor() and _last_vertical_speed < -LANDING_SPEED
@@ -100,11 +108,38 @@ func get_pose() -> Array[Transform3D]:
 	return _ragdoll.get_pose()
 
 
+## A part of the fallen body, or null when not fallen.
+func get_part(index: int) -> RigidBody3D:
+	if _ragdoll == null or index < 0 or index >= _ragdoll.parts.size():
+		return null
+	return _ragdoll.parts[index]
+
+
+## A friend who held the body threw it to [param direction]. It flies again, so it can knock
+## someone down.
+func be_thrown(direction: Vector3) -> void:
+	if not _player.is_local:
+		if multiplayer.is_server():
+			thrown.emit(direction)
+		return
+	if state != State.FALLEN:
+		return
+	is_flying = true
+	_flight_time = 0.0
+	for other in _player.others:
+		var gap := _ragdoll.parts[0].global_position - other.position
+		if Vector2(gap.x, gap.z).length() > THROWER_DISTANCE:
+			for part in _ragdoll.parts:
+				part.remove_collision_exception_with(other)
+	_ragdoll.throw(direction * THROWN_SPEED)
+
+
 ## Shows a player of another PC on the floor.
 func show_fallen(pose: Array[Transform3D]) -> void:
 	if state == State.STANDING:
 		state = State.FALLEN
 		_ragdoll = RAGDOLL_SCENE.instantiate()
+		_ragdoll.fall = self
 		_ragdoll.become_copy(pose)
 		_player.get_parent().add_child(_ragdoll)
 		_collision.disabled = true
@@ -132,6 +167,7 @@ func fall() -> void:
 	state = State.FALLEN
 	is_flying = true
 	_time = 0.0
+	_flight_time = 0.0
 	_grabber.release()
 	_hands.visible = false
 
@@ -141,6 +177,7 @@ func fall() -> void:
 		direction = Vector3.FORWARD.rotated(Vector3.UP, _player.look_rotation.y)
 	var spin := Vector3.UP.cross(direction.normalized()) * TOPPLE_SPEED
 	_ragdoll = RAGDOLL_SCENE.instantiate()
+	_ragdoll.fall = self
 	_ragdoll.position = _player.global_position
 	_player.get_parent().add_child(_ragdoll)
 	_ragdoll.start(_body.get_parts(), _player.velocity, spin, _player.global_position)
@@ -189,7 +226,7 @@ func _follow_ragdoll() -> void:
 
 func _check_landing() -> void:
 	var is_slow := _player.velocity.length() < LANDED_SPEED
-	if _time < MIN_FLIGHT_TIME or (not is_slow and _time < MAX_FLIGHT_TIME):
+	if _flight_time < MIN_FLIGHT_TIME or (not is_slow and _flight_time < MAX_FLIGHT_TIME):
 		return
 	is_flying = false
 	# The others would sweep the body away at the speed of their walk.
@@ -202,7 +239,9 @@ func _check_landing() -> void:
 func _get_dragged() -> void:
 	for other in _player.others:
 		var walk := Vector3(other.velocity.x, 0.0, other.velocity.z)
-		if other.is_standing() and _is_touching(other):
+		# Who holds the body already pulls it.
+		var is_holding := (other.get_node("%Grabber") as Grabber).get_held_body() == _ragdoll
+		if other.is_standing() and not is_holding and _is_touching(other):
 			_ragdoll.drag(walk.limit_length(DRAG_SPEED))
 
 

@@ -93,3 +93,6 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | W6 | O corpo caído bate nos outros jogadores: dá para correr, se jogar com `F` e derrubar alguém. |
 | X1-A | Um corpo parado no chão nunca derruba quem anda por cima. Só derruba enquanto está caindo ou deslizando do tombo. |
 | X2-A | O corpo caído é pesado: quem anda contra ele o empurra devagar. |
+| K1-A | O amigo caído pode ser arremessado com o botão direito, mais fraco que um objeto. O corpo arremessado pode derrubar os outros. |
+| K2-A | O amigo caído é agarrado pela parte em que se mira: cabeça, tronco, braço ou perna. |
+| K3-A | Mais de um jogador pode agarrar o mesmo amigo. |

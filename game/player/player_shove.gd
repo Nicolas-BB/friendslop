@@ -19,6 +19,8 @@ const JUMP_SPEED := 3.8
 ## Just toppling over next to someone stays below it.
 const BODY_DISTANCE := 0.85
 const BODY_SPEED := 2.8
+## The middle of the head, seen from the neck.
+const HEAD_MIDDLE := Vector3(0.0, 0.32, 0.0)
 ## How much of the speed of the other one the fallen body takes.
 const KNOCK_CARRY := 0.8
 ## How fast two players inside each other are pushed apart: meters per second for each meter
@@ -68,8 +70,13 @@ func _is_hit_by_body(other: Player) -> bool:
 	var fall: PlayerFall = other.get_node("Fall")
 	if not fall.is_flying:
 		return false
+	var points: Array[Vector3] = []
 	for part in fall.get_pose():
-		var gap := _player.position - part.origin
+		points.append(part.origin)
+	# The head is so big that it touches while the neck is still far.
+	points.append(fall.get_part(1).global_transform * HEAD_MIDDLE)
+	for point in points:
+		var gap := _player.position - point
 		if gap.y > 0.0 or gap.y < -BODY_HEIGHT:
 			continue
 		gap.y = 0.0

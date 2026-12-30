@@ -3,6 +3,9 @@ extends RayCast3D
 ## Grabs the prop in the middle of the screen and holds it with an invisible spring (F2-A).
 ## The prop stays a free physics body: it swings, bumps into things and has weight.
 ## In a match only the host pulls the props (R1-A); [RoomSync] tells it what the others hold.
+##
+## A fallen friend is grabbed by any part of the body (W3-A, K2-A), and by more than one
+## player (K3-A). The PC of who fell pulls the body, because the fall is worked out there.
 
 ## The player of this PC grabbed a prop by this point, in the space of the prop.
 signal grabbed(prop: RigidBody3D, point: Vector3)
@@ -31,6 +34,11 @@ const MAX_FORCE := 120.0
 const HELD_ANGULAR_DAMP := 4.0
 ## The prop slips from the hands when it gets this far from [constant HOLD_POINT].
 const MAX_STRETCH := 2.0
+## The same for a fallen friend. One player drags the body, and two can lift it. The spring
+## feels this mass in any part, because the rest of the body comes along with it.
+const BODY_FORCE := 170.0
+const BODY_FELT_MASS := 10.0
+const BODY_MAX_STRETCH := 2.5
 const THROW_SPEED := 9.0
 ## Limits the throw of heavy props, so they fall close.
 const MAX_THROW_IMPULSE := 30.0
@@ -46,7 +54,7 @@ var held: RigidBody3D
 ## Half the width of the held prop.
 var held_radius := 0.0
 ## The grabbed point, in the space of the prop.
-var _grab_point: Vector3
+var grab_point: Vector3
 var _was_drinking := false
 var _last_mouth_position: Vector3
 var _released: Array[RigidBody3D] = []
@@ -78,10 +86,13 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(held):
 		held = null
 		return
+	if get_held_body() != null:
+		_pull_body()
+		return
 	if not multiplayer.is_server():
 		return
 
-	var arm := held.global_basis * _grab_point
+	var arm := held.global_basis * grab_point
 	var hold_position := global_transform * HOLD_POINT
 	if held is Camcorder:
 		var hold: Transform3D = held.get_hold_transform(global_transform)
@@ -134,10 +145,18 @@ func uses_one_hand() -> bool:
 	return is_holding_near() and held_radius < SMALL_RADIUS
 
 
+## The fallen friend being held, or null.
+func get_held_body() -> Ragdoll:
+	return held.get_parent() as Ragdoll if held != null else null
+
+
 func grab() -> void:
 	force_raycast_update()
 	var prop := get_collider() as RigidBody3D
 	if held != null or prop == null:
+		return
+	var body := prop.get_parent() as Ragdoll
+	if body != null and body.fall.is_flying:
 		return
 	var point := prop.to_local(get_collision_point())
 	hold(prop, point)
@@ -149,7 +168,7 @@ func hold(prop: RigidBody3D, point: Vector3) -> void:
 	held = prop
 	# The camcorder and the light props are held by the middle; crates hang from the grabbed point.
 	var by_the_middle := prop is Camcorder or is_holding_near()
-	_grab_point = Vector3.ZERO if by_the_middle else point
+	grab_point = Vector3.ZERO if by_the_middle else point
 	var mesh := prop.get_node_or_null("Mesh") as MeshInstance3D
 	held_radius = mesh.get_aabb().get_shortest_axis_size() / 2.0 if mesh != null else 0.0
 	var holders: int = prop.get_meta(HOLDERS_META, 0)
@@ -157,6 +176,10 @@ func hold(prop: RigidBody3D, point: Vector3) -> void:
 		prop.set_meta(FREE_DAMP_META, prop.angular_damp)
 	prop.set_meta(HOLDERS_META, holders + 1)
 	prop.angular_damp = HELD_ANGULAR_DAMP
+	if get_held_body() != null:
+		# The body goes away when the friend gets up. What it touches is up to [PlayerFall].
+		prop.tree_exiting.connect(release)
+		return
 	# Without this, the player could stand on the held prop and fly.
 	_released.erase(prop)
 	_player.add_collision_exception_with(prop)
@@ -179,7 +202,12 @@ func throw_to(direction: Vector3) -> void:
 	if held == null:
 		return
 	var prop := held
+	var body := get_held_body()
 	_open_hands(false)
+	if body != null:
+		body.fall.be_thrown(direction)
+		let_go.emit(direction)
+		return
 	# On the other PCs this does nothing: the prop is a copy, and the host throws the real one.
 	var impulse := minf(prop.mass * THROW_SPEED, MAX_THROW_IMPULSE)
 	prop.apply_central_impulse(direction * impulse)
@@ -192,7 +220,9 @@ func _open_hands(is_clear: bool) -> void:
 		held.set_meta(HOLDERS_META, holders)
 		if holders == 0:
 			held.angular_damp = held.get_meta(FREE_DAMP_META)
-		if is_clear:
+		if get_held_body() != null:
+			held.tree_exiting.disconnect(release)
+		elif is_clear:
 			_make_solid(held)
 		else:
 			_released.append(held)
@@ -213,6 +243,25 @@ func _restore_collisions() -> void:
 func _make_solid(prop: RigidBody3D) -> void:
 	_player.remove_collision_exception_with(prop)
 	prop.remove_collision_exception_with(_player)
+
+
+func _pull_body() -> void:
+	var arm := held.global_basis * grab_point
+	var stretch := global_transform * HOLD_POINT - (held.global_position + arm)
+	if held.freeze:
+		# Only a copy: the PC of who fell pulls the real body. Who holds it feels it slip.
+		if _player.is_local and stretch.length() > BODY_MAX_STRETCH:
+			release()
+		return
+	# Just thrown: the message that the hands opened is still on the way.
+	if get_held_body().fall.is_flying:
+		return
+	var point_velocity := held.linear_velocity + held.angular_velocity.cross(arm)
+	var relative_velocity := point_velocity - _player.velocity
+	var acceleration := stretch * SPRING_STIFFNESS - relative_velocity * SPRING_DAMPING
+	var force := (acceleration - held.get_gravity()) * BODY_FELT_MASS
+	held.sleeping = false
+	held.apply_force(force.limit_length(BODY_FORCE), arm)
 
 
 ## A second spring, which turns the held prop to [param target]. It wobbles too.

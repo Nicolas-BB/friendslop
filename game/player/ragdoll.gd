@@ -7,6 +7,9 @@ extends Node3D
 ## How fast [method drag] gives the speed that is missing, in times per second.
 const DRAG_RATE := 30.0
 
+## Whose body this is.
+var fall: PlayerFall
+
 ## The parts in the order of [method BodySway.get_parts].
 @onready
 var parts: Array[RigidBody3D] = [$Torso, $HeadBall, $LeftArm, $RightArm, $LeftLeg, $RightLeg]
@@ -46,6 +49,12 @@ func drag(velocity: Vector3) -> void:
 		return
 	for part in parts:
 		part.apply_central_force(missing * DRAG_RATE * part.mass)
+
+
+## Gives [param velocity] to the whole body, on top of the one it has.
+func throw(velocity: Vector3) -> void:
+	for part in parts:
+		part.apply_central_impulse(velocity * part.mass)
 
 
 ## Starts from the pose and the speed the player had. [param spin] makes the body topple

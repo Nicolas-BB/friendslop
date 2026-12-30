@@ -22,8 +22,8 @@ Por enquanto, a filmadora e o computador só funcionam com **uma pessoa** na sal
 | Andar | W A S D |
 | Olhar | Mouse |
 | Pular | Espaço |
-| Pegar um objeto | Segurar o botão esquerdo do mouse |
-| Arremessar o objeto | Botão direito, sem soltar o esquerdo |
+| Pegar um objeto ou um amigo caído | Segurar o botão esquerdo do mouse |
+| Arremessar o que está na mão | Botão direito, sem soltar o esquerdo |
 | Se jogar no chão e levantar | F |
 | Beber, com a lata na mão | Segurar Q |
 | Gravar, com a filmadora | E |
