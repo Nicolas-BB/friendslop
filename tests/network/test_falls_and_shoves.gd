@@ -98,7 +98,9 @@ func test_walking_against_a_body_on_the_floor_pushes_it(
 	assert_true(walker.is_standing())
 	var to := _get_fall(fallen).get_pose()[0].origin
 	assert_gt(to.distance_to(from), 1.0, "goes along")
-	assert_lt(to.x, walker.position.x + 1.0, "the walker does not leave it behind")
+	# On the PC of who fell, where the push happens. With lag, the real walker is ahead.
+	var pusher := get_host_on_guest() if params[0] else get_guest_on_host()
+	assert_lt(to.x, pusher.position.x + 0.8, "the walker does not leave it behind")
 	assert_lt(fastest, 9.0, "is not thrown away")
 
 
