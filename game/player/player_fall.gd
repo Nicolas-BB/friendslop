@@ -1,0 +1,166 @@
+class_name PlayerFall
+extends Node
+## Turns the player into a rag doll and back (T4-C). They fall with a key, with a hard hit
+## from a prop or landing from high up (Q1-A, Q2-B), see from the rolling head (Q3-A) and
+## get up with the same key (Q4-B).
+
+enum State { STANDING, FALLEN, RISING }
+
+const RAGDOLL_SCENE := preload("res://game/player/ragdoll.tscn")
+## The least time on the floor before getting up, and how long getting up takes, in seconds.
+const MIN_FALLEN_TIME := 1.0
+const RISE_TIME := 0.5
+## A prop knocks the player down when it is both fast (m/s) and has enough mass × speed.
+## With these values a thrown crate does it, but the ball and the can do not.
+const HIT_MIN_SPEED := 4.0
+const HIT_MIN_MOMENTUM := 8.0
+## Landing faster than this knocks down: about 2.3 m of fall. A normal jump lands at 4.5.
+const LANDING_SPEED := 6.5
+## How fast the body topples when it falls, in radians per second.
+const TOPPLE_SPEED := 2.5
+## The eyes, seen from the neck.
+const EYES := Vector3(0.0, 0.46, 0.0)
+const FLOOR_MASK := 5
+
+var state := State.STANDING
+var _time := 0.0
+var _ragdoll: Ragdoll
+var _last_vertical_speed := 0.0
+## Where the head was when the player started to get up, in the space of the player.
+var _rise_from: Transform3D
+var _standing_head_position: Vector3
+
+@onready var _player: Player = owner
+@onready var _collision: CollisionShape3D = owner.get_node("Collision")
+@onready var _head: Node3D = owner.get_node("Head")
+@onready var _body: BodySway = owner.get_node("Body")
+@onready var _grabber: Grabber = owner.get_node("%Grabber")
+@onready var _hands: Node3D = owner.get_node("%Hands")
+@onready var _hurtbox: Area3D = owner.get_node("Hurtbox")
+
+
+func _ready() -> void:
+	_standing_head_position = _head.position
+	_hurtbox.body_entered.connect(_on_prop_near)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("fall"):
+		if state == State.STANDING:
+			fall()
+		elif state == State.FALLEN and _time >= MIN_FALLEN_TIME:
+			rise()
+
+
+func _physics_process(delta: float) -> void:
+	_time += delta
+	match state:
+		State.STANDING:
+			var landed_hard := _player.is_on_floor() and _last_vertical_speed < -LANDING_SPEED
+			_last_vertical_speed = _player.velocity.y
+			if landed_hard:
+				fall()
+		State.FALLEN:
+			_follow_ragdoll()
+		State.RISING:
+			_lift_head()
+
+
+func fall() -> void:
+	if state != State.STANDING:
+		return
+	state = State.FALLEN
+	_time = 0.0
+	_grabber.release()
+	_hands.visible = false
+
+	# Topples to where the player was going, or to where they were looking.
+	var direction := Vector3(_player.velocity.x, 0.0, _player.velocity.z)
+	if direction.length() < 0.5:
+		direction = Vector3.FORWARD.rotated(Vector3.UP, _player.look_rotation.y)
+	var spin := Vector3.UP.cross(direction.normalized()) * TOPPLE_SPEED
+	_ragdoll = RAGDOLL_SCENE.instantiate()
+	_ragdoll.position = _player.global_position
+	_player.get_parent().add_child(_ragdoll)
+	_ragdoll.start(_body.get_parts(), _player.velocity, spin, _player.global_position)
+
+	_player.velocity = Vector3.ZERO
+	_player.set_physics_process(false)
+	_collision.disabled = true
+	_body.set_physics_process(false)
+	# Now the head moves with the physics, so it needs the interpolation that the mouse avoids.
+	_head.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	_follow_ragdoll()
+	_head.reset_physics_interpolation()
+
+
+func rise() -> void:
+	if state != State.FALLEN:
+		return
+	state = State.RISING
+	_time = 0.0
+	var torso := _ragdoll.parts[0].global_transform
+	var head_transform := _head.global_transform
+	_player.global_position = _find_floor(torso * Vector3(0.0, 0.17, 0.0))
+	_player.look_rotation = Vector3(0.0, _facing(head_transform.basis), 0.0)
+	_rise_from = _player.global_transform.affine_inverse() * head_transform
+	_last_vertical_speed = 0.0
+	_ragdoll.queue_free()
+	_ragdoll = null
+
+	_collision.disabled = false
+	_player.set_physics_process(true)
+	_body.set_physics_process(true)
+	_body.stand_up_from(torso.basis)
+	_head.transform = _rise_from
+	_player.reset_physics_interpolation()
+
+
+func _follow_ragdoll() -> void:
+	_body.follow(_ragdoll)
+	var neck := _ragdoll.parts[1].global_transform
+	_head.global_transform = Transform3D(neck.basis, neck * EYES)
+
+
+func _lift_head() -> void:
+	var standing := Transform3D(Basis.from_euler(_player.look_rotation), _standing_head_position)
+	var progress := smoothstep(0.0, 1.0, _time / RISE_TIME)
+	_head.transform = _rise_from.interpolate_with(standing, progress)
+	if _time < RISE_TIME:
+		return
+	state = State.STANDING
+	_hands.visible = true
+	_head.position = _standing_head_position
+	_player.look_rotation = _player.look_rotation
+	_head.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+## The floor, or the prop, under the fallen body.
+func _find_floor(from: Vector3) -> Vector3:
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 5.0, FLOOR_MASK)
+	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position if hit else from
+
+
+## The yaw of where the fallen head looks, or the last one when it looks up or down.
+func _facing(basis: Basis) -> float:
+	var forward := -basis.z
+	if Vector2(forward.x, forward.z).length() < 0.3:
+		return _player.look_rotation.y
+	return atan2(-forward.x, -forward.z)
+
+
+## The hurtbox is bigger than the player, so it sees the props just before they hit.
+func _on_prop_near(body: Node3D) -> void:
+	var prop := body as RigidBody3D
+	if state != State.STANDING or prop == null:
+		return
+	# The prop being held, or just released, never counts.
+	if prop in _player.get_collision_exceptions():
+		return
+	var closest := _player.global_position
+	closest.y = clampf(prop.global_position.y, closest.y, closest.y + 1.5)
+	var hit_speed := prop.linear_velocity.dot((closest - prop.global_position).normalized())
+	if hit_speed >= HIT_MIN_SPEED and hit_speed * prop.mass >= HIT_MIN_MOMENTUM:
+		# The physics is busy during this signal: bodies can only be created after it.
+		fall.call_deferred()

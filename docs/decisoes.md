@@ -1,0 +1,70 @@
+# Decisões
+
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. Todas são de 2026-12-30.
+
+## Base do jogo
+
+| Código | Decisão |
+|---|---|
+| D1-A | O objetivo é aprender e jogar com amigos. |
+| D2-A | Godot com GDScript. |
+| D3-B | A gravação é um replay: o jogo anota onde tudo estava e reencena depois. |
+| D4-B | O editor tem espaços de roteiro para encaixar cenas. |
+| D5-A | Primeiro um protótipo para um jogador; o multiplayer vem depois. |
+
+## Jogador e física
+
+| Código | Decisão |
+|---|---|
+| P1-A | Primeira pessoa. |
+| F1-A | Física por cima: o controle é firme, e o corpo e as mãos balançam. |
+| F2-A | Objetos segurados por uma mola invisível. |
+| T4-C | O caos vem dos objetos com física e do tombo do boneco. |
+| Q1-A | `F` derruba o próprio boneco. |
+| Q2-B | Pancada forte de objeto e queda alta também derrubam. |
+| Q3-A | Durante o tombo, a visão é a da cabeça rolando. |
+| Q4-B | Levanta com `F` de novo, depois de pelo menos 1 segundo no chão. |
+| O1-A | Objetos leves ficam perto das mãos; as caixas ficam longe, para não tapar a visão. |
+
+## Filmadora
+
+| Código | Decisão |
+|---|---|
+| P3 | Quem atua são os próprios jogadores. Sozinho, o jogador usa o tripé. |
+| P4-A | Trechos de até 10 segundos, no máximo 6. |
+| T1-A | A gravação começa com uma contagem de 3 segundos. |
+| T2-A | Sem telinha de enquadramento durante a cena. |
+| T3-A | Grava na mão e no tripé. |
+| C1-A | A filmadora é um objeto com física, como os outros. |
+| C2-A | O tripé é embutido: abre e fecha. |
+| C3-A | O tripé pode tombar e continua gravando. |
+| C4-B | Para aos 10 segundos ou apertando gravar de novo. |
+| C5-B | A contagem vale só fora da mão; na mão, grava na hora. |
+| C6 | Teclas: `E` grava, `T` abre e fecha o tripé, `C` olha pela câmera. |
+| V1-A | Os trechos são assistidos na própria filmadora, em tela cheia. |
+| V2-A | Dá para apagar um trecho enquanto assiste. |
+| V3-A | `R` abre os trechos. |
+
+## Comercial
+
+| Código | Decisão |
+|---|---|
+| P2-A | Roteiro: mostrar o produto, alguém bebendo, algo dando errado. |
+| P5-A | Sem nota do cliente por enquanto. |
+| M1-A | A montagem é feita num computador da agência. |
+| M2-A | O trecho entra inteiro na cena. |
+| M3-A | Há um gesto de beber: segurar `Q` com a lata na mão. |
+| N1-A | Produto "Refrigerante Bubbly", da "Bubbly Beverages". Só para o protótipo: existe uma marca real chamada *Bubly*. |
+| N2-B | O comercial termina com uma tela com o nome do produto. |
+| N3-A | Só dá para assistir com as 3 cenas preenchidas. |
+
+## Projeto e rede
+
+| Código | Decisão |
+|---|---|
+| G1-A | Repositório privado `friendslop`, na conta `Nicolas-BB`. |
+| G2-A | O jogo continua a partir do protótipo. |
+| G3-B | A lista de tarefas fica em [afazeres.md](afazeres.md), e não no Linear. |
+| R1-A | O anfitrião decide onde os objetos estão. |
+| R2-A | Os amigos entram numa lista de partidas achadas na rede local; o IP digitado fica como alternativa. |
+| R3-A | Até 4 jogadores. |

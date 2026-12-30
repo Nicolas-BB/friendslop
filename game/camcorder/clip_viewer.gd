@@ -1,0 +1,105 @@
+class_name ClipViewer
+extends CanvasLayer
+## Shows the clips of a camcorder on the full screen, one at a time and repeating (V1-A),
+## and erases the bad ones (V2-A).
+
+var _recorder: Recorder
+var _index := 0
+var _time := 0.0
+## Erasing asks for the key twice, because it cannot be undone.
+var _confirming_erase := false
+
+@onready var _stage: ClipStage = $Screen/Viewport/Stage
+@onready var _title: Label = $Title
+@onready var _help: Label = $Help
+@onready var _progress: ProgressBar = $Progress
+@onready var _player: Player = owner
+
+
+func _ready() -> void:
+	close()
+
+
+func _process(delta: float) -> void:
+	var length := _recorder.clips[_index].get_length()
+	_time = fmod(_time + delta, length)
+	_stage.show_time(_time)
+	_progress.value = _time / length
+
+
+func _physics_process(_delta: float) -> void:
+	# Someone knocked the player down while they were watching.
+	if not _player.is_standing():
+		close()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# The mouse buttons still hold the camcorder, and Esc still frees the mouse.
+	if event is InputEventMouseButton or event.is_action("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("watch_clips"):
+		close()
+	elif event.is_action_pressed("move_left"):
+		_show_clip(_index - 1)
+	elif event.is_action_pressed("move_right"):
+		_show_clip(_index + 1)
+	elif event.is_action_pressed("erase_clip"):
+		_erase()
+
+
+func is_open() -> bool:
+	return visible
+
+
+## Starts with the newest clip, the one the player wants to check.
+func open(recorder: Recorder) -> void:
+	_recorder = recorder
+	_set_active(true)
+	_show_clip(recorder.clips.size() - 1)
+
+
+func close() -> void:
+	_set_active(false)
+
+
+func _set_active(active: bool) -> void:
+	visible = active
+	set_process(active)
+	set_physics_process(active)
+	set_process_unhandled_input(active)
+	# The real scene is covered, so drawing it would be a waste.
+	get_viewport().disable_3d = active
+	$Screen/Viewport.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+	)
+
+
+func _show_clip(index: int) -> void:
+	_index = wrapi(index, 0, _recorder.clips.size())
+	_time = 0.0
+	_confirming_erase = false
+	_stage.load_clip(_recorder.clips[_index], _player.get_world_3d().environment)
+	_update_texts()
+
+
+func _erase() -> void:
+	if not _confirming_erase:
+		_confirming_erase = true
+		_update_texts()
+		return
+	_recorder.clips.remove_at(_index)
+	if _recorder.clips.is_empty():
+		close()
+	else:
+		_show_clip(mini(_index, _recorder.clips.size() - 1))
+
+
+func _update_texts() -> void:
+	var length := _recorder.clips[_index].get_length()
+	_title.text = "Trecho %d de %d  ·  %.1f s" % [_index + 1, _recorder.clips.size(), length]
+	_title.text = _title.text.replace(".", ",")
+	if _confirming_erase:
+		_help.text = "Apagar este trecho?  X: apagar de vez   A / D: cancelar"
+	else:
+		_help.text = "A / D: trocar de trecho   X: apagar   R: fechar"

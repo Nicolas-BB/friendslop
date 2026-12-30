@@ -1,0 +1,26 @@
+# friendslop — instruções para agentes
+
+Jogo cooperativo em que funcionários atrapalhados de uma agência filmam o caos de uma missão e montam um comercial para o cliente. `friendslop` é um nome provisório. Godot 4.8, GDScript, renderizador Compatibility, física Jolt.
+Repo: `Nicolas-BB/friendslop` (privado; remote `git@github-mine:Nicolas-BB/friendslop.git`).
+
+## Fontes da verdade
+- **Decisões:** `docs/decisoes.md`. Não rediscutir o que já foi decidido.
+- **Planejamento:** `docs/afazeres.md` (G3-B). Este projeto não usa o Linear, nem para issues nem para espelhar os docs: é uma exceção à regra global e vale só aqui.
+
+## Fase atual
+O protótipo para um jogador terminou e foi aprovado em 2026-12-30. Agora: **multiplayer**, começando por dois jogadores mexendo no mesmo objeto.
+
+## Como trabalhar com o usuário
+- Siga a skill **`modo-de-trabalho`** e as regras globais do usuário.
+- **Abrir o jogo para o usuário testar** sempre que houver algo novo para ver, sem esperar que ele peça. É uma exceção à regra global de não rodar o servidor de desenvolvimento e vale só aqui.
+
+## Regras do jogo que guiam o código
+- **A física é o elemento central:** bonecos balançam ao andar, inclusive as mãos em primeira pessoa, e os objetos do ambiente são interagíveis.
+- **Os jogadores são os atores:** não há ator controlado pelo computador.
+- **A gravação é um replay** (D3-B), nunca vídeo real. Tudo o que precisa aparecer num trecho entra no grupo `recorded`; o que nunca se move entra no grupo `scenery`.
+- **O anfitrião decide a física dos objetos** (R1-A). Cada PC calcula só o próprio boneco.
+
+## Comandos
+O executável é o `Godot_v4.8-stable_win64_console.exe`.
+- Importar depois de criar arquivos: `<godot> --headless --path . --import`
+- Abrir o jogo: `<godot> --path .`

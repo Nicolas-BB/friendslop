@@ -1,0 +1,149 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://game/camcorder/camcorder.gd" id="camcorder_script"]
+[ext_resource type="Script" path="res://game/camcorder/recorder.gd" id="recorder_script"]
+
+[sub_resource type="StandardMaterial3D" id="light"]
+resource_local_to_scene = true
+albedo_color = Color(0.25, 0.03, 0.03, 1)
+emission = Color(1, 0.05, 0.05, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="light_mesh"]
+radius = 0.022
+height = 0.044
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.13, 0.13, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="gray"]
+albedo_color = Color(0.5, 0.52, 0.58, 1)
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.25, 0.5, 0.75, 1)
+metallic = 0.4
+roughness = 0.15
+
+[sub_resource type="BoxShape3D" id="camera_shape"]
+size = Vector3(0.16, 0.18, 0.3)
+
+[sub_resource type="CylinderShape3D" id="closed_shape"]
+height = 0.24
+radius = 0.04
+
+[sub_resource type="CapsuleShape3D" id="leg_shape"]
+radius = 0.02
+height = 1.1
+
+[sub_resource type="BoxMesh" id="camera_mesh"]
+material = SubResource("gray")
+size = Vector3(0.15, 0.17, 0.24)
+
+[sub_resource type="CylinderMesh" id="barrel_mesh"]
+material = SubResource("dark")
+top_radius = 0.065
+bottom_radius = 0.055
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="glass_mesh"]
+material = SubResource("glass")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.01
+
+[sub_resource type="BoxMesh" id="handle_mesh"]
+material = SubResource("dark")
+size = Vector3(0.04, 0.03, 0.18)
+
+[sub_resource type="CylinderMesh" id="closed_mesh"]
+material = SubResource("dark")
+top_radius = 0.035
+bottom_radius = 0.04
+height = 0.24
+
+[sub_resource type="CapsuleMesh" id="leg_mesh"]
+material = SubResource("dark")
+radius = 0.02
+height = 1.1
+
+[node name="Camcorder" type="RigidBody3D" groups=["camcorder", "recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 2.5
+center_of_mass_mode = 1
+continuous_cd = true
+script = ExtResource("camcorder_script")
+
+[node name="CameraShape" type="CollisionShape3D" parent="."]
+shape = SubResource("camera_shape")
+
+[node name="ClosedShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("closed_shape")
+
+[node name="LegShapeA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.931, 0.365, 0, -0.365, 0.931, 0, -0.59, 0.2)
+shape = SubResource("leg_shape")
+disabled = true
+
+[node name="LegShapeB" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.5, -0.316, 0.806, 0, 0.931, 0.365, -0.866, 0.1825, -0.4655, 0.173, -0.59, -0.1)
+shape = SubResource("leg_shape")
+disabled = true
+
+[node name="LegShapeC" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.5, 0.316, -0.806, 0, 0.931, 0.365, 0.866, 0.1825, -0.4655, -0.173, -0.59, -0.1)
+shape = SubResource("leg_shape")
+disabled = true
+
+[node name="ClosedLegs" type="MeshInstance3D" parent="." groups=["recorded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("closed_mesh")
+
+[node name="OpenLegs" type="Node3D" parent="." groups=["recorded"]]
+visible = false
+
+[node name="LegA" type="MeshInstance3D" parent="OpenLegs"]
+transform = Transform3D(1, 0, 0, 0, 0.931, 0.365, 0, -0.365, 0.931, 0, -0.59, 0.2)
+mesh = SubResource("leg_mesh")
+
+[node name="LegB" type="MeshInstance3D" parent="OpenLegs"]
+transform = Transform3D(-0.5, -0.316, 0.806, 0, 0.931, 0.365, -0.866, 0.1825, -0.4655, 0.173, -0.59, -0.1)
+mesh = SubResource("leg_mesh")
+
+[node name="LegC" type="MeshInstance3D" parent="OpenLegs"]
+transform = Transform3D(-0.5, 0.316, -0.806, 0, 0.931, 0.365, 0.866, 0.1825, -0.4655, -0.173, -0.59, -0.1)
+mesh = SubResource("leg_mesh")
+
+[node name="PanTilt" type="Node3D" parent="." groups=["recorded"]]
+physics_interpolation_mode = 2
+
+[node name="Case" type="MeshInstance3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+mesh = SubResource("camera_mesh")
+
+[node name="Barrel" type="MeshInstance3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.13)
+mesh = SubResource("barrel_mesh")
+
+[node name="Glass" type="MeshInstance3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.17)
+mesh = SubResource("glass_mesh")
+
+[node name="Handle" type="MeshInstance3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.03)
+mesh = SubResource("handle_mesh")
+
+[node name="RecordLight" type="MeshInstance3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.03)
+material_override = SubResource("light")
+mesh = SubResource("light_mesh")
+
+[node name="Recorder" type="Node" parent="."]
+script = ExtResource("recorder_script")
+
+[node name="Lens" type="Camera3D" parent="PanTilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+cull_mask = 1048571
+fov = 60.0
+near = 0.03

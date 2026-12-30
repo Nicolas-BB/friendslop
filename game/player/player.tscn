@@ -1,0 +1,152 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
+[ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
+[ext_resource type="Script" path="res://game/player/hands_sway.gd" id="hands_script"]
+[ext_resource type="Script" path="res://game/player/outside_view.gd" id="view_script"]
+[ext_resource type="PackedScene" path="res://game/player/body.tscn" id="body"]
+[ext_resource type="Script" path="res://game/player/player_fall.gd" id="fall_script"]
+[ext_resource type="Script" path="res://game/player/camera_operator.gd" id="operator_script"]
+[ext_resource type="Script" path="res://game/player/camera_status.gd" id="status_script"]
+[ext_resource type="PackedScene" path="res://game/camcorder/clip_viewer.tscn" id="clip_viewer"]
+[ext_resource type="PackedScene" path="res://game/agency/editing_screen.tscn" id="editing_screen"]
+
+[sub_resource type="CapsuleShape3D" id="hurtbox_shape"]
+radius = 0.6
+height = 2.0
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.35
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="skin_material"]
+albedo_color = Color(0.93, 0.74, 0.6, 1)
+
+[sub_resource type="SphereMesh" id="hand_mesh"]
+material = SubResource("skin_material")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="sleeve_material"]
+albedo_color = Color(0.8, 0.17, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="sleeve_mesh"]
+material = SubResource("sleeve_material")
+top_radius = 0.075
+bottom_radius = 0.11
+height = 0.3
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+platform_floor_layers = 1
+script = ExtResource("player_script")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("body_shape")
+
+[node name="Head" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+
+[node name="OutsideView" type="SpringArm3D" parent="Head"]
+collision_mask = 1
+spring_length = 2.8
+margin = 0.2
+script = ExtResource("view_script")
+
+[node name="OutsideCamera" type="Camera3D" parent="Head/OutsideView"]
+cull_mask = 1048571
+
+[node name="Camera" type="Camera3D" parent="Head"]
+unique_name_in_owner = true
+cull_mask = 1048573
+current = true
+near = 0.03
+
+[node name="Grabber" type="RayCast3D" parent="Head/Camera"]
+unique_name_in_owner = true
+target_position = Vector3(0, 0, -2.5)
+collision_mask = 5
+script = ExtResource("grabber_script")
+
+[node name="Hands" type="Node3D" parent="Head/Camera"]
+unique_name_in_owner = true
+script = ExtResource("hands_script")
+
+[node name="LeftHand" type="Node3D" parent="Head/Camera/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, -0.3, -0.55)
+
+[node name="Hand" type="MeshInstance3D" parent="Head/Camera/Hands/LeftHand"]
+layers = 4
+cast_shadow = 0
+mesh = SubResource("hand_mesh")
+
+[node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/LeftHand"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("sleeve_mesh")
+
+[node name="RightHand" type="Node3D" parent="Head/Camera/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.3, -0.55)
+
+[node name="Hand" type="MeshInstance3D" parent="Head/Camera/Hands/RightHand"]
+layers = 4
+cast_shadow = 0
+mesh = SubResource("hand_mesh")
+
+[node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/RightHand"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("sleeve_mesh")
+
+[node name="Body" parent="." instance=ExtResource("body")]
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("hurtbox_shape")
+
+[node name="Fall" type="Node" parent="."]
+script = ExtResource("fall_script")
+
+[node name="CameraOperator" type="Node" parent="."]
+script = ExtResource("operator_script")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="CameraStatus" type="Label" parent="Interface"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+script = ExtResource("status_script")
+
+[node name="Crosshair" type="ColorRect" parent="Interface"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.7)
+
+[node name="ClipViewer" parent="." instance=ExtResource("clip_viewer")]
+
+[node name="EditingScreen" parent="." instance=ExtResource("editing_screen")]

@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="PhysicsMaterial" id="physics"]
+friction = 0.5
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.4, 0.27, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("material")
+size = Vector3(0.9, 0.9, 0.9)
+
+[node name="HeavyCrate" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 18.0
+physics_material_override = SubResource("physics")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

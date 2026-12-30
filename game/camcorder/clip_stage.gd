@@ -1,0 +1,82 @@
+class_name ClipStage
+extends Node3D
+## Acts a [Clip] again: copies only the looks of the scene and moves the copies as the clip
+## says, seen from where the lens was. It lives in a world of its own, so the real scene
+## goes on untouched.
+
+## The nodes with this group never move: the room and the lamps.
+const SCENERY_GROUP := &"scenery"
+
+var _clip: Clip
+## The copy of each recorded node, by the same path as in [member Clip.tracks].
+var _copies: Dictionary[NodePath, Node3D] = {}
+var _scenery: Array[Node3D] = []
+
+@onready var _camera: Camera3D = $Camera
+
+
+## Prepares the stage. [param environment] is the light of the real scene.
+func load_clip(clip: Clip, environment: Environment) -> void:
+	_clear()
+	_clip = clip
+	_camera.environment = environment
+	for node: Node3D in get_tree().get_nodes_in_group(SCENERY_GROUP):
+		var copy := _copy_looks(node)
+		copy.transform = node.global_transform
+		_scenery.append(copy)
+	for path in clip.tracks:
+		var node := get_tree().root.get_node_or_null(path) as Node3D
+		if node != null:
+			_copies[path] = _copy_looks(node)
+	show_time(0.0)
+
+
+## Puts everything where it was at [param time], in seconds.
+func show_time(time: float) -> void:
+	var last := _clip.lens.size() - 1
+	var position_in_frames := clampf(time * Engine.physics_ticks_per_second, 0.0, last)
+	var frame := int(position_in_frames)
+	var next := mini(frame + 1, last)
+	# Between two notes, so it is smooth on any screen.
+	var weight := position_in_frames - frame
+	_camera.transform = _clip.lens[frame].interpolate_with(_clip.lens[next], weight)
+	for path in _copies:
+		var track := _clip.tracks[path]
+		var copy := _copies[path]
+		copy.transform = track.transforms[frame].interpolate_with(track.transforms[next], weight)
+		copy.visible = track.visibility[frame] == 1
+
+
+func _clear() -> void:
+	for copy in _scenery:
+		copy.queue_free()
+	for path in _copies:
+		_copies[path].queue_free()
+	_scenery.clear()
+	_copies.clear()
+
+
+func _copy_looks(source: Node3D) -> Node3D:
+	if source is Light3D:
+		var light := source.duplicate(0) as Node3D
+		add_child(light)
+		return light
+	var copy := Node3D.new()
+	add_child(copy)
+	_copy_meshes(source, Transform3D.IDENTITY, copy)
+	return copy
+
+
+## Copies the meshes of [param node] and of its children, except the children that have
+## their own track.
+func _copy_meshes(node: Node3D, offset: Transform3D, copy: Node3D) -> void:
+	var source := node as MeshInstance3D
+	if source != null:
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = source.mesh
+		mesh.material_override = source.material_override
+		mesh.transform = offset
+		copy.add_child(mesh)
+	for child in node.get_children():
+		if child is Node3D and not child.is_in_group(Clip.RECORDED_GROUP):
+			_copy_meshes(child, offset * child.transform, copy)
