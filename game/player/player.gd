@@ -28,6 +28,8 @@ const REMOTE_PUSH_MARGIN := 0.08
 const MAX_REMOTE_CONTACTS := 6
 ## The physics layer of the players of the other PCs, which only the rag dolls hit.
 const OTHERS_LAYER := 8
+## What the camcorder and the computer say while [member has_company] (FR1-A).
+const COMPANY_NOTICE := "Por enquanto, só funciona com uma pessoa na sala"
 
 ## False for the player of another PC. Set before it enters the tree.
 var is_local := true

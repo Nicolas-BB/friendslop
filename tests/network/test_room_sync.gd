@@ -175,6 +175,37 @@ func test_who_leaves_disappears_and_drops_the_prop() -> void:
 	assert_eq(host.names.values(), ["Ana"])
 
 
+func test_the_camcorder_and_the_computer_say_why_they_do_not_work() -> void:
+	await connect_both()
+	var status: Label = host_player.get_node("Interface/CameraStatus")
+	var hint: Label = host_player.get_node("EditingScreen/Hint")
+	var editing: EditingScreen = host_player.get_node("EditingScreen")
+	var camcorder_there := get_prop_in(host_room, "Camcorder")
+	host_player.position = Vector3(0.9, 0.0, 3.0)
+	await play(30)
+	_look_at(host_player, camcorder_there.global_position)
+	await play(5)
+	assert_true(status.visible)
+	assert_eq(status.text, Player.COMPANY_NOTICE)
+	host_player.position = Vector3(-4.2, 0.0, -2.0)
+	await play(30)
+	_look_at(host_player, Vector3(-5.8, 1.1, -2.0))
+	await play(5)
+	assert_true(hint.visible)
+	assert_eq(hint.text, Player.COMPANY_NOTICE)
+	var use := InputEventAction.new()
+	use.action = "use_computer"
+	use.pressed = true
+	editing._unhandled_input(use)
+	assert_false(editing.is_open())
+	await leave_as_guest()
+	await play(5)
+	assert_eq(hint.text, EditingScreen.HINT)
+	editing._unhandled_input(use)
+	assert_true(editing.is_open())
+	editing.close()
+
+
 func _read_outfit(who: Player) -> Array:
 	return [who.outfit.color, who.outfit.skin]
 

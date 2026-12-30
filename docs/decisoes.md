@@ -99,6 +99,8 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | K4 | O corpo caído é leve: um jogador sozinho o levanta para o alto, e quem anda contra ele o empurra de verdade, sem atravessar. Solto do alto, bate em quem o segurava. |
 | K5-B | Quem empurra o corpo caído não anda mais devagar. Com atraso na rede, dá para entrar nele por um instante. |
 | K6-B | O corpo que bate em alguém com força suficiente derruba: solto do alto, inclusive em quem o segurava, ou balançado por quem o segura. Deitado no chão ou carregado no passo normal, não derruba. |
+| FR1-A | Enquanto a filmadora e o computador não funcionam em rede, a tela avisa: "Por enquanto, só funciona com uma pessoa na sala". |
+| FR2-A | A filmadora em rede vem logo depois dos sons do jogo, antes da voz no trecho. Muda a ordem da SOM5-A. |
 | L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
 | L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
 | L3-A | Dois jogadores podem usar a mesma cor. |
