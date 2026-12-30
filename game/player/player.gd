@@ -12,7 +12,7 @@ signal menu_asked
 
 const WALK_SPEED := 4.5
 ## While holding a fallen friend, who would slip from the hands of who walks faster.
-const CARRY_SPEED := 2.2
+const CARRY_SPEED := 3.5
 const GROUND_ACCELERATION := 30.0
 const AIR_ACCELERATION := 8.0
 const JUMP_SPEED := 4.5

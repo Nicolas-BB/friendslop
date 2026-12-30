@@ -76,7 +76,7 @@ func test_a_fallen_body_does_not_go_through_someone() -> void:
 		assert_gt(part.origin.x, host_player.position.x)
 
 
-func test_walking_over_a_body_on_the_floor_drags_it_slowly(
+func test_walking_against_a_body_on_the_floor_pushes_it(
 	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
 ) -> void:
 	await connect_both(params[1])
@@ -91,14 +91,15 @@ func test_walking_over_a_body_on_the_floor_drags_it_slowly(
 	var from := _get_fall(fallen).get_pose()[0].origin
 	var fastest := 0.0
 	Input.action_press("move_forward")
-	for i in 90:
+	for i in 115:
 		await play(1)
 		fastest = maxf(fastest, fallen.velocity.length())
 	Input.action_release("move_forward")
 	assert_true(walker.is_standing())
-	assert_lt(walker.position.x, from.x, "walked past the body")
-	assert_gt(_get_fall(fallen).get_pose()[0].origin.distance_to(from), 0.05, "moves a little")
-	assert_lt(fastest, 1.8)
+	var to := _get_fall(fallen).get_pose()[0].origin
+	assert_gt(to.distance_to(from), 1.0, "goes along")
+	assert_lt(to.x, walker.position.x + 1.0, "the walker does not leave it behind")
+	assert_lt(fastest, 9.0, "is not thrown away")
 
 
 func test_a_body_on_the_floor_never_knocks_down() -> void:

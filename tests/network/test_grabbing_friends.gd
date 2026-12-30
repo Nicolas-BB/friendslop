@@ -108,6 +108,16 @@ func test_the_body_slips_when_it_gets_stuck_far_away() -> void:
 	assert_null(_get_grabber(get_guest_on_host()).held)
 
 
+func test_who_holds_leaves_the_room() -> void:
+	await connect_both()
+	await _lay_down(host_player)
+	await _grab_part(guest_player, get_host_on_guest(), TORSO)
+	await leave_as_guest()
+	await play(30)
+	assert_engine_error_count(0)
+	assert_lt(_get_height(host_player, TORSO), 0.5, "back on the floor")
+
+
 func test_a_guest_throws_another_guest_at_the_host() -> void:
 	await connect_both()
 	await _connect_third()
@@ -125,7 +135,22 @@ func test_a_guest_throws_another_guest_at_the_host() -> void:
 	assert_true(guest_player.is_standing())
 
 
-func test_two_players_lift_a_friend_that_one_only_drags() -> void:
+func test_one_player_lifts_a_friend_up_high(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	var holder := host_player if params[0] else guest_player
+	var fallen := guest_player if params[0] else host_player
+	await _lay_down(fallen)
+	await _grab_part(holder, _get_copy(fallen, params[0]), TORSO)
+	holder.look_rotation.x = 1.0
+	await play(120)
+	assert_gt(_get_height(fallen, TORSO), 1.7)
+	for i in 6:
+		assert_gt(_get_height(fallen, i), 1.0, "off the floor")
+
+
+func test_two_players_hold_the_same_friend() -> void:
 	await connect_both()
 	await _connect_third()
 	var fallen: Player = third_room.get_node("Player")
@@ -133,15 +158,13 @@ func test_two_players_lift_a_friend_that_one_only_drags() -> void:
 	var id := third.multiplayer.get_unique_id()
 	await _grab_part(guest_player, guest.remotes[id], TORSO)
 	await play(60)
-	assert_lt(_get_height(fallen, TORSO), 0.5, "one only drags")
-	assert_lt(_get_height(fallen, RIGHT_LEG), 0.4)
 	var leg := _get_fall(fallen).get_part(RIGHT_LEG).global_position
 	host_player.position = Vector3(leg.x, 0.0, leg.z - 1.3)
 	await _grab_part(host_player, host.remotes[id], RIGHT_LEG, false)
 	await play(100)
 	assert_not_null(_get_grabber(guest_player).get_held_body())
 	assert_not_null(_get_grabber(host_player).get_held_body())
-	assert_gt(_get_height(fallen, TORSO), 0.5, "two lift")
+	assert_gt(_get_height(fallen, TORSO), 0.5)
 	assert_gt(_get_height(fallen, RIGHT_LEG), 0.5)
 
 

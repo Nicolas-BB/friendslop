@@ -34,10 +34,10 @@ const MAX_FORCE := 120.0
 const HELD_ANGULAR_DAMP := 4.0
 ## The prop slips from the hands when it gets this far from [constant HOLD_POINT].
 const MAX_STRETCH := 2.0
-## The same for a fallen friend. One player drags the body, and two can lift it. The spring
-## feels this mass in any part, because the rest of the body comes along with it.
-const BODY_FORCE := 170.0
-const BODY_FELT_MASS := 10.0
+## The same for a fallen friend, whom one player can lift up high (K4). The spring feels the
+## mass of the whole body in any part, because the rest comes along with it.
+const BODY_FORCE := 300.0
+const BODY_FELT_MASS := 14.0
 const BODY_MAX_STRETCH := 2.5
 const THROW_SPEED := 9.0
 ## Limits the throw of heavy props, so they fall close.

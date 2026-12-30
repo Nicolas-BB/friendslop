@@ -34,21 +34,20 @@ const FLOOR_MASK := 5
 const LANDED_SPEED := 1.0
 const MIN_FLIGHT_TIME := 0.5
 const MAX_FLIGHT_TIME := 2.0
-## Who walks against a landed body drags it this fast, when this close to one of its parts.
-const DRAG_SPEED := 1.2
-const DRAG_DISTANCE := 0.5
 ## How fast a friend throws the body (K1-A). A light prop flies at 9.
 const THROWN_SPEED := 5.0
-## A thrown body goes through who is this close to it, or it would hit who threw it.
-const THROWER_DISTANCE := 1.8
+## The body goes through who holds it, and through who let it go until it is this far.
+const HOLDER_DISTANCE := 1.8
 
 var state := State.STANDING
-## True from the start of the fall until the body lands. Only then it hits the others: a
-## body lying on the floor knocks nobody down (X1-A), and is heavy to push (X2-A).
+## True from the start of the fall until the body lands. Only then it knocks the others down:
+## a body lying on the floor is only pushed by who walks against it (X1-A, K4).
 var is_flying := false
 var _time := 0.0
 var _flight_time := 0.0
 var _ragdoll: Ragdoll
+## Who the body does not touch, because they hold it or just let it go.
+var _let_through: Array[Player] = []
 var _last_vertical_speed := 0.0
 ## Where the head was when the player started to get up, in the space of the player.
 var _rise_from: Transform3D
@@ -87,10 +86,9 @@ func _physics_process(delta: float) -> void:
 				fall()
 		State.FALLEN:
 			_follow_ragdoll()
+			_go_through_holders()
 			if is_flying:
 				_check_landing()
-			else:
-				_get_dragged()
 		State.RISING:
 			_lift_head()
 
@@ -126,11 +124,6 @@ func be_thrown(direction: Vector3) -> void:
 		return
 	is_flying = true
 	_flight_time = 0.0
-	for other in _player.others:
-		var gap := _ragdoll.parts[0].global_position - other.position
-		if Vector2(gap.x, gap.z).length() > THROWER_DISTANCE:
-			for part in _ragdoll.parts:
-				part.remove_collision_exception_with(other)
 	_ragdoll.throw(direction * THROWN_SPEED)
 
 
@@ -168,6 +161,7 @@ func fall() -> void:
 	is_flying = true
 	_time = 0.0
 	_flight_time = 0.0
+	_let_through = []
 	_grabber.release()
 	_hands.visible = false
 
@@ -229,28 +223,25 @@ func _check_landing() -> void:
 	if _flight_time < MIN_FLIGHT_TIME or (not is_slow and _flight_time < MAX_FLIGHT_TIME):
 		return
 	is_flying = false
-	# The others would sweep the body away at the speed of their walk.
-	for other in _player.others:
-		for part in _ragdoll.parts:
-			part.add_collision_exception_with(other)
 
 
-## Whoever walks against the body on the floor takes it along, slowly.
-func _get_dragged() -> void:
+## Everyone pushes the body they walk against, except who carries it: they would kick it
+## out of their own hands, or be hit by the body they throw.
+func _go_through_holders() -> void:
+	var were_through := _let_through
+	_let_through = []
 	for other in _player.others:
-		var walk := Vector3(other.velocity.x, 0.0, other.velocity.z)
-		# Who holds the body already pulls it.
+		var is_through := other in were_through
 		var is_holding := (other.get_node("%Grabber") as Grabber).get_held_body() == _ragdoll
-		if other.is_standing() and not is_holding and _is_touching(other):
-			_ragdoll.drag(walk.limit_length(DRAG_SPEED))
-
-
-func _is_touching(other: Player) -> bool:
-	for part in _ragdoll.parts:
-		var gap := part.global_position - other.position
-		if Vector2(gap.x, gap.z).length() < DRAG_DISTANCE and absf(gap.y) < DRAG_DISTANCE:
-			return true
-	return false
+		var gap := _ragdoll.parts[0].global_position - other.position
+		var is_clear := Vector2(gap.x, gap.z).length() > HOLDER_DISTANCE
+		if is_holding or (is_through and not is_clear):
+			_let_through.append(other)
+		for part in _ragdoll.parts:
+			if is_holding and not is_through:
+				part.add_collision_exception_with(other)
+			elif is_through and not is_holding and is_clear:
+				part.remove_collision_exception_with(other)
 
 
 func _lift_head() -> void:
