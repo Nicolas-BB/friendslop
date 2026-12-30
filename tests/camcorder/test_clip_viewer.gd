@@ -98,12 +98,12 @@ func test_the_stage_shows_everything_the_room_has() -> void:
 	await key(KEY_R)
 	var room_looks := _list_looks(get_tree().get_nodes_in_group(ClipStage.SCENERY_GROUP))
 	assert_eq(_list_looks(stage._scenery), room_looks)
-	var labels: Array[Node] = []
+	var texts: Array[String] = []
 	for copy in stage._scenery:
-		labels.append_array(copy.find_children("*", "Label3D", true, false))
-	assert_eq(labels.size(), 1)
-	if not labels.is_empty():
-		assert_eq((labels[0] as Label3D).text, "VISUAL")
+		for label: Label3D in copy.find_children("*", "Label3D", true, false):
+			texts.append(label.text)
+	for text: String in ["VISUAL", "BORA\nEDITAR!"]:
+		assert_has(texts, text)
 
 
 func test_the_clip_repeats() -> void:

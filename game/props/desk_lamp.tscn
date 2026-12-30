@@ -1,0 +1,102 @@
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="CylinderShape3D" id="base_shape"]
+height = 0.04
+radius = 0.1
+
+[sub_resource type="BoxShape3D" id="top_shape"]
+size = Vector3(0.12, 0.36, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.16, 0.62, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="bulb"]
+albedo_color = Color(1, 0.88, 0.6, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.45, 1)
+
+[sub_resource type="CylinderMesh" id="mesh"]
+material = SubResource("charcoal")
+top_radius = 0.085
+bottom_radius = 0.1
+height = 0.04
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="arm_mesh"]
+material = SubResource("charcoal")
+radius = 0.013
+height = 0.24
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="joint_mesh"]
+material = SubResource("green")
+radius = 0.024
+height = 0.048
+radial_segments = 20
+rings = 10
+
+[sub_resource type="CylinderMesh" id="shade_mesh"]
+material = SubResource("green")
+top_radius = 0.035
+bottom_radius = 0.095
+height = 0.11
+rings = 1
+
+[sub_resource type="SphereMesh" id="bulb_mesh"]
+material = SubResource("bulb")
+radius = 0.05
+height = 0.1
+radial_segments = 24
+rings = 12
+
+[node name="DeskLamp" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.7
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.14, 0)
+
+[node name="BaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+shape = SubResource("base_shape")
+
+[node name="TopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.03)
+shape = SubResource("top_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("mesh")
+
+[node name="LowArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, -0.06, -0.03)
+mesh = SubResource("arm_mesh")
+
+[node name="Joint" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.07)
+mesh = SubResource("joint_mesh")
+
+[node name="HighArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766, -0.643, 0, 0.643, 0.766, 0, 0.12, -0.002)
+mesh = SubResource("arm_mesh")
+
+[node name="Shade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 0.17, 0.08)
+mesh = SubResource("shade_mesh")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.094)
+mesh = SubResource("bulb_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.12)
+light_color = Color(1, 0.76, 0.45, 1)
+light_energy = 0.2
+light_specular = 0.2
+omni_range = 1.2

@@ -1,0 +1,133 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PhysicsMaterial" id="wheels"]
+friction = 0.03
+
+[sub_resource type="CylinderShape3D" id="base_shape"]
+height = 0.12
+radius = 0.27
+
+[sub_resource type="BoxShape3D" id="seat_shape"]
+size = Vector3(0.46, 0.1, 0.44)
+
+[sub_resource type="BoxShape3D" id="back_shape"]
+size = Vector3(0.42, 0.48, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.16, 0.56, 0.36, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="PrimitiveMesh" id="mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.46, 0.1, 0.44)
+radius = 0.045
+
+[sub_resource type="PrimitiveMesh" id="cushion_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.4, 0.46, 0.07)
+radius = 0.034
+
+[sub_resource type="PrimitiveMesh" id="shell_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.42, 0.48, 0.05)
+radius = 0.024
+
+[sub_resource type="PrimitiveMesh" id="spine_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.08, 0.32, 0.04)
+radius = 0.018
+
+[sub_resource type="CylinderMesh" id="column_mesh"]
+material = SubResource("charcoal")
+top_radius = 0.035
+bottom_radius = 0.045
+height = 0.28
+radial_segments = 20
+rings = 1
+
+[sub_resource type="PrimitiveMesh" id="spoke_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.5, 0.045, 0.06)
+radius = 0.02
+
+[sub_resource type="SphereMesh" id="wheel_mesh"]
+material = SubResource("charcoal")
+radius = 0.04
+height = 0.08
+radial_segments = 20
+rings = 10
+
+[node name="OfficeChair" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 5.0
+physics_material_override = SubResource("wheels")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.3, 0)
+linear_damp = 0.8
+angular_damp = 1.5
+
+[node name="BaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
+shape = SubResource("base_shape")
+
+[node name="SeatCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("seat_shape")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.21)
+shape = SubResource("back_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="Cushion" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.19)
+mesh = SubResource("cushion_mesh")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.225)
+mesh = SubResource("shell_mesh")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.235)
+mesh = SubResource("spine_mesh")
+
+[node name="Column" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("column_mesh")
+
+[node name="SpokeA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, 0, -0.345, 0)
+mesh = SubResource("spoke_mesh")
+
+[node name="SpokeB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707, 0, -0.707, 0, 1, 0, 0.707, 0, 0.707, 0, -0.345, 0)
+mesh = SubResource("spoke_mesh")
+
+[node name="WheelA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, -0.41, 0.165)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, -0.41, 0.165)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, -0.41, -0.165)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelD" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, -0.41, -0.165)
+mesh = SubResource("wheel_mesh")

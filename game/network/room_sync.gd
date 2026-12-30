@@ -18,7 +18,12 @@ const SPOTS: Array[Vector3] = [
 	Vector3(0.0, 0.0, 3.0), Vector3(1.5, 0.0, 3.0), Vector3(-1.5, 0.0, 3.0), Vector3(3.0, 0.0, 3.0)
 ]
 ## How many numbers tell where a prop or a part of a body is: 3 of position and 4 of rotation.
+## Each one goes in 2 bytes, or a room full of props would not fit in a single message.
 const NUMBERS_PER_PLACE := 7
+const BYTES_PER_PLACE := NUMBERS_PER_PLACE * 2
+const MAX_NUMBER := 32767
+## Positions go in millimeters, so nothing can be farther than 32 m from the middle.
+const POSITION_SCALE := 1000.0
 const BODY_PARTS := 6
 const NOTHING := -1
 const NOBODY := 0
@@ -197,7 +202,7 @@ func _on_peer_disconnected(id: int) -> void:
 	_tell_people()
 
 
-func _read_props() -> PackedFloat32Array:
+func _read_props() -> PackedByteArray:
 	var places: Array[Transform3D] = []
 	for prop: RigidBody3D in _props:
 		places.append(prop.global_transform)
@@ -227,13 +232,13 @@ func _hear_player(
 	velocity: Vector3,
 	push: Vector3,
 	flags: int,
-	pose: PackedFloat32Array,
+	pose: PackedByteArray,
 	gaze: Vector2
 ) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or not _said.has(id):
 		return
-	if pose.is_empty() or pose.size() == BODY_PARTS * NUMBERS_PER_PLACE:
+	if pose.is_empty() or pose.size() == BODY_PARTS * BYTES_PER_PLACE:
 		_said[id].add(tick, [at, look, velocity, flags, push, pose, gaze])
 
 
@@ -278,14 +283,14 @@ func _show_room() -> void:
 		_show_held(_get_grabber(remotes[id]), from[4])
 
 
-func _show_props(from: PackedFloat32Array, to: PackedFloat32Array, weight: float) -> void:
+func _show_props(from: PackedByteArray, to: PackedByteArray, weight: float) -> void:
 	var places := _read_places(from, to, weight)
 	for i in _props.size():
 		(_props[i] as RigidBody3D).global_transform = places[i]
 
 
 @rpc("authority", "call_remote", "unreliable")
-func _hear_room(tick: int, props: PackedFloat32Array, players: Dictionary) -> void:
+func _hear_room(tick: int, props: PackedByteArray, players: Dictionary) -> void:
 	_room.add(tick, [props, players])
 
 
@@ -364,12 +369,12 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 	player.velocity = from[2].lerp(to[2], weight)
 	_set_flags(player, from[3])
 	player.face.gaze = from[6]
-	var pose: PackedFloat32Array = from[5]
+	var pose: PackedByteArray = from[5]
 	if pose.is_empty():
 		_get_fall(player).show_standing()
 	else:
 		# Getting up, there is no next pose to go to.
-		var next: PackedFloat32Array = to[5] if not to[5].is_empty() else pose
+		var next: PackedByteArray = to[5] if not to[5].is_empty() else pose
 		_get_fall(player).show_fallen(_read_places(pose, next, weight))
 	# Who gets up may be far from where they fell. The physics would take the change of place
 	# for a very fast move, and throw the props in the way.
@@ -413,28 +418,36 @@ func _show_held(grabber: Grabber, held: Array) -> void:
 			grabber.hold(body, held[2])
 
 
-func _write_places(places: Array[Transform3D]) -> PackedFloat32Array:
-	var numbers := PackedFloat32Array()
+func _write_places(places: Array[Transform3D]) -> PackedByteArray:
+	var bytes := PackedByteArray()
+	bytes.resize(places.size() * BYTES_PER_PLACE)
+	var next := 0
 	for place in places:
-		var at := place.origin
-		var turn := place.basis.get_rotation_quaternion()
-		numbers.append_array([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w])
-	return numbers
+		var at := place.origin * POSITION_SCALE
+		var turn := place.basis.get_rotation_quaternion() * MAX_NUMBER
+		for number: float in [at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]:
+			bytes.encode_s16(next, clampi(roundi(number), -MAX_NUMBER, MAX_NUMBER))
+			next += 2
+	return bytes
 
 
 ## The places between two messages.
-func _read_places(
-	from: PackedFloat32Array, to: PackedFloat32Array, weight: float
-) -> Array[Transform3D]:
+func _read_places(from: PackedByteArray, to: PackedByteArray, weight: float) -> Array[Transform3D]:
 	var places: Array[Transform3D] = []
-	for i in range(0, from.size(), NUMBERS_PER_PLACE):
+	for i in range(0, from.size(), BYTES_PER_PLACE):
 		places.append(_read_place(from, i).interpolate_with(_read_place(to, i), weight))
 	return places
 
 
-func _read_place(numbers: PackedFloat32Array, i: int) -> Transform3D:
-	var turn := Quaternion(numbers[i + 3], numbers[i + 4], numbers[i + 5], numbers[i + 6])
-	var at := Vector3(numbers[i], numbers[i + 1], numbers[i + 2])
+func _read_place(bytes: PackedByteArray, start: int) -> Transform3D:
+	var numbers: Array[float] = []
+	for i in NUMBERS_PER_PLACE:
+		numbers.append(bytes.decode_s16(start + i * 2))
+	var at := Vector3(numbers[0], numbers[1], numbers[2]) / POSITION_SCALE
+	var turn := Quaternion(numbers[3], numbers[4], numbers[5], numbers[6])
+	# A message made wrong on purpose could have no rotation at all.
+	if turn.length_squared() < 1.0:
+		turn = Quaternion.IDENTITY
 	return Transform3D(Basis(turn.normalized()), at)
 
 

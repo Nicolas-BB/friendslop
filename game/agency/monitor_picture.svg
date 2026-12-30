@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="512" viewBox="0 0 448 256">
+  <rect width="448" height="256" fill="#26222f"/>
+  <!-- The clips -->
+  <rect x="12" y="12" width="132" height="140" rx="8" fill="#332e3f"/>
+  <g>
+    <rect x="22" y="22" width="52" height="34" rx="5" fill="#5aa9e6"/>
+    <rect x="82" y="22" width="52" height="34" rx="5" fill="#f2b541"/>
+    <rect x="22" y="64" width="52" height="34" rx="5" fill="#8f6fc4"/>
+    <rect x="82" y="64" width="52" height="34" rx="5" fill="#5aa9e6"/>
+    <rect x="22" y="106" width="52" height="34" rx="5" fill="#4caf7a"/>
+    <rect x="82" y="106" width="52" height="34" rx="5" fill="#e5636b"/>
+  </g>
+  <g fill="#f0c4a0">
+    <circle cx="48" cy="40" r="10"/>
+    <circle cx="108" cy="42" r="10"/>
+    <circle cx="48" cy="82" r="10"/>
+    <circle cx="104" cy="80" r="10"/>
+    <circle cx="50" cy="126" r="10"/>
+    <circle cx="108" cy="123" r="10"/>
+  </g>
+  <!-- The picture -->
+  <rect x="156" y="12" width="280" height="140" rx="8" fill="#6cb8f0"/>
+  <path d="M156 128Q220 104 296 124T436 118V144A8 8 0 0 1 428 152H164A8 8 0 0 1 156 144Z" fill="#6cbf6b"/>
+  <path d="M244 152Q246 116 284 114H300Q338 116 340 152Z" fill="#cc2b33"/>
+  <path d="M322 126L354 96L366 108L336 142Z" fill="#cc2b33"/>
+  <circle cx="292" cy="72" r="46" fill="#f0c4a0"/>
+  <ellipse cx="278" cy="66" rx="6.500" ry="10" fill="#221d27"/>
+  <ellipse cx="308" cy="66" rx="6.500" ry="10" fill="#221d27"/>
+  <path d="M280 86H308Q306 104 294 104T280 86Z" fill="#8c2430"/>
+  <rect x="350" y="58" width="26" height="44" rx="5" fill="#1ca6bf"/>
+  <rect x="350" y="72" width="26" height="14" fill="#f4f1ea"/>
+  <circle cx="362" cy="102" r="11" fill="#f0c4a0"/>
+  <!-- The timeline -->
+  <rect x="12" y="164" width="424" height="80" rx="8" fill="#332e3f"/>
+  <rect x="24" y="176" width="126" height="26" rx="5" fill="#5aa9e6"/>
+  <rect x="156" y="176" width="150" height="26" rx="5" fill="#8f6fc4"/>
+  <rect x="312" y="176" width="112" height="26" rx="5" fill="#f2b541"/>
+  <rect x="24" y="210" width="400" height="22" rx="5" fill="#2ea56b"/>
+  <path d="M34 221H414" stroke="#7fdcab" stroke-width="7" stroke-dasharray="3 7"/>
+  <path d="M214 170V238" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="214" cy="170" r="6" fill="#ffffff"/>
+</svg>
