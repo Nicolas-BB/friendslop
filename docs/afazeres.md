@@ -17,7 +17,7 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Menu com "Multiplayer" e "Criar sala", e a lista de partidas abertas na rede local, com o IP digitado como alternativa
 - [x] Lista de jogadores com `TAB` (S5)
 - [x] Tombo em rede e esbarrões entre os bonecos (B1-A, W2-A, W6)
-- [ ] Agarrar e arrastar o amigo caído (W3-A)
+- [x] Agarrar, arrastar e arremessar o amigo caído (W3-A, K1-A a K3-A)
 - [ ] Escolha do visual do boneco
 - [ ] Filmadora e gravação em rede (hoje desligadas com mais alguém na sala)
 - [ ] Montagem e comercial assistidos juntos

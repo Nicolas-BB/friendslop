@@ -92,4 +92,10 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | W5-A | São dois PRs: primeiro o tombo e os esbarrões, depois agarrar o amigo caído. |
 | W6 | O corpo caído bate nos outros jogadores: dá para correr, se jogar com `F` e derrubar alguém. |
 | X1-A | Um corpo parado no chão nunca derruba quem anda por cima. Só derruba enquanto está caindo ou deslizando do tombo. |
-| X2-A | O corpo caído é pesado: quem anda contra ele o empurra devagar. |
+| X2-A | O corpo caído é pesado: quem anda contra ele o empurra devagar. Substituída por K4. |
+| K1-A | O amigo caído pode ser arremessado com o botão direito, mais fraco que um objeto. O corpo arremessado pode derrubar os outros. |
+| K2-A | O amigo caído é agarrado pela parte em que se mira: cabeça, tronco, braço ou perna. |
+| K3-A | Mais de um jogador pode agarrar o mesmo amigo. |
+| K4 | O corpo caído é leve: um jogador sozinho o levanta para o alto, e quem anda contra ele o empurra de verdade, sem atravessar. Solto do alto, bate em quem o segurava. |
+| K5-B | Quem empurra o corpo caído não anda mais devagar. Com atraso na rede, dá para entrar nele por um instante. |
+| K6-B | O corpo que bate em alguém com força suficiente derruba: solto do alto, inclusive em quem o segurava, ou balançado por quem o segura. Deitado no chão ou carregado no passo normal, não derruba. |

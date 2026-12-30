@@ -9,6 +9,8 @@ extends Node
 
 ## Host only: a prop hit the player of another PC, who has to fall there.
 signal knocked
+## Host only: someone threw the fallen player of another PC, who has to fly there.
+signal thrown(direction: Vector3)
 
 enum State { STANDING, FALLEN, RISING }
 
@@ -32,16 +34,21 @@ const FLOOR_MASK := 5
 const LANDED_SPEED := 1.0
 const MIN_FLIGHT_TIME := 0.5
 const MAX_FLIGHT_TIME := 2.0
-## Who walks against a landed body drags it this fast, when this close to one of its parts.
-const DRAG_SPEED := 1.2
-const DRAG_DISTANCE := 0.5
+## How fast a friend throws the body (K1-A). A light prop flies at 9.
+const THROWN_SPEED := 5.0
 
 var state := State.STANDING
-## True from the start of the fall until the body lands. Only then it hits the others: a
-## body lying on the floor knocks nobody down (X1-A), and is heavy to push (X2-A).
+## True from the start of the fall until the body lands. Only then it knocks the others down:
+## a body lying on the floor is only pushed by who walks against it (X1-A, K4).
 var is_flying := false
+## Who held the fallen body last, even if they already let it go. Null when nobody did.
+var last_holder: Player
 var _time := 0.0
+var _flight_time := 0.0
 var _ragdoll: Ragdoll
+## Who the body does not touch, because they hold it, or let it go with a part inside them.
+var _held_by: Array[Player] = []
+var _let_through: Array[Player] = []
 var _last_vertical_speed := 0.0
 ## Where the head was when the player started to get up, in the space of the player.
 var _rise_from: Transform3D
@@ -71,6 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	_flight_time += delta
 	match state:
 		State.STANDING:
 			var landed_hard := _player.is_on_floor() and _last_vertical_speed < -LANDING_SPEED
@@ -79,10 +87,9 @@ func _physics_process(delta: float) -> void:
 				fall()
 		State.FALLEN:
 			_follow_ragdoll()
+			_go_through_holders()
 			if is_flying:
 				_check_landing()
-			else:
-				_get_dragged()
 		State.RISING:
 			_lift_head()
 
@@ -100,11 +107,34 @@ func get_pose() -> Array[Transform3D]:
 	return _ragdoll.get_pose()
 
 
+## A part of the fallen body, or null when not fallen.
+func get_part(index: int) -> RigidBody3D:
+	if _ragdoll == null or index < 0 or index >= _ragdoll.parts.size():
+		return null
+	return _ragdoll.parts[index]
+
+
+## A friend who held the body threw it to [param direction]. It flies again, so it can knock
+## someone down.
+func be_thrown(direction: Vector3) -> void:
+	if not _player.is_local:
+		if multiplayer.is_server():
+			thrown.emit(direction)
+		return
+	if state != State.FALLEN:
+		return
+	is_flying = true
+	_flight_time = 0.0
+	_ragdoll.throw(direction * THROWN_SPEED)
+
+
 ## Shows a player of another PC on the floor.
 func show_fallen(pose: Array[Transform3D]) -> void:
 	if state == State.STANDING:
 		state = State.FALLEN
+		last_holder = null
 		_ragdoll = RAGDOLL_SCENE.instantiate()
+		_ragdoll.fall = self
 		_ragdoll.become_copy(pose)
 		_player.get_parent().add_child(_ragdoll)
 		_collision.disabled = true
@@ -132,6 +162,9 @@ func fall() -> void:
 	state = State.FALLEN
 	is_flying = true
 	_time = 0.0
+	_flight_time = 0.0
+	_held_by = []
+	_let_through = []
 	_grabber.release()
 	_hands.visible = false
 
@@ -141,6 +174,7 @@ func fall() -> void:
 		direction = Vector3.FORWARD.rotated(Vector3.UP, _player.look_rotation.y)
 	var spin := Vector3.UP.cross(direction.normalized()) * TOPPLE_SPEED
 	_ragdoll = RAGDOLL_SCENE.instantiate()
+	_ragdoll.fall = self
 	_ragdoll.position = _player.global_position
 	_player.get_parent().add_child(_ragdoll)
 	_ragdoll.start(_body.get_parts(), _player.velocity, spin, _player.global_position)
@@ -189,29 +223,45 @@ func _follow_ragdoll() -> void:
 
 func _check_landing() -> void:
 	var is_slow := _player.velocity.length() < LANDED_SPEED
-	if _time < MIN_FLIGHT_TIME or (not is_slow and _time < MAX_FLIGHT_TIME):
+	if _flight_time < MIN_FLIGHT_TIME or (not is_slow and _flight_time < MAX_FLIGHT_TIME):
 		return
 	is_flying = false
-	# The others would sweep the body away at the speed of their walk.
+
+
+## Everyone pushes the body they walk against, except who carries it: they would kick it
+## out of their own hands. Once let go, each part is solid as soon as it is out of them, so
+## a body dropped from above lands on who held it.
+func _go_through_holders() -> void:
+	var held_by := _held_by
+	var let_through := _let_through
+	_held_by = []
+	_let_through = []
 	for other in _player.others:
-		for part in _ragdoll.parts:
-			part.add_collision_exception_with(other)
+		if (other.get_node("%Grabber") as Grabber).get_held_body() == _ragdoll:
+			_held_by.append(other)
+			if other not in held_by:
+				for part in _ragdoll.parts:
+					# Some parts may still go through them, from the last time.
+					part.remove_collision_exception_with(other)
+					part.add_collision_exception_with(other)
+		elif other in held_by or other in let_through:
+			var inside := _get_bodies_inside(other)
+			for part in _ragdoll.parts:
+				if part in inside:
+					if other not in _let_through:
+						_let_through.append(other)
+				else:
+					part.remove_collision_exception_with(other)
 
 
-## Whoever walks against the body on the floor takes it along, slowly.
-func _get_dragged() -> void:
-	for other in _player.others:
-		var walk := Vector3(other.velocity.x, 0.0, other.velocity.z)
-		if other.is_standing() and _is_touching(other):
-			_ragdoll.drag(walk.limit_length(DRAG_SPEED))
-
-
-func _is_touching(other: Player) -> bool:
-	for part in _ragdoll.parts:
-		var gap := part.global_position - other.position
-		if Vector2(gap.x, gap.z).length() < DRAG_DISTANCE and absf(gap.y) < DRAG_DISTANCE:
-			return true
-	return false
+func _get_bodies_inside(other: Player) -> Array:
+	var collision: CollisionShape3D = other.get_node("Collision")
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = collision.shape
+	query.transform = collision.global_transform
+	query.collision_mask = _ragdoll.parts[0].collision_layer
+	var hits := _player.get_world_3d().direct_space_state.intersect_shape(query)
+	return hits.map(func(hit: Dictionary) -> Object: return hit.collider)
 
 
 func _lift_head() -> void:

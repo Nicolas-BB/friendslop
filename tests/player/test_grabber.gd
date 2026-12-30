@@ -30,7 +30,7 @@ func test_carries_a_crate_through_a_half_turn() -> void:
 	await ticks(180)
 	assert_eq(grabber.held, crate)
 	var hold_position := grabber.global_transform * Grabber.HOLD_POINT
-	assert_lt(hold_position.distance_to(crate.to_global(grabber._grab_point)), 0.1)
+	assert_lt(hold_position.distance_to(crate.to_global(grabber.grab_point)), 0.1)
 	assert_gt(crate.global_position.distance_to(head.global_position), 1.0, "crates stay far")
 
 

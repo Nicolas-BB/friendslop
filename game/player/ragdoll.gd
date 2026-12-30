@@ -4,8 +4,8 @@ extends Node3D
 ## only during the fall, and [BodySway] copies its pose to the visible body.
 ## The origin of each body is the joint of that part, the same as in body.tscn.
 
-## How fast [method drag] gives the speed that is missing, in times per second.
-const DRAG_RATE := 30.0
+## Whose body this is.
+var fall: PlayerFall
 
 ## The parts in the order of [method BodySway.get_parts].
 @onready
@@ -38,14 +38,10 @@ func show_pose(pose: Array[Transform3D]) -> void:
 		parts[i].global_transform = pose[i]
 
 
-## Drags the whole body along, up to about [param velocity]: the friction takes some of it.
-func drag(velocity: Vector3) -> void:
-	var missing := velocity - parts[0].linear_velocity
-	missing.y = 0.0
-	if missing.dot(velocity) <= 0.0:
-		return
+## Gives [param velocity] to the whole body, on top of the one it has.
+func throw(velocity: Vector3) -> void:
 	for part in parts:
-		part.apply_central_force(missing * DRAG_RATE * part.mass)
+		part.apply_central_impulse(velocity * part.mass)
 
 
 ## Starts from the pose and the speed the player had. [param spin] makes the body topple

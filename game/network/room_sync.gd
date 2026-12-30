@@ -20,6 +20,7 @@ const SPOTS: Array[Vector3] = [
 const NUMBERS_PER_PLACE := 7
 const BODY_PARTS := 6
 const NOTHING := -1
+const NOBODY := 0
 ## A player who moves more than this in one tick, in meters, did not walk there. The fastest
 ## fall in the room moves about 0.2.
 const MAX_STEP := 0.5
@@ -187,7 +188,7 @@ func _read_players() -> Dictionary:
 
 
 func _read_player(player: Player) -> Array:
-	var held := _props.find(_get_grabber(player).held)
+	var held := _describe_held(_get_grabber(player))
 	var look := player.look_rotation
 	var pose := _write_places(_get_fall(player).get_pose())
 	return [player.position, look, player.velocity, _get_flags(player), held, pose]
@@ -211,13 +212,12 @@ func _hear_player(
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hear_grab(grab: int, prop: int, point: Vector3) -> void:
+func _hear_grab(grab: int, whose: int, index: int, point: Vector3) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or not remotes.has(id) or prop < 0 or prop >= _props.size():
+	if not multiplayer.is_server() or not remotes.has(id) or whose == id:
 		return
-	var grabber := _get_grabber(remotes[id])
-	grabber.release()
-	grabber.hold(_props[prop], point)
+	_show_held(_get_grabber(remotes[id]), [whose, index, point])
+	# When the friend is already up, nothing is held, and the next tick tells that it slipped.
 	_grabs[id] = grab
 
 
@@ -258,16 +258,6 @@ func _show_props(from: PackedFloat32Array, to: PackedFloat32Array, weight: float
 		(_props[i] as RigidBody3D).global_transform = places[i]
 
 
-## Only for the pose of the arms: the prop itself goes where the host says.
-func _show_held(grabber: Grabber, index: int) -> void:
-	var prop: RigidBody3D = null if index == NOTHING else _props[index]
-	if grabber.held == prop:
-		return
-	grabber.release()
-	if prop != null:
-		grabber.hold(prop, Vector3.ZERO)
-
-
 @rpc("authority", "call_remote", "unreliable")
 func _hear_room(tick: int, props: PackedFloat32Array, players: Dictionary) -> void:
 	_room.add(tick, [props, players])
@@ -283,6 +273,12 @@ func _hear_slip(grab: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _hear_knock() -> void:
 	_get_fall(_player).fall()
+
+
+## Someone threw the fallen player of this PC.
+@rpc("authority", "call_remote", "reliable")
+func _hear_thrown(direction: Vector3) -> void:
+	_get_fall(_player).be_thrown(direction)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -302,11 +298,12 @@ func _hear_spot(spot: int) -> void:
 	_player.reset_physics_interpolation()
 
 
-func _on_grabbed(prop: RigidBody3D, point: Vector3) -> void:
+func _on_grabbed(_prop: RigidBody3D, point: Vector3) -> void:
 	if multiplayer.is_server():
 		return
 	_last_grab += 1
-	_send(HOST_ID, _hear_grab.rpc_id.bind(HOST_ID, _last_grab, _props.find(prop), point), true)
+	var held := _describe_held(_get_grabber(_player))
+	_send(HOST_ID, _hear_grab.rpc_id.bind(HOST_ID, _last_grab, held[0], held[1], point), true)
 
 
 func _on_let_go(throw_direction: Vector3) -> void:
@@ -336,6 +333,41 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 	var has_jumped := player.position.distance_to(last_position) > MAX_STEP
 	var collision: CollisionShape3D = player.get_node("Collision")
 	collision.disabled = has_jumped or not player.is_standing()
+
+
+## What a player holds, in a way that every PC understands: whose body it is, or
+## [constant NOBODY] for a prop, which part or prop, and the grabbed point.
+func _describe_held(grabber: Grabber) -> Array:
+	if grabber.held == null:
+		return [NOBODY, NOTHING, Vector3.ZERO]
+	var body := grabber.get_held_body()
+	if body == null:
+		return [NOBODY, _props.find(grabber.held), grabber.grab_point]
+	var id: int = multiplayer.get_unique_id()
+	for other_id in remotes:
+		if _get_fall(remotes[other_id]) == body.fall:
+			id = other_id
+	return [id, body.parts.find(grabber.held), grabber.grab_point]
+
+
+func _find_held(held: Array) -> RigidBody3D:
+	var whose: int = held[0]
+	var index: int = held[1]
+	if whose == NOBODY:
+		return _props[index] if index >= 0 and index < _props.size() else null
+	if whose == multiplayer.get_unique_id():
+		return _get_fall(_player).get_part(index)
+	return _get_fall(remotes[whose]).get_part(index) if remotes.has(whose) else null
+
+
+## Puts in the hands of a remote player what [method _describe_held] told. Only the PC that
+## moves the real thing pulls it. On the others, it is for the pose of the arms.
+func _show_held(grabber: Grabber, held: Array) -> void:
+	var body := _find_held(held)
+	if grabber.held != body:
+		grabber.release()
+		if body != null:
+			grabber.hold(body, held[2])
 
 
 func _write_places(places: Array[Transform3D]) -> PackedFloat32Array:
@@ -383,6 +415,10 @@ func _add_remote(id: int) -> Player:
 	if multiplayer.is_server():
 		_get_fall(remote).knocked.connect(
 			func() -> void: _send(id, _hear_knock.rpc_id.bind(id), true)
+		)
+		_get_fall(remote).thrown.connect(
+			func(direction: Vector3) -> void:
+				_send(id, _hear_thrown.rpc_id.bind(id, direction), true)
 		)
 	return remote
 
