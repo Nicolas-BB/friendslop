@@ -68,7 +68,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | R1-A | O anfitrião decide onde os objetos estão. |
 | R2-A | Os amigos entram numa lista de partidas achadas na rede local; o IP digitado fica como alternativa. |
 | R3-A | Até 4 jogadores. |
-| S1-A | O jogo abre num menu simples. Os botões dizem "Multiplayer" e "Criar sala", e não "Hospedar". |
+| S1-A | O jogo abre num menu simples: nome do jogador, criar partida, lista de partidas encontradas e campo de IP. Jogar sozinho é criar uma sala sem ninguém. Os textos são "Multiplayer" e "Criar sala", e não "Hospedar". |
 | S2-B | Cada jogador escolhe o visual do boneco. A base é a mesma para todos, com vários cosméticos: roupas, calçados etc. |
 | S3 | Nenhum nome aparece em cima dos bonecos. |
 | S4-A | Os testes automáticos ficam no repositório, com o GUT, e rodam no GitHub a cada PR. |
