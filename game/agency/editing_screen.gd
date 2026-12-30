@@ -18,6 +18,7 @@ const DESIGN_SIZE := Vector2(1152.0, 648.0)
 ## Notes on each control with the sizes it has in that window.
 const FONT_META := &"design_font_size"
 const SIZE_META := &"design_minimum_size"
+const HINT := "E: montar o comercial"
 
 var mode := Mode.CLOSED
 var _computer: EditingComputer
@@ -70,6 +71,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_hint.visible = mode == Mode.CLOSED and _find_computer() != null
+	_hint.text = Player.COMPANY_NOTICE if _player.has_company else HINT
 	match mode:
 		Mode.EDITING:
 			if _shown != null and not _is_paused and not _is_seeking:
@@ -98,9 +100,12 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == Mode.CLOSED:
-		if event.is_action_pressed("use_computer") and _find_computer() != null:
+		if not event.is_action_pressed("use_computer") or _player.has_company:
+			return
+		var computer := _find_computer()
+		if computer != null:
 			get_viewport().set_input_as_handled()
-			open(_find_computer())
+			open(computer)
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_cancel"):
@@ -316,6 +321,6 @@ func _format_length(clip: Clip) -> String:
 ## The computer in the middle of the screen. With the camcorder in the hands, the same key
 ## records.
 func _find_computer() -> EditingComputer:
-	if not _player.can_act() or _grabber.held is Camcorder or _player.has_company:
+	if not _player.can_act() or _grabber.held is Camcorder:
 		return null
 	return _grabber.get_collider() as EditingComputer
