@@ -53,6 +53,12 @@ func _physics_process(_delta: float) -> void:
 #region Host
 
 
+## Sends a message to a PC after the clips that are still on the way there.
+func post(id: int, message: Callable) -> void:
+	if _waiting.has(id):
+		_waiting[id].append(message)
+
+
 ## Who arrives gets the clips recorded before too.
 func _on_joined(id: int) -> void:
 	_waiting[id] = []

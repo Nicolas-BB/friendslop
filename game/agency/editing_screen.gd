@@ -2,6 +2,10 @@ class_name EditingScreen
 extends CanvasLayer
 ## The window of the [EditingComputer]: shows the request of the client, takes a whole clip
 ## dragged to each scene of the script (D4-B, M2-A, TE1-B) and plays the finished commercial.
+##
+## In a match everyone edits together, each on their own screen (CR1-A), and the commercial
+## opens for the whole room, also for who is far from the computer (CR2-A). [ComputerSync]
+## takes the choices to the other PCs.
 
 enum Mode { CLOSED, EDITING, PLAYING, END_CARD }
 
@@ -18,7 +22,6 @@ const DESIGN_SIZE := Vector2(1152.0, 648.0)
 ## Notes on each control with the sizes it has in that window.
 const FONT_META := &"design_font_size"
 const SIZE_META := &"design_minimum_size"
-const HINT := "E: montar o comercial"
 
 var mode := Mode.CLOSED
 var _computer: EditingComputer
@@ -30,6 +33,13 @@ var _time := 0.0
 var _is_paused := false
 ## The mouse is holding the time bar.
 var _is_seeking := false
+## The clips or the choices changed, and the window still shows the old ones.
+var _is_stale := false
+var _was_recording := false
+## The clips of the commercial that is playing. The others may already be changing it.
+var _playing: Array[Clip] = []
+## The player was at the computer when the commercial started, and goes back there.
+var _goes_back := false
 var _thumbnails: Dictionary[Clip, ClipThumbnail] = {}
 
 @onready var _hint: Label = $Hint
@@ -48,6 +58,9 @@ var _thumbnails: Dictionary[Clip, ClipThumbnail] = {}
 @onready var _end_card: Control = $Window/EndCard
 @onready var _player: Player = owner
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
+@onready var _operator: CameraOperator = owner.get_node("CameraOperator")
+@onready var _clip_viewer: ClipViewer = owner.get_node("ClipViewer")
+@onready var _wardrobe_screen: WardrobeScreen = owner.get_node("WardrobeScreen")
 
 
 func _ready() -> void:
@@ -71,9 +84,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_hint.visible = mode == Mode.CLOSED and _find_computer() != null
-	_hint.text = Player.COMPANY_NOTICE if _player.has_company else HINT
 	match mode:
 		Mode.EDITING:
+			_follow_changes()
 			if _shown != null and not _is_paused and not _is_seeking:
 				_time = fmod(_time + delta, _shown.get_length())
 				_stage.advance(_time)
@@ -82,25 +95,32 @@ func _process(delta: float) -> void:
 			_time += delta
 			if _time < _shown.get_length():
 				_stage.advance(_time)
-			elif _scene + 1 < _computer.chosen.size():
+			elif _scene + 1 < _playing.size():
 				_play_scene(_scene + 1)
 			else:
 				_show_end_card()
 		Mode.END_CARD:
 			_time += delta
 			if _time >= END_CARD_TIME:
-				_edit()
+				_leave_commercial()
 
 
 func _physics_process(_delta: float) -> void:
-	# Someone knocked the player down.
-	if is_open() and not _player.is_standing():
+	# Someone knocked the player down. The commercial goes on, because the fallen ones watch
+	# it too.
+	if mode == Mode.EDITING and not _player.is_standing():
 		close()
+
+
+func _exit_tree() -> void:
+	# The host may close the room with this open, and the next room needs the 3D again.
+	if is_open():
+		get_viewport().disable_3d = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == Mode.CLOSED:
-		if not event.is_action_pressed("use_computer") or _player.has_company:
+		if not event.is_action_pressed("use_computer"):
 			return
 		var computer := _find_computer()
 		if computer != null:
@@ -112,7 +132,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mode == Mode.EDITING:
 			close()
 		else:
-			_edit()
+			# Only here: the others go on watching (CR3-A).
+			_leave_commercial()
 
 
 func is_open() -> bool:
@@ -120,35 +141,57 @@ func is_open() -> bool:
 
 
 func open(computer: EditingComputer) -> void:
-	_computer = computer
+	_show_window(computer)
 	_computer.forget_erased_clips()
+	_edit()
+
+
+func _show_window(computer: EditingComputer) -> void:
+	_computer = computer
+	if not _computer.changed.is_connected(_on_computer_changed):
+		_computer.changed.connect(_on_computer_changed)
 	# The window takes the mouse, so the player would never let go.
 	_grabber.release()
 	_window.visible = true
 	get_viewport().disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_take_thumbnails()
-	_make_clip_cards()
-	_edit()
+	_fit_texts()
 
 
 func close() -> void:
 	mode = Mode.CLOSED
+	_goes_back = false
 	_is_seeking = false
 	_stage.silence()
 	get_viewport().gui_cancel_drag()
 	_window.visible = false
 	get_viewport().disable_3d = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# The menu of Esc may be open over the commercial, and it still needs the mouse.
+	if not _player.is_in_menu:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Shows the whole commercial: the scenes in order and the end card (N2-B).
+## The play button. The commercial starts when the host says so, for everyone.
 func play() -> void:
-	if not _computer.is_complete():
-		return
+	if _computer.can_play():
+		_computer.premiere_asked.emit()
+
+
+## Shows the whole commercial: the scenes in order and the end card (N2-B). It opens over
+## whatever the player is doing.
+func play_for_all(computer: EditingComputer) -> void:
+	if mode == Mode.CLOSED:
+		_close_the_rest()
+		_show_window(computer)
+	elif mode == Mode.EDITING:
+		_goes_back = true
+		_is_seeking = false
+		get_viewport().gui_cancel_drag()
 	mode = Mode.PLAYING
+	_playing = computer.chosen.duplicate()
+	_end_card.visible = false
 	_place_screen(FULL_AREA)
 	_screen.move_to_front()
 	# Or a click would reach the buttons behind it.
@@ -156,9 +199,27 @@ func play() -> void:
 	_play_scene(0)
 
 
+## The other screens of the player, which would stay under the commercial taking the keys.
+func _close_the_rest() -> void:
+	if _operator.viewing != null:
+		_operator.stop_viewing()
+	if _clip_viewer.is_open():
+		_clip_viewer.close()
+	if _wardrobe_screen.is_open():
+		_wardrobe_screen.close()
+
+
+func _leave_commercial() -> void:
+	if _goes_back and _player.is_standing():
+		_goes_back = false
+		_edit()
+	else:
+		close()
+
+
 func _play_scene(index: int) -> void:
 	_scene = index
-	_show_clip(_computer.chosen[index])
+	_show_clip(_playing[index])
 
 
 func _show_end_card() -> void:
@@ -173,7 +234,40 @@ func _edit() -> void:
 	_end_card.visible = false
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place_screen(PREVIEW_AREA)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_show_clip_list()
 	_select_scene(_find_empty_scene())
+
+
+func _on_computer_changed() -> void:
+	_is_stale = true
+
+
+## Shows what the others did. While a clip is being dragged it waits, or the clip would be
+## lost from the mouse.
+func _follow_changes() -> void:
+	if _was_recording != _computer.is_recording():
+		_was_recording = not _was_recording
+		_update_texts()
+	if not _is_stale or get_viewport().gui_is_dragging():
+		return
+	_show_clip_list()
+	if _scene == NO_SCENE:
+		if not _shown in _computer.get_clips():
+			_select_scene(_find_empty_scene())
+	elif _shown != _computer.chosen[_scene]:
+		_show_clip(_computer.chosen[_scene])
+	_update_texts()
+
+
+func _show_clip_list() -> void:
+	_is_stale = false
+	_take_thumbnails()
+	var on_cards: Array[Clip] = []
+	for card: ClipCard in _clip_cards.get_children():
+		on_cards.append(card.clip)
+	if on_cards != _computer.get_clips():
+		_make_clip_cards()
 
 
 ## The first scene with no clip, or the first of all when none is empty.
@@ -194,7 +288,11 @@ func _look_at_clip(clip: Clip) -> void:
 
 
 func _put_clip(clip: Clip, index: int) -> void:
-	_computer.chosen[index] = clip
+	# Someone erased it while it was being dragged.
+	if not clip in _computer.get_clips():
+		return
+	_computer.choose(index, clip)
+	_show_clip_list()
 	_select_scene(index)
 
 
@@ -295,9 +393,11 @@ func _update_texts() -> void:
 			picture = _thumbnails[clip].get_texture()
 		slot.show_content("%d. %s" % [i + 1, EditingComputer.SCENES[i]], content, picture)
 		slot.button_pressed = i == _scene
-	_play_button.disabled = not _computer.is_complete()
+	_play_button.disabled = not _computer.can_play()
 	if clips.is_empty():
 		_status.text = "Nenhum trecho gravado. Grave as cenas com a filmadora e volte aqui."
+	elif _computer.is_complete() and _computer.is_recording():
+		_status.text = "A filmadora está gravando. Dá para assistir quando ela parar."
 	elif _computer.is_complete():
 		_status.text = "Tudo pronto! Assista ao comercial, ou arraste outro trecho para trocar."
 	else:
