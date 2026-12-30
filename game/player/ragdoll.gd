@@ -9,6 +9,32 @@ extends Node3D
 var parts: Array[RigidBody3D] = [$Torso, $HeadBall, $LeftArm, $RightArm, $LeftLeg, $RightLeg]
 
 
+## For the player of another PC: the bodies stop obeying the physics here and only go where
+## [method show_pose] puts them. They still push the props and the fallen players around.
+##
+## Called before it enters the room, already in place: moving a copy sweeps everything in
+## the way. The parts are the first children, in the same order.
+func become_copy(pose: Array[Transform3D]) -> void:
+	for i in pose.size():
+		var part: RigidBody3D = get_child(i)
+		part.transform = pose[i]
+		part.collision_layer |= Player.OTHERS_LAYER
+		part.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		part.freeze = true
+
+
+func get_pose() -> Array[Transform3D]:
+	var pose: Array[Transform3D] = []
+	for part in parts:
+		pose.append(part.global_transform)
+	return pose
+
+
+func show_pose(pose: Array[Transform3D]) -> void:
+	for i in parts.size():
+		parts[i].global_transform = pose[i]
+
+
 ## Starts from the pose and the speed the player had. [param spin] makes the body topple
 ## around the feet, at [param feet], instead of folding in place.
 func start(pose: Array[Node3D], velocity: Vector3, spin: Vector3, feet: Vector3) -> void:

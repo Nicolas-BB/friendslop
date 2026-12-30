@@ -23,12 +23,18 @@ const STANDING_NORMAL_Y := 0.7
 ## How close a remote player has to be to a prop to push it.
 const REMOTE_PUSH_MARGIN := 0.08
 const MAX_REMOTE_CONTACTS := 6
+## The physics layer of the players of the other PCs, which only the rag dolls hit.
+const OTHERS_LAYER := 8
 
 ## False for the player of another PC. Set before it enters the tree.
 var is_local := true
-## True with someone else in the room. The fall, the camcorder and the computer do not go
-## through the network yet, so they wait.
-var has_company := false
+## The players of the other PCs. Only the one of this PC knows them.
+var others: Array[Player] = []
+## True with someone else in the room. The camcorder and the computer do not go through the
+## network yet, so they wait.
+var has_company: bool:
+	get:
+		return not others.is_empty()
 var is_in_menu := false
 ## The speed before the contacts took some of it away, which is what pushes the props.
 var push_velocity := Vector3.ZERO
@@ -44,6 +50,7 @@ var look_rotation := Vector3.ZERO:
 ## Only the head turns, never the body, so the mouse stays instant with physics interpolation.
 @onready var head: Node3D = $Head
 @onready var _fall: PlayerFall = $Fall
+@onready var _shove: PlayerShove = $Shove
 @onready var _operator: CameraOperator = $CameraOperator
 @onready var _viewer: ClipViewer = $ClipViewer
 @onready var _editing: EditingScreen = $EditingScreen
@@ -117,6 +124,9 @@ func _physics_process(delta: float) -> void:
 	horizontal = horizontal.move_toward(direction * WALK_SPEED, acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
+	_shove.step()
+	if _fall.state == PlayerFall.State.FALLEN:
+		return
 
 	# move_and_slide() removes the speed lost in the contacts, and the push needs it.
 	push_velocity = velocity
@@ -155,10 +165,12 @@ func _push(touched: Object, normal: Vector3, at: Vector3) -> void:
 ## Turns off what only the player of this PC uses: the keys, the screens and the hands of
 ## the first person.
 func _become_remote() -> void:
+	collision_layer |= OTHERS_LAYER
 	set_physics_process(false)
 	set_process_unhandled_input(false)
 	$Head/Camera/Grabber.set_process_unhandled_input(false)
-	$Hurtbox.monitoring = false
+	# Only the host knows the real speed of the props, so it feels the hits for everyone.
+	$Hurtbox.monitoring = multiplayer.is_server()
 	for node: Node in [_fall, _operator, _viewer, _editing, $Head/OutsideView, %Hands]:
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 	$Interface.process_mode = Node.PROCESS_MODE_DISABLED

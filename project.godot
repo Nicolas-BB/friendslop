@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="friendslop"
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://game/menu/title_screen.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -103,6 +103,7 @@ show_players={
 3d_physics/layer_1="world"
 3d_physics/layer_2="player"
 3d_physics/layer_3="props"
+3d_physics/layer_4="other_players"
 
 [physics]
 

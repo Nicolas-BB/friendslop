@@ -27,7 +27,7 @@ script = ExtResource("ragdoll_script")
 [node name="Torso" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 12.0
 physics_material_override = SubResource("physics")
 angular_damp = 1.0
@@ -39,7 +39,7 @@ shape = SubResource("torso_shape")
 [node name="HeadBall" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 6.0
 physics_material_override = SubResource("physics")
 continuous_cd = true
@@ -52,7 +52,7 @@ shape = SubResource("head_shape")
 [node name="LeftArm" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.78, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 2.0
 physics_material_override = SubResource("physics")
 angular_damp = 1.0
@@ -64,7 +64,7 @@ shape = SubResource("arm_shape")
 [node name="RightArm" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.78, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 2.0
 physics_material_override = SubResource("physics")
 angular_damp = 1.0
@@ -76,7 +76,7 @@ shape = SubResource("arm_shape")
 [node name="LeftLeg" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.36, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 3.0
 physics_material_override = SubResource("physics")
 angular_damp = 1.0
@@ -88,7 +88,7 @@ shape = SubResource("leg_shape")
 [node name="RightLeg" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.36, 0)
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 mass = 3.0
 physics_material_override = SubResource("physics")
 angular_damp = 1.0
