@@ -41,6 +41,8 @@ var state := State.STANDING
 ## True from the start of the fall until the body lands. Only then it knocks the others down:
 ## a body lying on the floor is only pushed by who walks against it (X1-A, K4).
 var is_flying := false
+## Who held the fallen body last, even if they already let it go. Null when nobody did.
+var last_holder: Player
 var _time := 0.0
 var _flight_time := 0.0
 var _ragdoll: Ragdoll
@@ -130,6 +132,7 @@ func be_thrown(direction: Vector3) -> void:
 func show_fallen(pose: Array[Transform3D]) -> void:
 	if state == State.STANDING:
 		state = State.FALLEN
+		last_holder = null
 		_ragdoll = RAGDOLL_SCENE.instantiate()
 		_ragdoll.fall = self
 		_ragdoll.become_copy(pose)

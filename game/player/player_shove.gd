@@ -19,6 +19,18 @@ const JUMP_SPEED := 3.8
 ## Just toppling over next to someone stays below it.
 const BODY_DISTANCE := 0.85
 const BODY_SPEED := 2.8
+## A body in the hands of someone, or just out of them, only knocks down with a part this
+## high, so never from the floor, and when it comes this much faster than its holder walks:
+## carrying it is not a hit (K6-B, X1-A).
+const LIFTED_HEIGHT := 0.8
+const SWUNG_SPEED := 3.0
+## How fast the walk of the holder is forgotten, in m/s². With lag, they stop against someone
+## before what is seen of the body, which still comes at the speed of the walk.
+const WALK_FADE := 4.0
+## A part above the head hits when it is this close to it, sideways and in height, and falls
+## this fast. It is less than from the side, because the hands drop the body from close by.
+const ABOVE_DISTANCE := 0.6
+const DROPPED_SPEED := 2.0
 ## The middle of the head, seen from the neck.
 const HEAD_MIDDLE := Vector3(0.0, 0.32, 0.0)
 ## How much of the speed of the other one the fallen body takes.
@@ -35,6 +47,8 @@ const PUSHING_SHARE := 0.2
 ## Who was already close in the last step. They can push, but only an arrival knocks down:
 ## with lag, who pushes falls behind and catches up again at full speed.
 var _close: Array[Player] = []
+## How fast each of the others walks, or did a moment ago.
+var _walk_speeds: Dictionary[Player, float] = {}
 
 @onready var _player: Player = owner
 @onready var _fall: PlayerFall = owner.get_node("Fall")
@@ -45,6 +59,7 @@ var _close: Array[Player] = []
 func step() -> void:
 	var were_close := _close
 	_close = []
+	_remember_walks()
 	for other in _player.others:
 		var gap := _player.position - other.position
 		var apart := Vector3(gap.x, 0.0, gap.z)
@@ -65,12 +80,27 @@ func step() -> void:
 			_push_apart(other, apart, distance)
 
 
-## True when a part of the falling body of [param other] arrives fast. Once on the floor, it
-## knocks nobody down (X1-A).
+func _remember_walks() -> void:
+	var walk_speeds: Dictionary[Player, float] = {}
+	var fade := WALK_FADE * get_physics_process_delta_time()
+	for other in _player.others:
+		var speed := Vector2(other.velocity.x, other.velocity.z).length()
+		walk_speeds[other] = maxf(speed, _walk_speeds.get(other, 0.0) - fade)
+	_walk_speeds = walk_speeds
+
+
+## True when a part of the body of [param other] arrives fast: falling, swung by who holds it
+## or dropped from above (K6-B). Lying on the floor, it knocks nobody down (X1-A).
 func _is_hit_by_body(other: Player) -> bool:
 	var fall: PlayerFall = other.get_node("Fall")
-	if not fall.is_flying or _grabber.has_just_thrown(fall):
+	var body := fall.get_part(0).get_parent() as Ragdoll
+	if _grabber.get_held_body() == body or _grabber.has_just_thrown(fall):
 		return false
+	# Who swings the body is not hit by it, and who left the room does not count.
+	var is_swung := is_instance_valid(fall.last_holder) and fall.last_holder in _walk_speeds
+	var swung_speed := SWUNG_SPEED
+	if is_swung:
+		swung_speed += _walk_speeds[fall.last_holder]
 	var points: Array[Vector3] = []
 	for part in fall.get_pose():
 		points.append(part.origin)
@@ -78,10 +108,19 @@ func _is_hit_by_body(other: Player) -> bool:
 	points.append(fall.get_part(1).global_transform * HEAD_MIDDLE)
 	for point in points:
 		var gap := _player.position - point
-		if gap.y > 0.0 or gap.y < -BODY_HEIGHT:
-			continue
+		var height := -gap.y
 		gap.y = 0.0
-		if gap.length() < BODY_DISTANCE and _get_hit_speed(other, gap.normalized()) >= BODY_SPEED:
+		var is_above := height > BODY_HEIGHT
+		if height < 0.0 or height > BODY_HEIGHT + ABOVE_DISTANCE:
+			continue
+		var needed_speed := DROPPED_SPEED if is_above else BODY_SPEED
+		if not fall.is_flying and not is_above:
+			if not is_swung or height < LIFTED_HEIGHT:
+				continue
+			needed_speed = swung_speed
+		var direction := Vector3.DOWN if is_above else gap.normalized()
+		var reach := ABOVE_DISTANCE if is_above else BODY_DISTANCE
+		if gap.length() < reach and _get_hit_speed(other, direction) >= needed_speed:
 			return true
 	return false
 

@@ -35,10 +35,11 @@ const HELD_ANGULAR_DAMP := 4.0
 ## The prop slips from the hands when it gets this far from [constant HOLD_POINT].
 const MAX_STRETCH := 2.0
 ## The same for a fallen friend, whom one player can lift up high (K4). The spring feels the
-## mass of the whole body in any part, because the rest comes along with it.
+## mass of the whole body in any part, because the rest comes along with it. It stretches
+## enough to not slip when the holder turns around fast to swing it.
 const BODY_FORCE := 300.0
 const BODY_FELT_MASS := 14.0
-const BODY_MAX_STRETCH := 2.5
+const BODY_MAX_STRETCH := 3.5
 ## For how long, in seconds, a thrown friend does not knock down who threw them. With lag, who
 ## runs gets ahead of what they see of the body, and it would hit them from behind.
 const THROWER_SAFE_TIME := 1.0
@@ -188,6 +189,7 @@ func hold(prop: RigidBody3D, point: Vector3) -> void:
 	prop.set_meta(HOLDERS_META, holders + 1)
 	prop.angular_damp = HELD_ANGULAR_DAMP
 	if get_held_body() != null:
+		get_held_body().fall.last_holder = _player
 		# The body goes away when the friend gets up. What it touches is up to [PlayerFall].
 		prop.tree_exiting.connect(release)
 		return

@@ -137,6 +137,19 @@ func test_who_holds_leaves_the_room() -> void:
 	assert_lt(_get_height(host_player, TORSO), 0.5, "back on the floor")
 
 
+func test_who_holds_leaves_while_a_third_player_watches() -> void:
+	await connect_both()
+	await _connect_third()
+	var fallen: Player = third_room.get_node("Player")
+	await _lay_down(fallen)
+	await _grab_part(guest_player, guest.remotes[third.multiplayer.get_unique_id()], TORSO)
+	await leave_as_guest()
+	assert_eq(host.remotes.size(), 1)
+	assert_eq(third.remotes.size(), 1)
+	assert_engine_error_count(0)
+	assert_true(host_player.is_standing())
+
+
 func test_a_guest_throws_another_guest_at_the_host() -> void:
 	await connect_both()
 	await _connect_third()
@@ -169,7 +182,7 @@ func test_one_player_lifts_a_friend_up_high(
 		assert_gt(_get_height(fallen, i), 1.0, "off the floor")
 
 
-func test_a_friend_dropped_on_who_held_them_hits_them(
+func test_a_friend_dropped_from_high_up_knocks_down_who_held_them(
 	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
 ) -> void:
 	await connect_both(params[1])
@@ -179,6 +192,59 @@ func test_a_friend_dropped_on_who_held_them_hits_them(
 	await _grab_part(holder, _get_copy(fallen, params[0]), TORSO)
 	holder.look_rotation.x = Player.MAX_PITCH
 	await play(120)
+	assert_true(holder.is_standing(), "not while holding")
+	_get_grabber(holder).release()
+	var fastest := 0.0
+	for i in 90:
+		await play(1)
+		for who: Player in [holder, fallen]:
+			for index in 6:
+				var part := _get_fall(who).get_part(index)
+				fastest = maxf(fastest, part.linear_velocity.length() if part != null else 0.0)
+	assert_false(holder.is_standing())
+	assert_lt(fastest, 12.0, "the bodies do not explode")
+
+
+func test_a_held_friend_knocks_down_when_swung_but_not_when_carried(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	await _connect_third()
+	var is_swung: bool = params[0]
+	var fallen: Player = third_room.get_node("Player")
+	await _lay_down(fallen)
+	await _grab_part(guest_player, guest.remotes[third.multiplayer.get_unique_id()], TORSO)
+	guest_player.look_rotation = Vector3(0.2, PI if is_swung else PI / 2.0, 0.0)
+	host_player.position = guest_player.position + Vector3(-1.5 if is_swung else -3.0, 0.0, 0.0)
+	host_player.is_in_menu = true
+	await play(60)
+	assert_true(host_player.is_standing())
+	if is_swung:
+		# Half a turn in half a second: faster than this, the body slips from the hands.
+		for i in 30:
+			guest_player.look_rotation.y -= PI / 30.0
+			await play(1)
+		await play(40)
+	else:
+		Input.action_press("move_forward")
+		await play(60)
+		Input.action_release("move_forward")
+		assert_lt(host_player.position.x, guest_player.position.x + 1.0)
+	assert_eq(host_player.is_standing(), not is_swung)
+
+
+func test_a_friend_let_go_on_who_held_them_hits_them(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	var holder := host_player if params[0] else guest_player
+	var fallen := guest_player if params[0] else host_player
+	await _lay_down(fallen)
+	await _grab_part(holder, _get_copy(fallen, params[0]), TORSO)
+	holder.look_rotation.x = Player.MAX_PITCH
+	await play(120)
+	# Stays up, to be sure that the body stops at them.
+	holder.others.clear()
 	_get_grabber(holder).release()
 	var deepest := 1.0
 	for i in 90:
