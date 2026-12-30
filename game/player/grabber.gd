@@ -2,6 +2,12 @@ class_name Grabber
 extends RayCast3D
 ## Grabs the prop in the middle of the screen and holds it with an invisible spring (F2-A).
 ## The prop stays a free physics body: it swings, bumps into things and has weight.
+## In a match only the host pulls the props (R1-A); [RoomSync] tells it what the others hold.
+
+## The player of this PC grabbed a prop by this point, in the space of the prop.
+signal grabbed(prop: RigidBody3D, point: Vector3)
+## The prop left the hands. The direction is zero when it was not thrown.
+signal let_go(throw_direction: Vector3)
 
 ## Where the held point of the prop is pulled to, seen from the camera.
 const HOLD_POINT := Vector3(0.0, -0.2, -1.3)
@@ -31,12 +37,16 @@ const MAX_THROW_IMPULSE := 30.0
 ## A released prop only touches the player again after this distance, to not shove them.
 const CLEAR_DISTANCE := 1.0
 
+## Notes on the prop itself, because two players can hold the same one: how many do, and the
+## angular damp it had when nobody did.
+const HOLDERS_META := &"holders"
+const FREE_DAMP_META := &"free_angular_damp"
+
 var held: RigidBody3D
 ## Half the width of the held prop.
 var held_radius := 0.0
 ## The grabbed point, in the space of the prop.
 var _grab_point: Vector3
-var _original_angular_damp: float
 var _was_drinking := false
 var _last_mouth_position: Vector3
 var _released: Array[RigidBody3D] = []
@@ -67,6 +77,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_instance_valid(held):
 		held = null
+		return
+	if not multiplayer.is_server():
 		return
 
 	var arm := held.global_basis * _grab_point
@@ -110,7 +122,7 @@ func _physics_process(delta: float) -> void:
 
 ## True while the player holds the can and the drink key.
 func is_drinking() -> bool:
-	return held is SodaCan and _player.can_act() and Input.is_action_pressed("drink")
+	return held is SodaCan and _player.is_pressing_drink()
 
 
 ## True while the hands touch the held prop, and not only pull it from afar.
@@ -127,13 +139,23 @@ func grab() -> void:
 	var prop := get_collider() as RigidBody3D
 	if held != null or prop == null:
 		return
+	var point := prop.to_local(get_collision_point())
+	hold(prop, point)
+	grabbed.emit(prop, point)
+
+
+## Holds [param prop] by [param point], in the space of the prop.
+func hold(prop: RigidBody3D, point: Vector3) -> void:
 	held = prop
 	# The camcorder and the light props are held by the middle; crates hang from the grabbed point.
 	var by_the_middle := prop is Camcorder or is_holding_near()
-	_grab_point = Vector3.ZERO if by_the_middle else prop.to_local(get_collision_point())
+	_grab_point = Vector3.ZERO if by_the_middle else point
 	var mesh := prop.get_node_or_null("Mesh") as MeshInstance3D
 	held_radius = mesh.get_aabb().get_shortest_axis_size() / 2.0 if mesh != null else 0.0
-	_original_angular_damp = prop.angular_damp
+	var holders: int = prop.get_meta(HOLDERS_META, 0)
+	if holders == 0:
+		prop.set_meta(FREE_DAMP_META, prop.angular_damp)
+	prop.set_meta(HOLDERS_META, holders + 1)
 	prop.angular_damp = HELD_ANGULAR_DAMP
 	# Without this, the player could stand on the held prop and fly.
 	_released.erase(prop)
@@ -145,22 +167,36 @@ func grab() -> void:
 func release(is_clear := false) -> void:
 	if held == null:
 		return
+	_open_hands(is_clear)
+	let_go.emit(Vector3.ZERO)
+
+
+func throw() -> void:
+	throw_to(-global_basis.z)
+
+
+func throw_to(direction: Vector3) -> void:
+	if held == null:
+		return
+	var prop := held
+	_open_hands(false)
+	# On the other PCs this does nothing: the prop is a copy, and the host throws the real one.
+	var impulse := minf(prop.mass * THROW_SPEED, MAX_THROW_IMPULSE)
+	prop.apply_central_impulse(direction * impulse)
+	let_go.emit(direction)
+
+
+func _open_hands(is_clear: bool) -> void:
 	if is_instance_valid(held):
-		held.angular_damp = _original_angular_damp
+		var holders: int = held.get_meta(HOLDERS_META) - 1
+		held.set_meta(HOLDERS_META, holders)
+		if holders == 0:
+			held.angular_damp = held.get_meta(FREE_DAMP_META)
 		if is_clear:
 			_make_solid(held)
 		else:
 			_released.append(held)
 	held = null
-
-
-func throw() -> void:
-	if held == null:
-		return
-	var prop := held
-	release()
-	var impulse := minf(prop.mass * THROW_SPEED, MAX_THROW_IMPULSE)
-	prop.apply_central_impulse(-global_basis.z * impulse)
 
 
 ## Lets the released props touch the player again once they are out of the way.

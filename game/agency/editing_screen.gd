@@ -225,6 +225,6 @@ func _format_length(clip: Clip) -> String:
 ## The computer in the middle of the screen. With the camcorder in the hands, the same key
 ## records.
 func _find_computer() -> EditingComputer:
-	if not _player.can_act() or _grabber.held is Camcorder:
+	if not _player.can_act() or _grabber.held is Camcorder or _player.has_company():
 		return null
 	return _grabber.get_collider() as EditingComputer
