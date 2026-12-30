@@ -1,0 +1,36 @@
+
+
+## Como jogar
+
+1. Baixe o **`friendslop.exe`** em "Assets", aqui embaixo.
+2. Abra o arquivo. Na primeira vez, o Windows mostra "O Windows protegeu o computador", porque o jogo não tem assinatura digital: clique em **Mais informações** → **Executar assim mesmo**.
+3. Para jogar junto, todos precisam estar **na mesma rede** e com **esta mesma versão** do jogo. Cabem até 4 jogadores.
+
+### Jogar com amigos
+
+- **Quem cria:** Multiplayer → **Criar sala**. O IP aparece no menu do **Esc**.
+- **Quem entra:** Multiplayer → clicar na sala da lista. Se ela não aparecer, digite o IP de quem criou.
+
+Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**. Se ninguém conseguir entrar, confira se a rede do Windows está como **"Privada"**.
+
+Por enquanto, a filmadora e o computador só funcionam com **uma pessoa** na sala.
+
+### Controles
+
+| Ação | Tecla |
+|---|---|
+| Andar | W A S D |
+| Olhar | Mouse |
+| Pular | Espaço |
+| Pegar um objeto | Segurar o botão esquerdo do mouse |
+| Arremessar o objeto | Botão direito, sem soltar o esquerdo |
+| Se jogar no chão e levantar | F |
+| Beber, com a lata na mão | Segurar Q |
+| Gravar, com a filmadora | E |
+| Abrir ou fechar o tripé | T |
+| Olhar pela câmera | C |
+| Assistir aos trechos (X apaga) | R |
+| Usar o computador | E perto dele |
+| Ver o boneco de fora | V |
+| Lista de jogadores | Segurar Tab |
+| Menu | Esc |
