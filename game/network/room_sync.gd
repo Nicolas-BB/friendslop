@@ -58,6 +58,7 @@ var _last_grab := 0
 @onready var _player: Player = owner.get_node("Player")
 @onready var _props: Array[Node] = owner.get_node("Props").get_children()
 @onready var _sounds: RoomSounds = owner.get_node("RoomSounds")
+@onready var _ahead := PropsAhead.new(_props)
 
 
 func _ready() -> void:
@@ -107,7 +108,7 @@ func _physics_process(delta: float) -> void:
 		for id in remotes:
 			send(id, _hear_room.rpc_id.bind(id, _tick, props, players))
 	else:
-		_show_room()
+		_show_room(delta)
 		var message := [
 			_tick,
 			_player.position,
@@ -299,10 +300,10 @@ func _hear_let_go(grab: int, throw_direction: Vector3) -> void:
 #region Other PCs
 
 
-func _show_room() -> void:
+func _show_room(delta: float) -> void:
 	if not _room.step():
 		return
-	_show_props(_room.from[0], _room.to[0], _room.weight)
+	_show_props(delta)
 	for id in remotes:
 		# Who just arrived may still be missing in what the host said.
 		if not _room.from[1].has(id) or not _room.to[1].has(id):
@@ -312,10 +313,21 @@ func _show_room() -> void:
 		_show_held(_get_grabber(remotes[id]), from[4])
 
 
-func _show_props(from: PackedByteArray, to: PackedByteArray, weight: float) -> void:
-	var places := _read_places(from, to, weight)
-	for i in _props.size():
-		(_props[i] as RigidBody3D).global_transform = places[i]
+func _show_props(delta: float) -> void:
+	var held_on_host := NOTHING
+	var taken: Array[int] = []
+	var players: Dictionary = _room.from[1]
+	for id: int in players:
+		var held: Array = players[id][4]
+		if held[0] != NOBODY:
+			continue
+		if id == multiplayer.get_unique_id():
+			held_on_host = held[1]
+		else:
+			taken.append(held[1])
+	var places := _read_places(_room.from[0], _room.to[0], _room.weight)
+	var in_hands := _props.find(_get_grabber(_player).held)
+	_ahead.show(places, in_hands, held_on_host, taken, delta)
 
 
 @rpc("authority", "call_remote", "unreliable")
