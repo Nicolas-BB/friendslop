@@ -99,3 +99,11 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | K4 | O corpo caído é leve: um jogador sozinho o levanta para o alto, e quem anda contra ele o empurra de verdade, sem atravessar. Solto do alto, bate em quem o segurava. |
 | K5-B | Quem empurra o corpo caído não anda mais devagar. Com atraso na rede, dá para entrar nele por um instante. |
 | K6-B | O corpo que bate em alguém com força suficiente derruba: solto do alto, inclusive em quem o segurava, ou balançado por quem o segura. Deitado no chão ou carregado no passo normal, não derruba. |
+| L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
+| L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
+| L3-A | Dois jogadores podem usar a mesma cor. |
+| L4 | São 8 cores de roupa. |
+| L5 | O lobby é a sala da agência: ali os jogadores interagem, trocam de roupa e escolhem a missão no PC. Prontos, eles entram no carro, que abre um carregamento, com um corte do carro saindo da agência e chegando ao destino. Assim, dois mapas nunca ficam carregados ao mesmo tempo. |
+| L6-A | O guarda-roupa abre uma tela com o boneco girando e as opções. |
+| L7-A | O primeiro visual é sorteado. Depois, o jogo lembra a última escolha. |
+| L8 | São 6 tons de pele. |

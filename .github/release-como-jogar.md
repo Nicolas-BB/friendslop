@@ -30,7 +30,7 @@ Por enquanto, a filmadora e o computador só funcionam com **uma pessoa** na sal
 | Abrir ou fechar o tripé | T |
 | Olhar pela câmera | C |
 | Assistir aos trechos (X apaga) | R |
-| Usar o computador | E perto dele |
+| Usar o computador ou o guarda-roupa | E perto dele |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
 | Menu | Esc |

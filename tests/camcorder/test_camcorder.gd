@@ -132,7 +132,7 @@ func test_the_open_tripod_is_carried_upright() -> void:
 
 
 func test_the_tripod_does_not_open_inside_a_wall() -> void:
-	await pick_up(camcorder, Vector3(3.5, 0.0, -4.4))
+	await pick_up(camcorder, Vector3(0.8, 0.0, -4.4))
 	await hold_action("move_forward", 40)
 	player.look_rotation = Vector3.ZERO
 	await ticks(60)

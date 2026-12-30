@@ -20,6 +20,23 @@ func test_everyone_knows_the_names() -> void:
 		assert_eq(side.names.values(), ["Ana", "Bia"])
 
 
+func test_everyone_sees_the_outfits_and_their_changes(lag: int = use_parameters([0, 6])) -> void:
+	# Before joining, like who chose it on another day.
+	guest_player.wear(Outfit.new(5, 4))
+	host_player.wear(Outfit.new(2, 0))
+	await connect_both(lag)
+	assert_eq(_read_outfit(get_guest_on_host()), [5, 4])
+	assert_eq(_read_outfit(get_host_on_guest()), [2, 0])
+	guest_player.wear(Outfit.new(7, 3))
+	host_player.wear(Outfit.new(7, 5))
+	await play(30)
+	assert_eq(_read_outfit(get_guest_on_host()), [7, 3])
+	assert_eq(_read_outfit(get_host_on_guest()), [7, 5], "two can wear the same color")
+	assert_eq(_read_outfit(guest_player), [7, 3])
+	var hoodie: MeshInstance3D = get_guest_on_host().get_node("Body/Torso/Hoodie")
+	assert_eq((hoodie.material_override as StandardMaterial3D).albedo_color, Outfit.COLORS[7])
+
+
 func test_the_view_stays_with_the_own_player() -> void:
 	await connect_both()
 	for in_room: Node3D in [host_room, guest_room]:
@@ -134,6 +151,10 @@ func test_who_leaves_disappears_and_drops_the_prop() -> void:
 	assert_eq(get_prop_in(host_room, "Ball").get_meta(Grabber.HOLDERS_META), 0)
 	assert_false(host_player.has_company)
 	assert_eq(host.names.values(), ["Ana"])
+
+
+func _read_outfit(who: Player) -> Array:
+	return [who.outfit.color, who.outfit.skin]
 
 
 func _look_at(who: Player, target: Vector3) -> void:

@@ -18,9 +18,11 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Lista de jogadores com `TAB` (S5)
 - [x] Tombo em rede e esbarrões entre os bonecos (B1-A, W2-A, W6)
 - [x] Agarrar, arrastar e arremessar o amigo caído (W3-A, K1-A a K3-A)
-- [ ] Escolha do visual do boneco
+- [x] Escolha do visual do boneco, num guarda-roupa na agência (L1 a L8)
 - [ ] Filmadora e gravação em rede (hoje desligadas com mais alguém na sala)
 - [ ] Montagem e comercial assistidos juntos
+- [ ] Escolha da missão no PC da agência (L5)
+- [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)
 
 ## Depois do multiplayer
 
