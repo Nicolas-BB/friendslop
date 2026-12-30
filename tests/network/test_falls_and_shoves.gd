@@ -37,20 +37,62 @@ func test_a_crate_thrown_at_the_guest_knocks_them_down() -> void:
 	assert_true(host_player.is_standing())
 
 
-func test_running_into_someone_knocks_them_down(
+func test_throwing_the_body_at_someone_knocks_them_down(
 	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
 ) -> void:
 	await connect_both(params[1])
 	var runner := host_player if params[0] else guest_player
 	var victim := guest_player if params[0] else host_player
-	await _walk_into(runner, victim, 2.5, 60)
-	assert_false(victim.is_standing(), "the victim falls")
-	assert_true(runner.is_standing(), "the runner does not")
+	await _walk_into(runner, victim, 2.8, 20)
+	assert_true(victim.is_standing(), "not there yet")
+	_get_fall(runner).fall()
+	var fastest := 0.0
+	for i in 90:
+		await play(1)
+		for in_room: Node3D in [host_room, guest_room]:
+			for ragdoll: Ragdoll in _get_ragdolls(in_room):
+				for part in ragdoll.parts:
+					fastest = maxf(fastest, part.linear_velocity.length())
+	assert_false(victim.is_standing())
+	assert_lt(fastest, 12.0, "the bodies do not explode")
 
 
-func test_walking_against_someone_only_pushes(lag: int = use_parameters([0, 6])) -> void:
+func test_toppling_over_next_to_someone_does_not_knock_them_down() -> void:
+	await connect_both()
+	await _walk_into(guest_player, host_player, 0.9, 0)
+	_get_fall(guest_player).fall()
+	await play(90)
+	assert_true(host_player.is_standing())
+
+
+func test_a_fallen_body_does_not_go_through_someone() -> void:
+	await connect_both()
+	await _walk_into(guest_player, host_player, 2.8, 20)
+	# Stays up, to be sure that the body stops at them.
+	host_player.others.clear()
+	_get_fall(guest_player).fall()
+	await play(90)
+	for part in _get_fall(guest_player).get_pose():
+		assert_gt(part.origin.x, host_player.position.x)
+
+
+func test_jumping_on_someone_knocks_them_down(lag: int = use_parameters([0, 6])) -> void:
 	await connect_both(lag)
-	await _walk_into(guest_player, host_player, 0.75, 45)
+	await _walk_into(guest_player, host_player, 2.8, 12, false)
+	Input.action_press("jump")
+	await play(2)
+	Input.action_release("jump")
+	await play(45)
+	Input.action_release("move_forward")
+	assert_false(host_player.is_standing())
+	assert_true(guest_player.is_standing())
+
+
+func test_walking_against_someone_only_pushes(
+	params: Array = use_parameters([[0.75, 0], [0.75, 6], [2.5, 0], [2.5, 6]])
+) -> void:
+	await connect_both(params[1])
+	await _walk_into(guest_player, host_player, params[0], 90)
 	assert_true(host_player.is_standing())
 	assert_true(guest_player.is_standing())
 	assert_lt(host_player.position.x, -1.3, "pushed away")
@@ -66,6 +108,7 @@ func test_who_is_pushed_and_caught_again_stays_up() -> void:
 	host_player.velocity = Vector3.ZERO
 	copy.position = host_player.position + Vector3(0.85, 0.0, 0.0)
 	copy.velocity = Vector3(-Player.WALK_SPEED, 0.0, 0.0)
+	copy.remote_on_floor = false
 	await ticks(1)
 	assert_true(host_player.is_standing())
 	# The same speed from farther away is an arrival.
@@ -99,12 +142,16 @@ func _get_fall(who: Player) -> PlayerFall:
 
 
 func _count_ragdolls(in_room: Node3D) -> int:
-	return in_room.get_children().filter(func(node: Node) -> bool: return node is Ragdoll).size()
+	return _get_ragdolls(in_room).size()
+
+
+func _get_ragdolls(in_room: Node3D) -> Array[Node]:
+	return in_room.get_children().filter(func(node: Node) -> bool: return node is Ragdoll)
 
 
 ## The victim waits at the left of the runner, with the menu open to ignore the keys, which
 ## both rooms hear.
-func _walk_into(runner: Player, victim: Player, distance: float, count: int) -> void:
+func _walk_into(runner: Player, victim: Player, distance: float, count: int, stops := true) -> void:
 	victim.is_in_menu = true
 	victim.position = Vector3(-1.0, 0.0, 3.0)
 	runner.position = victim.position + Vector3(distance, 0.0, 0.0)
@@ -112,4 +159,5 @@ func _walk_into(runner: Player, victim: Player, distance: float, count: int) -> 
 	await play(30)
 	Input.action_press("move_forward")
 	await play(count)
-	Input.action_release("move_forward")
+	if stops:
+		Input.action_release("move_forward")

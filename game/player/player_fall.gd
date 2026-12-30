@@ -90,8 +90,8 @@ func show_fallen(pose: Array[Transform3D]) -> void:
 	if state == State.STANDING:
 		state = State.FALLEN
 		_ragdoll = RAGDOLL_SCENE.instantiate()
+		_ragdoll.become_copy(pose)
 		_player.get_parent().add_child(_ragdoll)
-		_ragdoll.become_copy()
 		_collision.disabled = true
 		_body.set_physics_process(false)
 	_ragdoll.show_pose(pose)
@@ -129,7 +129,6 @@ func fall() -> void:
 	_player.get_parent().add_child(_ragdoll)
 	_ragdoll.start(_body.get_parts(), _player.velocity, spin, _player.global_position)
 
-	_player.velocity = Vector3.ZERO
 	_player.push_velocity = Vector3.ZERO
 	_player.set_physics_process(false)
 	_collision.disabled = true
@@ -150,6 +149,7 @@ func rise() -> void:
 	_player.global_position = _find_floor(torso * Vector3(0.0, 0.17, 0.0))
 	_player.look_rotation = Vector3(0.0, _facing(head_transform.basis), 0.0)
 	_rise_from = _player.global_transform.affine_inverse() * head_transform
+	_player.velocity = Vector3.ZERO
 	_last_vertical_speed = 0.0
 	_ragdoll.queue_free()
 	_ragdoll = null
@@ -163,6 +163,8 @@ func rise() -> void:
 
 
 func _follow_ragdoll() -> void:
+	# The others need it to know how hard this body hits them.
+	_player.velocity = _ragdoll.parts[0].linear_velocity
 	_body.follow(_ragdoll)
 	var neck := _ragdoll.parts[1].global_transform
 	_head.global_transform = Transform3D(neck.basis, neck * EYES)

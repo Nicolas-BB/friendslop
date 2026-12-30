@@ -10,9 +10,15 @@ var parts: Array[RigidBody3D] = [$Torso, $HeadBall, $LeftArm, $RightArm, $LeftLe
 
 
 ## For the player of another PC: the bodies stop obeying the physics here and only go where
-## [method show_pose] puts them. They still push the props around.
-func become_copy() -> void:
-	for part in parts:
+## [method show_pose] puts them. They still push the props and the fallen players around.
+##
+## Called before it enters the room, already in place: moving a copy sweeps everything in
+## the way. The parts are the first children, in the same order.
+func become_copy(pose: Array[Transform3D]) -> void:
+	for i in pose.size():
+		var part: RigidBody3D = get_child(i)
+		part.transform = pose[i]
+		part.collision_layer |= Player.OTHERS_LAYER
 		part.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		part.freeze = true
 

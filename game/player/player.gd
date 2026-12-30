@@ -23,6 +23,8 @@ const STANDING_NORMAL_Y := 0.7
 ## How close a remote player has to be to a prop to push it.
 const REMOTE_PUSH_MARGIN := 0.08
 const MAX_REMOTE_CONTACTS := 6
+## The physics layer of the players of the other PCs, which only the rag dolls hit.
+const OTHERS_LAYER := 8
 
 ## False for the player of another PC. Set before it enters the tree.
 var is_local := true
@@ -163,6 +165,7 @@ func _push(touched: Object, normal: Vector3, at: Vector3) -> void:
 ## Turns off what only the player of this PC uses: the keys, the screens and the hands of
 ## the first person.
 func _become_remote() -> void:
+	collision_layer |= OTHERS_LAYER
 	set_physics_process(false)
 	set_process_unhandled_input(false)
 	$Head/Camera/Grabber.set_process_unhandled_input(false)
