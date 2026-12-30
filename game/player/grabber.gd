@@ -39,6 +39,9 @@ const MAX_STRETCH := 2.0
 const BODY_FORCE := 300.0
 const BODY_FELT_MASS := 14.0
 const BODY_MAX_STRETCH := 2.5
+## For how long, in seconds, a thrown friend does not knock down who threw them. With lag, who
+## runs gets ahead of what they see of the body, and it would hit them from behind.
+const THROWER_SAFE_TIME := 1.0
 const THROW_SPEED := 9.0
 ## Limits the throw of heavy props, so they fall close.
 const MAX_THROW_IMPULSE := 30.0
@@ -58,6 +61,9 @@ var grab_point: Vector3
 var _was_drinking := false
 var _last_mouth_position: Vector3
 var _released: Array[RigidBody3D] = []
+## The last friend thrown, and how long they still cannot knock this player down.
+var _thrown: PlayerFall
+var _safe_time := 0.0
 
 @onready var _player: Player = owner
 @onready var _body_head: Node3D = owner.get_node("Body/Torso/HeadBall")
@@ -80,6 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_restore_collisions()
+	_safe_time -= delta
 	if held == null:
 		_was_drinking = false
 		return
@@ -150,6 +157,10 @@ func get_held_body() -> Ragdoll:
 	return held.get_parent() as Ragdoll if held != null else null
 
 
+func has_just_thrown(friend: PlayerFall) -> bool:
+	return _safe_time > 0.0 and _thrown == friend
+
+
 func grab() -> void:
 	force_raycast_update()
 	var prop := get_collider() as RigidBody3D
@@ -205,6 +216,8 @@ func throw_to(direction: Vector3) -> void:
 	var body := get_held_body()
 	_open_hands(false)
 	if body != null:
+		_thrown = body.fall
+		_safe_time = THROWER_SAFE_TIME
 		body.fall.be_thrown(direction)
 		let_go.emit(direction)
 		return

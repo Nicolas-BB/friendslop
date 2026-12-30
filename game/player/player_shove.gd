@@ -38,6 +38,7 @@ var _close: Array[Player] = []
 
 @onready var _player: Player = owner
 @onready var _fall: PlayerFall = owner.get_node("Fall")
+@onready var _grabber: Grabber = owner.get_node("%Grabber")
 
 
 ## Changes the speed of the player before they move.
@@ -68,7 +69,7 @@ func step() -> void:
 ## knocks nobody down (X1-A).
 func _is_hit_by_body(other: Player) -> bool:
 	var fall: PlayerFall = other.get_node("Fall")
-	if not fall.is_flying:
+	if not fall.is_flying or _grabber.has_just_thrown(fall):
 		return false
 	var points: Array[Vector3] = []
 	for part in fall.get_pose():

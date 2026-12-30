@@ -36,8 +36,6 @@ const MIN_FLIGHT_TIME := 0.5
 const MAX_FLIGHT_TIME := 2.0
 ## How fast a friend throws the body (K1-A). A light prop flies at 9.
 const THROWN_SPEED := 5.0
-## The body goes through who holds it, and through who let it go until it is this far.
-const HOLDER_DISTANCE := 1.8
 
 var state := State.STANDING
 ## True from the start of the fall until the body lands. Only then it knocks the others down:
@@ -46,7 +44,8 @@ var is_flying := false
 var _time := 0.0
 var _flight_time := 0.0
 var _ragdoll: Ragdoll
-## Who the body does not touch, because they hold it or just let it go.
+## Who the body does not touch, because they hold it, or let it go with a part inside them.
+var _held_by: Array[Player] = []
 var _let_through: Array[Player] = []
 var _last_vertical_speed := 0.0
 ## Where the head was when the player started to get up, in the space of the player.
@@ -161,6 +160,7 @@ func fall() -> void:
 	is_flying = true
 	_time = 0.0
 	_flight_time = 0.0
+	_held_by = []
 	_let_through = []
 	_grabber.release()
 	_hands.visible = false
@@ -226,22 +226,39 @@ func _check_landing() -> void:
 
 
 ## Everyone pushes the body they walk against, except who carries it: they would kick it
-## out of their own hands, or be hit by the body they throw.
+## out of their own hands. Once let go, each part is solid as soon as it is out of them, so
+## a body dropped from above lands on who held it.
 func _go_through_holders() -> void:
-	var were_through := _let_through
+	var held_by := _held_by
+	var let_through := _let_through
+	_held_by = []
 	_let_through = []
 	for other in _player.others:
-		var is_through := other in were_through
-		var is_holding := (other.get_node("%Grabber") as Grabber).get_held_body() == _ragdoll
-		var gap := _ragdoll.parts[0].global_position - other.position
-		var is_clear := Vector2(gap.x, gap.z).length() > HOLDER_DISTANCE
-		if is_holding or (is_through and not is_clear):
-			_let_through.append(other)
-		for part in _ragdoll.parts:
-			if is_holding and not is_through:
-				part.add_collision_exception_with(other)
-			elif is_through and not is_holding and is_clear:
-				part.remove_collision_exception_with(other)
+		if (other.get_node("%Grabber") as Grabber).get_held_body() == _ragdoll:
+			_held_by.append(other)
+			if other not in held_by:
+				for part in _ragdoll.parts:
+					# Some parts may still go through them, from the last time.
+					part.remove_collision_exception_with(other)
+					part.add_collision_exception_with(other)
+		elif other in held_by or other in let_through:
+			var inside := _get_bodies_inside(other)
+			for part in _ragdoll.parts:
+				if part in inside:
+					if other not in _let_through:
+						_let_through.append(other)
+				else:
+					part.remove_collision_exception_with(other)
+
+
+func _get_bodies_inside(other: Player) -> Array:
+	var collision: CollisionShape3D = other.get_node("Collision")
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = collision.shape
+	query.transform = collision.global_transform
+	query.collision_mask = _ragdoll.parts[0].collision_layer
+	var hits := _player.get_world_3d().direct_space_state.intersect_shape(query)
+	return hits.map(func(hit: Dictionary) -> Object: return hit.collider)
 
 
 func _lift_head() -> void:

@@ -96,4 +96,5 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | K1-A | O amigo caído pode ser arremessado com o botão direito, mais fraco que um objeto. O corpo arremessado pode derrubar os outros. |
 | K2-A | O amigo caído é agarrado pela parte em que se mira: cabeça, tronco, braço ou perna. |
 | K3-A | Mais de um jogador pode agarrar o mesmo amigo. |
-| K4 | O corpo caído é leve: um jogador sozinho o levanta para o alto, e quem anda contra ele o empurra de verdade, sem atravessar. |
+| K4 | O corpo caído é leve: um jogador sozinho o levanta para o alto, e quem anda contra ele o empurra de verdade, sem atravessar. Solto do alto, bate em quem o segurava. |
+| K5-B | Quem empurra o corpo caído não anda mais devagar. Com atraso na rede, dá para entrar nele por um instante. |

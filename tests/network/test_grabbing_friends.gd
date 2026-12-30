@@ -2,6 +2,7 @@ extends TwoRoomsTest
 ## Grabbing, dragging and throwing a fallen friend (W3-A, W4-A, K1 to K3).
 
 const TORSO := 0
+const HEAD := 1
 const RIGHT_LEG := 5
 
 ## A second guest, only in the tests that ask for it.
@@ -98,6 +99,24 @@ func test_throws_a_fallen_friend(
 	assert_null(_get_grabber(holder).held)
 
 
+func test_throwing_a_friend_on_the_run_does_not_knock_down_who_throws(
+	lag: int = use_parameters([0, 3, 6])
+) -> void:
+	await connect_both(lag)
+	await _lay_down(guest_player)
+	guest_player.is_in_menu = true
+	await _grab_part(host_player, get_guest_on_host(), TORSO)
+	host_player.look_rotation = Vector3(0.2, PI / 2.0, 0.0)
+	await play(40)
+	Input.action_press("move_forward")
+	await play(25)
+	_get_grabber(host_player).throw()
+	# With lag, who runs gets ahead of what they see of the body, which then comes from behind.
+	await play(60)
+	Input.action_release("move_forward")
+	assert_true(host_player.is_standing())
+
+
 func test_the_body_slips_when_it_gets_stuck_far_away() -> void:
 	await connect_both()
 	await _lay_down(host_player)
@@ -148,6 +167,29 @@ func test_one_player_lifts_a_friend_up_high(
 	assert_gt(_get_height(fallen, TORSO), 1.7)
 	for i in 6:
 		assert_gt(_get_height(fallen, i), 1.0, "off the floor")
+
+
+func test_a_friend_dropped_on_who_held_them_hits_them(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	var holder := host_player if params[0] else guest_player
+	var fallen := guest_player if params[0] else host_player
+	await _lay_down(fallen)
+	await _grab_part(holder, _get_copy(fallen, params[0]), TORSO)
+	holder.look_rotation.x = Player.MAX_PITCH
+	await play(120)
+	_get_grabber(holder).release()
+	var deepest := 1.0
+	for i in 90:
+		await play(1)
+		for index: int in [TORSO, HEAD]:
+			var shape: Node3D = _get_fall(fallen).get_part(index).get_node("Shape")
+			var gap := shape.global_position - holder.position
+			if gap.y < 1.2:
+				deepest = minf(deepest, Vector2(gap.x, gap.z).length())
+	assert_gt(deepest, 0.35, "slides off, and does not go through")
+	assert_true(holder.is_standing())
 
 
 func test_two_players_hold_the_same_friend() -> void:
