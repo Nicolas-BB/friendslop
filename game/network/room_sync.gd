@@ -20,6 +20,9 @@ const SPOTS: Array[Vector3] = [
 const NUMBERS_PER_PLACE := 7
 const BODY_PARTS := 6
 const NOTHING := -1
+## A player who moves more than this in one tick, in meters, did not walk there. The fastest
+## fall in the room moves about 0.2.
+const MAX_STEP := 0.5
 
 ## The name of the player of this PC.
 var player_name := PlayerSettings.clean_name(Session.settings.player_name)
@@ -315,6 +318,7 @@ func _on_let_go(throw_direction: Vector3) -> void:
 
 
 func _show_player(player: Player, from: Array, to: Array, weight: float) -> void:
+	var last_position := player.position
 	player.position = from[0].lerp(to[0], weight)
 	var turn: float = lerp_angle(from[1].y, to[1].y, weight)
 	player.look_rotation = Vector3(lerpf(from[1].x, to[1].x, weight), turn, 0.0)
@@ -327,6 +331,11 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 		# Getting up, there is no next pose to go to.
 		var next: PackedFloat32Array = to[5] if not to[5].is_empty() else pose
 		_get_fall(player).show_fallen(_read_places(pose, next, weight))
+	# Who gets up may be far from where they fell. The physics would take the change of place
+	# for a very fast move, and throw the props in the way.
+	var has_jumped := player.position.distance_to(last_position) > MAX_STEP
+	var collision: CollisionShape3D = player.get_node("Collision")
+	collision.disabled = has_jumped or not player.is_standing()
 
 
 func _write_places(places: Array[Transform3D]) -> PackedFloat32Array:
