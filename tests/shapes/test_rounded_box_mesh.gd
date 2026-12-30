@@ -46,6 +46,18 @@ func test_is_painted_on_the_outside_like_the_box_of_godot() -> void:
 	assert_eq(_get_sides(_make_box(Vector3(1.0, 2.0, 0.5), 0.1)), _get_sides(BoxMesh.new()))
 
 
+func test_the_top_can_be_narrower() -> void:
+	var box := _make_box(Vector3(1.0, 2.0, 1.0), 0.0)
+	box.taper = 0.5
+	var arrays := box.surface_get_arrays(0)
+	var widths := {}
+	for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+		widths[signf(vertex.y)] = maxf(widths.get(signf(vertex.y), 0.0), absf(vertex.x) * 2.0)
+	assert_almost_eq(widths[-1.0], 1.0, 0.001)
+	assert_almost_eq(widths[1.0], 0.5, 0.001)
+	assert_eq(_get_sides(box), _get_sides(BoxMesh.new()))
+
+
 func test_a_radius_too_big_does_not_break_a_thin_box() -> void:
 	var box := _make_box(Vector3(1.0, 1.0, 0.04), 0.5)
 	assert_almost_eq(box.get_aabb().size, Vector3(1.0, 1.0, 0.04), Vector3.ONE * 0.001)

@@ -91,7 +91,7 @@ func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 	await click(screen._colors.get_child(5))
 	await click(screen._skins.get_child(4))
 	assert_eq([player.outfit.color, player.outfit.skin], [5, 4])
-	for path: String in ["Body/Torso/Hoodie", "Body/LeftLeg/Shoe"]:
+	for path: String in ["Body/Torso/Hoodie", "Body/LeftLeg/Shoe/Shoe"]:
 		assert_eq(_get_color(path), Outfit.COLORS[5], path)
 	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Sleeve"), Outfit.COLORS[5])
 	for path: String in ["Body/Torso/HeadBall/Ball", "Head/Camera/Hands/RightHand/Hand"]:

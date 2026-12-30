@@ -14,6 +14,11 @@ extends PrimitiveMesh
 	set(value):
 		radius = value
 		request_update()
+## How much narrower the top is than the bottom, from 0 to almost 1.
+@export_range(0.0, 0.9) var taper := 0.0:
+	set(value):
+		taper = value
+		request_update()
 ## In how many flat strips each half of a round edge is cut.
 @export_range(1, 8) var segments := 3:
 	set(value):
@@ -29,6 +34,7 @@ func _create_mesh_array() -> Array:
 	for axis in 3:
 		for side: float in [-1.0, 1.0]:
 			_add_face(axis, side, vertices, normals, uvs, indices)
+	_narrow_top(vertices, normals)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -71,6 +77,19 @@ func _add_face(
 			var at := first + row * count + column
 			indices.append_array([at, at + count, at + 1])
 			indices.append_array([at + 1, at + count, at + count + 1])
+
+
+func _narrow_top(vertices: PackedVector3Array, normals: PackedVector3Array) -> void:
+	if is_zero_approx(taper):
+		return
+	for i in vertices.size():
+		var at := vertices[i]
+		var normal := normals[i]
+		var width := 1.0 - taper * (at.y / size.y + 0.5)
+		vertices[i] = Vector3(at.x * width, at.y, at.z * width)
+		# The sides lean inwards, so they point a little up.
+		var lean := (at.x * normal.x + at.z * normal.z) * taper / size.y
+		normals[i] = Vector3(normal.x, normal.y * width + lean, normal.z).normalized()
 
 
 ## For each line of the grid, the side it belongs to and how much it leans to that side.
