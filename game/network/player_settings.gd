@@ -1,15 +1,17 @@
 class_name PlayerSettings
 extends RefCounted
 ## What the game remembers on this PC from one day to the next (U4-A): the name of the
-## player and the last address typed.
+## player, the last address typed and the outfit, which starts at random (L7-A).
 
 const PATH := "user://settings.cfg"
 const DEFAULT_NAME := "Jogador"
 const MAX_NAME_LENGTH := 16
 const SECTION := "multiplayer"
+const OUTFIT_SECTION := "outfit"
 
 var player_name := ""
 var last_address := ""
+var outfit := Outfit.make_random()
 var _path: String
 
 
@@ -19,12 +21,16 @@ func _init(path := PATH) -> void:
 	if file.load(path) == OK:
 		player_name = str(file.get_value(SECTION, "player_name", ""))
 		last_address = str(file.get_value(SECTION, "last_address", ""))
+		var color := int(file.get_value(OUTFIT_SECTION, "color", outfit.color))
+		outfit = Outfit.new(color, int(file.get_value(OUTFIT_SECTION, "skin", outfit.skin)))
 
 
 func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value(SECTION, "player_name", player_name)
 	file.set_value(SECTION, "last_address", last_address)
+	file.set_value(OUTFIT_SECTION, "color", outfit.color)
+	file.set_value(OUTFIT_SECTION, "skin", outfit.skin)
 	file.save(_path)
 
 

@@ -9,6 +9,7 @@ extends CharacterBody3D
 
 ## Esc, with no other screen open to close.
 signal menu_asked
+signal outfit_changed
 
 const WALK_SPEED := 4.5
 ## While holding a fallen friend, who would slip from the hands of who walks faster.
@@ -38,6 +39,8 @@ var has_company: bool:
 	get:
 		return not others.is_empty()
 var is_in_menu := false
+## Changed with [method wear].
+var outfit := Outfit.new(0, 1)
 ## The speed before the contacts took some of it away, which is what pushes the props.
 var push_velocity := Vector3.ZERO
 ## What the other PC says about its player.
@@ -57,6 +60,7 @@ var look_rotation := Vector3.ZERO:
 @onready var _operator: CameraOperator = $CameraOperator
 @onready var _viewer: ClipViewer = $ClipViewer
 @onready var _editing: EditingScreen = $EditingScreen
+@onready var _wardrobe: WardrobeScreen = $WardrobeScreen
 
 
 func _ready() -> void:
@@ -84,10 +88,18 @@ func is_standing() -> bool:
 
 
 ## False also while framing with the camera on the tripod, watching the clips, using the
-## computer or in the pause menu, when the player stands still.
+## computer or the wardrobe, or in the pause menu, when the player stands still.
 func can_act() -> bool:
-	var is_busy := _operator.is_framing() or _viewer.is_open() or _editing.is_open()
-	return is_standing() and not is_busy and not is_in_menu
+	var has_window := _viewer.is_open() or _editing.is_open() or _wardrobe.is_open()
+	var is_busy := _operator.is_framing() or has_window or is_in_menu
+	return is_standing() and not is_busy
+
+
+func wear(new_outfit: Outfit) -> void:
+	outfit = new_outfit
+	outfit.paint($Body)
+	outfit.paint(%Hands)
+	outfit_changed.emit()
 
 
 ## The same as is_on_floor(), but it knows about the remote players too.
@@ -175,11 +187,15 @@ func _become_remote() -> void:
 	$Head/Camera/Grabber.set_process_unhandled_input(false)
 	# Only the host knows the real speed of the props, so it feels the hits for everyone.
 	$Hurtbox.monitoring = multiplayer.is_server()
-	for node: Node in [_fall, _operator, _viewer, _editing, $Head/OutsideView, %Hands]:
+	var unused: Array[Node] = [
+		_fall, _operator, _viewer, _editing, _wardrobe, $Head/OutsideView, %Hands
+	]
+	for node in unused:
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 	$Interface.process_mode = Node.PROCESS_MODE_DISABLED
 	$Interface.visible = false
 	_editing.visible = false
+	_wardrobe.visible = false
 	%Hands.visible = false
 	# The body of who plays is hidden from their own eyes, but this one is of someone else.
 	for mesh: MeshInstance3D in $Body.find_children("*", "MeshInstance3D"):

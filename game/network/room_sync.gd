@@ -8,7 +8,8 @@ extends Node
 ## host in messages that never get lost.
 ##
 ## [Session] makes the connection. When the room of who joins is ready, it says hello with
-## the name of its player, and the host tells everyone who is in the room.
+## the name and the outfit of its player, and the host tells everyone who is in the room. It
+## tells again when someone changes clothes.
 
 const PLAYER := preload("res://game/player/player.tscn")
 const HOST_ID := 1
@@ -54,6 +55,8 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(stop)
 	_player.get_node("%Grabber").grabbed.connect(_on_grabbed)
 	_player.get_node("%Grabber").let_go.connect(_on_let_go)
+	_player.wear(Session.settings.outfit)
+	_player.outfit_changed.connect(_on_outfit_changed)
 	if multiplayer.is_server():
 		names[HOST_ID] = player_name
 		_spots[0] = HOST_ID
@@ -67,7 +70,7 @@ func enter() -> void:
 	for prop: RigidBody3D in _props:
 		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		prop.freeze = true
-	_hear_hello.rpc_id(HOST_ID, player_name)
+	_hear_hello.rpc_id(HOST_ID, player_name, _player.outfit.color, _player.outfit.skin)
 
 
 ## The connection is over, and nothing else can be sent.
@@ -141,7 +144,7 @@ func _move_remote_on_host(id: int, delta: float) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hear_hello(new_name: String) -> void:
+func _hear_hello(new_name: String, color: int, skin: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or names.has(id) or names.size() >= Session.MAX_PLAYERS:
 		return
@@ -151,18 +154,32 @@ func _hear_hello(new_name: String) -> void:
 		spot += 1
 	_spots[spot] = id
 	_said[id] = SnapshotBuffer.new()
-	_add_remote(id).position = SPOTS[spot]
+	var remote := _add_remote(id)
+	remote.position = SPOTS[spot]
+	remote.wear(Outfit.new(color, skin))
 	_hear_spot.rpc_id(id, spot)
-	_tell_names()
+	_tell_people()
 
 
-func _tell_names() -> void:
+@rpc("any_peer", "call_remote", "reliable")
+func _hear_outfit(color: int, skin: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not remotes.has(id):
+		return
+	remotes[id].wear(Outfit.new(color, skin))
+	_tell_people()
+
+
+func _tell_people() -> void:
+	var outfits := {HOST_ID: [_player.outfit.color, _player.outfit.skin]}
 	for id in remotes:
-		_hear_names.rpc_id(id, names)
+		outfits[id] = [remotes[id].outfit.color, remotes[id].outfit.skin]
+	for id in remotes:
+		_send(id, _hear_people.rpc_id.bind(id, names.duplicate(), outfits), true)
 
 
 func _on_peer_disconnected(id: int) -> void:
-	# The other PCs hear about it from the host, in the new list of names.
+	# The other PCs hear about it from the host, in the new list of people.
 	if not multiplayer.is_server() or not remotes.has(id):
 		return
 	_remove_remote(id)
@@ -170,7 +187,7 @@ func _on_peer_disconnected(id: int) -> void:
 	_said.erase(id)
 	_grabs.erase(id)
 	_spots.erase(_spots.find_key(id))
-	_tell_names()
+	_tell_people()
 
 
 func _read_props() -> PackedFloat32Array:
@@ -282,7 +299,7 @@ func _hear_thrown(direction: Vector3) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _hear_names(new_names: Dictionary) -> void:
+func _hear_people(new_names: Dictionary, outfits: Dictionary) -> void:
 	names.assign(new_names)
 	for id in names:
 		if id != multiplayer.get_unique_id() and not remotes.has(id):
@@ -290,6 +307,8 @@ func _hear_names(new_names: Dictionary) -> void:
 	for id: int in remotes.keys():
 		if not names.has(id):
 			_remove_remote(id)
+	for id in remotes:
+		remotes[id].wear(Outfit.new(outfits[id][0], outfits[id][1]))
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -312,6 +331,14 @@ func _on_let_go(throw_direction: Vector3) -> void:
 
 
 #endregion
+
+
+func _on_outfit_changed() -> void:
+	var outfit := _player.outfit
+	if multiplayer.is_server():
+		_tell_people()
+	else:
+		_send(HOST_ID, _hear_outfit.rpc_id.bind(HOST_ID, outfit.color, outfit.skin), true)
 
 
 func _show_player(player: Player, from: Array, to: Array, weight: float) -> void:

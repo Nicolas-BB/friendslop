@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/player/camera_status.gd" id="status_script"]
 [ext_resource type="PackedScene" path="res://game/camcorder/clip_viewer.tscn" id="clip_viewer"]
 [ext_resource type="PackedScene" path="res://game/agency/editing_screen.tscn" id="editing_screen"]
+[ext_resource type="PackedScene" path="res://game/agency/wardrobe_screen.tscn" id="wardrobe_screen"]
 
 [sub_resource type="CapsuleShape3D" id="hurtbox_shape"]
 radius = 0.6
@@ -154,3 +155,5 @@ color = Color(1, 1, 1, 0.7)
 [node name="ClipViewer" parent="." instance=ExtResource("clip_viewer")]
 
 [node name="EditingScreen" parent="." instance=ExtResource("editing_screen")]
+
+[node name="WardrobeScreen" parent="." instance=ExtResource("wardrobe_screen")]
