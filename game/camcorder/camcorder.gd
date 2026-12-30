@@ -14,8 +14,11 @@ const OPEN_HOLD_POINT := Vector3(0.0, -0.05, -0.9)
 ## The balance point: in the camera when closed, down the legs when open.
 const OPEN_CENTER_OF_MASS := Vector3(0.0, -0.45, 0.0)
 const OBSTACLE_MASK := 5
+const NOBODY := 0
 
 var is_open := false
+## The network id of the player who looks through it, one at a time (FR6-A).
+var viewer := NOBODY
 
 ## Turns over the tripod to frame the shot. Points straight ahead when closed.
 @onready var pan_tilt: Node3D = $PanTilt
@@ -68,6 +71,12 @@ func close() -> void:
 	_show_legs(false)
 	pan_tilt.rotation = Vector3.ZERO
 	sleeping = false
+
+
+## The other PCs only: what the host said about the tripod.
+func show_open(open: bool) -> void:
+	if open != is_open:
+		_show_legs(open)
 
 
 ## Turns the camera over the tripod, in radians.

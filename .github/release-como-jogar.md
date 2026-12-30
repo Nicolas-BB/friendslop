@@ -13,7 +13,7 @@
 
 Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**. Se ninguém conseguir entrar, confira se a rede do Windows está como **"Privada"**.
 
-Por enquanto, a filmadora e o computador só funcionam com **uma pessoa** na sala.
+Todos podem gravar e assistir aos trechos. Por enquanto, o computador só funciona com **uma pessoa** na sala.
 
 ### Controles
 

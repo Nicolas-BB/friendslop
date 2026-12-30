@@ -18,6 +18,21 @@ const MOUTH_PANIC := preload("res://game/player/face/mouth_panic.svg")
 const MOUTH_DIZZY := preload("res://game/player/face/mouth_dizzy.svg")
 const MOUTH_EFFORT := preload("res://game/player/face/mouth_effort.svg")
 const MOUTH_HAPPY := preload("res://game/player/face/mouth_happy.svg")
+## The clips keep only the place of each drawing in this list.
+const DRAWINGS: Array[Texture2D] = [
+	EYE_OPEN,
+	EYE_PANIC,
+	EYE_HAPPY,
+	EYE_DIZZY,
+	BROW,
+	MOUTH_CALM,
+	MOUTH_SCARED,
+	MOUTH_PANIC,
+	MOUTH_DIZZY,
+	MOUTH_EFFORT,
+	MOUTH_HAPPY,
+]
+const NO_DRAWING := 255
 
 ## Where each piece rests: how far to the side and up, in radians from the middle.
 const EYE_PLACE := Vector2(0.33, 0.12)
@@ -79,6 +94,23 @@ var _mouth_size := 1.0
 @onready var _mouth: MeshInstance3D = $Mouth
 
 
+## Which of the [constant DRAWINGS] is on [param node], or [constant NO_DRAWING].
+static func find_drawing(node: Node3D) -> int:
+	if not node.get_parent() is Face:
+		return NO_DRAWING
+	var material := (node as MeshInstance3D).material_override as StandardMaterial3D
+	var place := DRAWINGS.find(material.albedo_texture) if material != null else -1
+	return place if place >= 0 else NO_DRAWING
+
+
+static func make_material(drawing: Texture2D) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = drawing
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = 0.9
+	return material
+
+
 func _ready() -> void:
 	for brow in _brows:
 		brow.material_override = _get_material(BROW)
@@ -123,9 +155,5 @@ func _place(piece: MeshInstance3D, angles: Vector2, turn: float, size: Vector2) 
 
 func _get_material(drawing: Texture2D) -> StandardMaterial3D:
 	if not _materials.has(drawing):
-		var material := StandardMaterial3D.new()
-		material.albedo_texture = drawing
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.roughness = 0.9
-		_materials[drawing] = material
+		_materials[drawing] = make_material(drawing)
 	return _materials[drawing]

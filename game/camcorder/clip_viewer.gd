@@ -4,7 +4,10 @@ extends CanvasLayer
 ## and erases the bad ones (V2-A).
 
 var _recorder: Recorder
+## The clip on the screen, its place in the list and how many there were.
+var _clip: Clip
 var _index := 0
+var _count := 0
 var _time := 0.0
 ## Erasing asks for the key twice, because it cannot be undone.
 var _confirming_erase := false
@@ -21,7 +24,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var length := _recorder.clips[_index].get_length()
+	_follow_clips()
+	if not is_open():
+		return
+	var length := _clip.get_length()
 	_time = fmod(_time + delta, length)
 	_stage.advance(_time)
 	_progress.value = _time / length
@@ -77,11 +83,29 @@ func _set_active(active: bool) -> void:
 
 
 func _show_clip(index: int) -> void:
-	_index = wrapi(index, 0, _recorder.clips.size())
+	_count = _recorder.clips.size()
+	_index = wrapi(index, 0, _count)
+	_clip = _recorder.clips[_index]
 	_time = 0.0
 	_confirming_erase = false
-	_stage.load_clip(_recorder.clips[_index], _player.get_world_3d().environment)
+	_stage.load_clip(_clip, _player.get_parent())
 	_update_texts()
+
+
+## The others may record and erase while this player watches.
+func _follow_clips() -> void:
+	var clips := _recorder.clips
+	if clips.size() == _count and clips[_index] == _clip:
+		return
+	var place := clips.find(_clip)
+	if clips.is_empty():
+		close()
+	elif place < 0:
+		_show_clip(mini(_index, clips.size() - 1))
+	else:
+		_count = clips.size()
+		_index = place
+		_update_texts()
 
 
 func _erase() -> void:
@@ -89,16 +113,14 @@ func _erase() -> void:
 		_confirming_erase = true
 		_update_texts()
 		return
-	_recorder.clips.remove_at(_index)
-	if _recorder.clips.is_empty():
-		close()
-	else:
-		_show_clip(mini(_index, _recorder.clips.size() - 1))
+	_confirming_erase = false
+	_update_texts()
+	_recorder.erase(_clip)
+	_follow_clips()
 
 
 func _update_texts() -> void:
-	var length := _recorder.clips[_index].get_length()
-	_title.text = "Trecho %d de %d  ·  %.1f s" % [_index + 1, _recorder.clips.size(), length]
+	_title.text = "Trecho %d de %d  ·  %.1f s" % [_index + 1, _count, _clip.get_length()]
 	_title.text = _title.text.replace(".", ",")
 	if _confirming_erase:
 		_help.text = "Apagar este trecho?  X: apagar de vez   A / D: cancelar"

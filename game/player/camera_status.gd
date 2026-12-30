@@ -1,9 +1,10 @@
 extends Label
 ## Shows what the camcorder is doing, while the player holds it, looks through it or aims
-## at it, or why it does not work.
+## at it, and who else is looking through it.
 
 @onready var _player: Player = owner
 @onready var _operator: CameraOperator = owner.get_node("CameraOperator")
+@onready var _room_sync: RoomSync = owner.get_parent().get_node("RoomSync")
 
 
 func _process(_delta: float) -> void:
@@ -11,7 +12,7 @@ func _process(_delta: float) -> void:
 	visible = camcorder != null
 	if not visible:
 		return
-	if _player.has_company:
-		text = Player.COMPANY_NOTICE
-	else:
-		text = camcorder.recorder.get_status_text()
+	text = camcorder.recorder.get_status_text()
+	if camcorder.viewer != Camcorder.NOBODY and camcorder.viewer != _player.id:
+		var viewer_name: String = _room_sync.names.get(camcorder.viewer, "Alguém")
+		text += "  ·  %s está olhando pela câmera" % viewer_name

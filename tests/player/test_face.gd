@@ -120,10 +120,10 @@ func test_the_replay_shows_the_face_of_each_moment() -> void:
 	for mood: Face.Mood in [Face.Mood.CALM, Face.Mood.PANIC]:
 		face.mood = mood
 		face._move_to(face._looks[mood], 1.0, 1.0)
-		clip.add_frame(Transform3D.IDENTITY, get_tree().get_nodes_in_group(Clip.RECORDED_GROUP))
+		clip.add_frame(Transform3D.IDENTITY, room)
 	var stage: ClipStage = player.get_node("ClipViewer/Screen/Viewport/Stage")
-	stage.load_clip(clip, null)
-	var copy: MeshInstance3D = stage._copies[mouth.get_path()].get_child(0)
+	stage.load_clip(clip, room)
+	var copy: MeshInstance3D = stage._copies[Clip.get_key(mouth, room)].get_child(0)
 	assert_eq((copy.material_override as StandardMaterial3D).albedo_texture, Face.MOUTH_CALM)
 	stage.show_time(1.0 / 60.0)
 	assert_eq((copy.material_override as StandardMaterial3D).albedo_texture, Face.MOUTH_PANIC)

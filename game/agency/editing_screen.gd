@@ -207,7 +207,7 @@ func _show_clip(clip: Clip) -> void:
 	_bar.set_value_no_signal(0.0)
 	if clip != null:
 		_bar.max_value = clip.get_length()
-		_stage.load_clip(clip, _player.get_world_3d().environment)
+		_stage.load_clip(clip, _player.get_parent())
 	_set_paused(false)
 	_show_clock()
 
@@ -248,7 +248,7 @@ func _take_thumbnails() -> void:
 		if not _thumbnails.has(clip):
 			var thumbnail := ClipThumbnail.new()
 			$Thumbnails.add_child(thumbnail)
-			thumbnail.take(clip, _player.get_world_3d().environment)
+			thumbnail.take(clip, _player.get_parent())
 			_thumbnails[clip] = thumbnail
 
 

@@ -2,6 +2,14 @@ class_name CameraOperator
 extends Node
 ## What the player does with a [Camcorder], in the hands or in front of them: opens and
 ## closes the tripod and looks through the lens to frame the shot (C6-Ok).
+##
+## In a match anyone can do it (FR3-A), but the host is who moves and records. The others ask
+## with [signal asked], and [CamcorderSync] does it on the PC of the host.
+
+## On the other PCs: the player pressed a key of the camcorder.
+signal asked(action: Action)
+
+enum Action { TRIPOD, RECORD, VIEW, STOP_VIEWING }
 
 ## Slower than the look of the player, to frame with care.
 const FRAMING_SENSITIVITY := 0.0015
@@ -10,7 +18,7 @@ const PLACE_DISTANCES: Array[float] = [0.9, 0.8]
 ## Looking through a camera on the tripod ends when it goes farther than this.
 const MAX_FRAMING_DISTANCE := 3.5
 
-## The camcorder being looked through, or null.
+## The camcorder being looked through, or null. The host also knows it for the others.
 var viewing: Camcorder
 
 @onready var _player: Player = owner
@@ -21,7 +29,7 @@ var viewing: Camcorder
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player.is_standing() or _player.has_company:
+	if not _player.is_standing():
 		return
 	if event.is_action_pressed("toggle_tripod"):
 		toggle_tripod()
@@ -41,7 +49,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	var distance := viewing.global_position.distance_to(_player.head.global_position)
 	var lost := not viewing.is_open and _grabber.held != viewing
-	if lost or not _player.is_standing() or distance > MAX_FRAMING_DISTANCE:
+	# Two players pressed the key together, and the host chose the other one.
+	var taken := viewing.viewer != _player.id and viewing.viewer != Camcorder.NOBODY
+	if lost or taken or not _player.is_standing() or distance > MAX_FRAMING_DISTANCE:
 		stop_viewing()
 
 
@@ -58,7 +68,9 @@ func toggle_tripod() -> void:
 	var camcorder := _find_camcorder()
 	if camcorder == null:
 		return
-	if camcorder.is_open:
+	if not multiplayer.is_server():
+		asked.emit(Action.TRIPOD)
+	elif camcorder.is_open:
 		camcorder.close()
 	elif _grabber.held == camcorder:
 		_put_ahead(camcorder)
@@ -68,10 +80,15 @@ func toggle_tripod() -> void:
 
 func press_record() -> void:
 	var camcorder := _find_camcorder()
-	if camcorder != null:
+	if camcorder == null:
+		return
+	if multiplayer.is_server():
 		camcorder.recorder.press(_grabber.held == camcorder)
+	else:
+		asked.emit(Action.RECORD)
 
 
+## Each player watches on their own screen (FR5-A).
 func watch_clips() -> void:
 	var camcorder := _find_camcorder()
 	if camcorder == null or camcorder.recorder.clips.is_empty():
@@ -85,19 +102,28 @@ func watch_clips() -> void:
 
 
 func start_viewing() -> void:
-	viewing = _find_camcorder()
+	var camcorder := _find_camcorder()
 	# A closed camcorder on the floor has nothing to frame.
-	if viewing != null and not viewing.is_open and _grabber.held != viewing:
-		viewing = null
-	if viewing != null:
-		viewing.lens.make_current()
-		_crosshair.visible = false
+	if camcorder == null or not camcorder.is_open and _grabber.held != camcorder:
+		return
+	if camcorder.viewer != Camcorder.NOBODY and camcorder.viewer != _player.id:
+		return
+	viewing = camcorder
+	viewing.viewer = _player.id
+	viewing.lens.make_current()
+	_crosshair.visible = false
+	if not multiplayer.is_server():
+		asked.emit(Action.VIEW)
 
 
 func stop_viewing() -> void:
+	if viewing.viewer == _player.id:
+		viewing.viewer = Camcorder.NOBODY
 	viewing = null
 	_crosshair.visible = true
 	_outside_view.show_view(_outside_view.view)
+	if not multiplayer.is_server():
+		asked.emit(Action.STOP_VIEWING)
 
 
 func _put_ahead(camcorder: Camcorder) -> void:

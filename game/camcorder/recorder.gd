@@ -2,6 +2,14 @@ class_name Recorder
 extends Node
 ## Records the clips of its [Camcorder] and shows the state with the red light: blinking
 ## during the countdown, lit while recording.
+##
+## In a match only the host records (FR4-B). [CamcorderSync] sends the clips to the others and
+## shows them the state.
+
+signal clip_added(clip: Clip)
+signal clip_erased(clip: Clip)
+## On the other PCs: the player wants to erase a clip, and the host has to know.
+signal erase_asked(clip: Clip)
 
 enum State { IDLE, COUNTDOWN, RECORDING }
 
@@ -17,37 +25,43 @@ const LIGHT_ON := Color(1.0, 0.05, 0.05)
 const LIGHT_OFF := Color(0.25, 0.03, 0.03)
 
 var state := State.IDLE
+## How long the countdown or the recording has been going, in seconds.
+var time := 0.0
 var clips: Array[Clip] = []
-var _time := 0.0
 var _current: Clip
+var _last_id := 0
 
 @onready var _camcorder: Camcorder = owner
 @onready var _light: MeshInstance3D = owner.get_node("PanTilt/RecordLight")
-@onready var _sounds: RoomSounds = _camcorder.owner.get_node("RoomSounds")
+@onready var _room: Node3D = _camcorder.owner
+@onready var _sounds: RoomSounds = _room.get_node("RoomSounds")
 
 
 func _ready() -> void:
 	# After everything has moved in this tick.
 	process_physics_priority = 100
 	_sounds.played.connect(_on_sound_played)
-	_show_light(false)
+	_update_light()
 
 
 func _physics_process(delta: float) -> void:
-	if state == State.IDLE:
+	if state == State.IDLE or not multiplayer.is_server():
 		return
 	if state == State.COUNTDOWN:
-		if int(_time + delta) > int(_time) and _time + delta < COUNTDOWN_TIME:
+		if int(time + delta) > int(time) and time + delta < COUNTDOWN_TIME:
 			_beep()
-		_time += delta
-		_show_light(fmod(_time * BLINKS_PER_SECOND, 1.0) < 0.5)
-		if _time >= COUNTDOWN_TIME:
+		time += delta
+		if time >= COUNTDOWN_TIME:
 			_start_recording()
+		_update_light()
 		return
-	_current.add_frame(
-		_camcorder.lens.global_transform, get_tree().get_nodes_in_group(Clip.RECORDED_GROUP)
-	)
-	if _current.get_length() >= MAX_CLIP_TIME:
+	# The connection was lost while the host was recording: there is no clip on this PC.
+	if _current == null:
+		stop()
+		return
+	_current.add_frame(_camcorder.lens.global_transform, _room)
+	time = _current.get_length()
+	if time >= MAX_CLIP_TIME:
 		stop()
 
 
@@ -62,19 +76,55 @@ func press(in_hands: bool) -> void:
 		_start_recording()
 	else:
 		state = State.COUNTDOWN
-		_time = 0.0
+		time = 0.0
 		_beep()
+	_update_light()
 
 
 func stop() -> void:
-	var was_recording := state == State.RECORDING
-	if was_recording and _current.get_length() >= MIN_CLIP_TIME:
-		clips.append(_current)
+	var clip := _current
 	_current = null
 	state = State.IDLE
-	_show_light(false)
-	if was_recording:
+	_update_light()
+	if clip != null:
 		_beep()
+		if clip.get_length() >= MIN_CLIP_TIME:
+			_last_id += 1
+			clip.id = _last_id
+			add(clip)
+
+
+func add(clip: Clip) -> void:
+	clips.append(clip)
+	clip_added.emit(clip)
+
+
+## The player of this PC erases a clip. On the other PCs, it only goes when the host says so.
+func erase(clip: Clip) -> void:
+	if multiplayer.is_server():
+		remove(clip)
+	else:
+		erase_asked.emit(clip)
+
+
+func remove(clip: Clip) -> void:
+	clips.erase(clip)
+	clip_erased.emit(clip)
+
+
+## Returns null when it was already erased.
+func find_clip(id: int) -> Clip:
+	for clip in clips:
+		if clip.id == id:
+			return clip
+	return null
+
+
+## The other PCs only: what the host said.
+func show_state(new_state: State, new_time: float) -> void:
+	state = new_state
+	time = new_time
+	_update_light()
 
 
 func is_full() -> bool:
@@ -85,32 +135,35 @@ func is_full() -> bool:
 func get_status_text() -> String:
 	match state:
 		State.COUNTDOWN:
-			return "Grava em %d" % ceili(COUNTDOWN_TIME - _time)
+			return "Grava em %d" % ceili(COUNTDOWN_TIME - time)
 		State.RECORDING:
-			return "● GRAVANDO  %d s" % ceili(MAX_CLIP_TIME - _current.get_length())
+			return "● GRAVANDO  %d s" % ceili(MAX_CLIP_TIME - time)
 	if is_full():
 		return "Memória cheia: %d de %d trechos" % [clips.size(), MAX_CLIPS]
 	return "Trechos: %d de %d" % [clips.size(), MAX_CLIPS]
 
 
 func _on_sound_played(sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float) -> void:
-	if state == State.RECORDING:
+	if _current != null:
 		_current.add_sound(sound, at, strength, pitch)
 
 
 ## Only outside the clips: before they start and after they end.
 func _beep() -> void:
-	_sounds.play(SoundBank.Sound.BEEP, _camcorder.global_position)
+	_sounds.play_for_all(SoundBank.Sound.BEEP, _camcorder.global_position, 1.0, 1.0)
 
 
 func _start_recording() -> void:
 	_beep()
 	_current = Clip.new()
 	state = State.RECORDING
-	_show_light(true)
+	time = 0.0
 
 
-func _show_light(on: bool) -> void:
+func _update_light() -> void:
+	var is_on := state == State.RECORDING
+	if state == State.COUNTDOWN:
+		is_on = fmod(time * BLINKS_PER_SECOND, 1.0) < 0.5
 	var material: StandardMaterial3D = _light.material_override
-	material.albedo_color = LIGHT_ON if on else LIGHT_OFF
-	material.emission_enabled = on
+	material.albedo_color = LIGHT_ON if is_on else LIGHT_OFF
+	material.emission_enabled = is_on

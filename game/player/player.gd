@@ -28,15 +28,17 @@ const REMOTE_PUSH_MARGIN := 0.08
 const MAX_REMOTE_CONTACTS := 6
 ## The physics layer of the players of the other PCs, which only the rag dolls hit.
 const OTHERS_LAYER := 8
-## What the camcorder and the computer say while [member has_company] (FR1-A).
+## What the computer says while [member has_company] (FR1-A).
 const COMPANY_NOTICE := "Por enquanto, só funciona com uma pessoa na sala"
 
 ## False for the player of another PC. Set before it enters the tree.
 var is_local := true
+## The network id of the PC of this player. Alone, it is the one of the host.
+var id := 1
 ## The players of the other PCs. Only the one of this PC knows them.
 var others: Array[Player] = []
-## True with someone else in the room. The camcorder and the computer do not go through the
-## network yet, so they wait.
+## True with someone else in the room. The computer does not go through the network yet, so
+## it waits (FR8-A).
 var has_company: bool:
 	get:
 		return not others.is_empty()

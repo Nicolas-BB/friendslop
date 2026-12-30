@@ -30,8 +30,8 @@ func _init() -> void:
 
 ## The middle of the clip, because at the start nothing has happened yet. It has to be in the
 ## tree already.
-func take(clip: Clip, environment: Environment) -> void:
-	_stage.load_clip(clip, environment)
+func take(clip: Clip, room: Node3D) -> void:
+	_stage.load_clip(clip, room)
 	_stage.show_time(clip.get_length() / 2.0)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 

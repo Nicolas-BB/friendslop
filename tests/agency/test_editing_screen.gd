@@ -269,6 +269,6 @@ func test_the_can_is_in_the_hand_inside_the_clip(
 		await ticks(50)
 	await record(60)
 	var tracks := recorder.clips[0].tracks
-	var arm_path := body.get_node("Torso/RightArm").get_path()
-	var hand: Vector3 = tracks[arm_path].transforms[-1] * Vector3(0.0, -0.27, 0.0)
-	assert_lt(hand.distance_to(tracks[can.get_path()].transforms[-1].origin), 0.2)
+	var arm_key := Clip.get_key(body.get_node("Torso/RightArm"), room)
+	var hand: Vector3 = tracks[arm_key].transforms[-1] * Vector3(0.0, -0.27, 0.0)
+	assert_lt(hand.distance_to(tracks[Clip.get_key(can, room)].transforms[-1].origin), 0.2)

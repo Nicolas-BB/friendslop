@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://game/props/crate.tscn" id="crate"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://game/sound/room_sounds.gd" id="room_sounds"]
 [ext_resource type="Script" path="res://game/sound/prop_sounds.gd" id="prop_sounds"]
 [ext_resource type="Script" path="res://game/network/room_sync.gd" id="room_sync"]
+[ext_resource type="Script" path="res://game/network/camcorder_sync.gd" id="camcorder_sync"]
 [ext_resource type="Script" path="res://game/network/room_beacon.gd" id="room_beacon"]
 [ext_resource type="PackedScene" path="res://game/menu/player_list.tscn" id="player_list"]
 [ext_resource type="PackedScene" path="res://game/menu/pause_menu.tscn" id="pause_menu"]
@@ -193,6 +194,9 @@ script = ExtResource("prop_sounds")
 
 [node name="RoomSync" type="Node" parent="."]
 script = ExtResource("room_sync")
+
+[node name="CamcorderSync" type="Node" parent="."]
+script = ExtResource("camcorder_sync")
 
 [node name="RoomBeacon" type="Node" parent="."]
 script = ExtResource("room_beacon")
