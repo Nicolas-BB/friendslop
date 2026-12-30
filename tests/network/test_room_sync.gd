@@ -171,31 +171,7 @@ func test_who_leaves_disappears_and_drops_the_prop() -> void:
 	await leave_as_guest()
 	assert_eq(host.remotes.size(), 0)
 	assert_eq(get_prop_in(host_room, "Ball").get_meta(Grabber.HOLDERS_META), 0)
-	assert_false(host_player.has_company)
 	assert_eq(host.names.values(), ["Ana"])
-
-
-func test_the_computer_says_why_it_does_not_work() -> void:
-	await connect_both()
-	var hint: Label = host_player.get_node("EditingScreen/Hint")
-	var editing: EditingScreen = host_player.get_node("EditingScreen")
-	host_player.position = Vector3(-4.2, 0.0, -2.0)
-	await play(30)
-	_look_at(host_player, Vector3(-5.8, 1.1, -2.0))
-	await play(5)
-	assert_true(hint.visible)
-	assert_eq(hint.text, Player.COMPANY_NOTICE)
-	var use := InputEventAction.new()
-	use.action = "use_computer"
-	use.pressed = true
-	editing._unhandled_input(use)
-	assert_false(editing.is_open())
-	await leave_as_guest()
-	await play(5)
-	assert_eq(hint.text, EditingScreen.HINT)
-	editing._unhandled_input(use)
-	assert_true(editing.is_open())
-	editing.close()
 
 
 func _read_outfit(who: Player) -> Array:

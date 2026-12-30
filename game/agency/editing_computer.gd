@@ -3,6 +3,13 @@ extends StaticBody3D
 ## The computer of the agency (M1-A): knows what the client asked for and keeps the clips
 ## chosen for each scene. The window to use it is the [EditingScreen] of the player.
 
+## The clips or the choices are not the same anymore, here or on another PC.
+signal changed
+## The player of this PC put a clip in a scene.
+signal clip_chosen(scene: int, clip: Clip)
+## The player of this PC wants to show the commercial to the whole room (CR2-A).
+signal premiere_asked
+
 const CAMCORDER_GROUP := &"camcorder"
 const CLIENT := "Bubbly Beverages"
 const PRODUCT := "Refrigerante Bubbly"
@@ -22,7 +29,7 @@ var chosen: Array[Clip] = [null, null, null]
 ## Every clip recorded by the camcorders of the agency.
 func get_clips() -> Array[Clip]:
 	var clips: Array[Clip] = []
-	for camcorder: Camcorder in get_tree().get_nodes_in_group(CAMCORDER_GROUP):
+	for camcorder in _get_camcorders():
 		clips.append_array(camcorder.recorder.clips)
 	return clips
 
@@ -35,5 +42,34 @@ func forget_erased_clips() -> void:
 			chosen[i] = null
 
 
+func choose(scene: int, clip: Clip) -> void:
+	chosen[scene] = clip
+	changed.emit()
+	clip_chosen.emit(scene, clip)
+
+
 func is_complete() -> bool:
 	return not null in chosen
+
+
+## The countdown counts too.
+func is_recording() -> bool:
+	for camcorder in _get_camcorders():
+		if camcorder.recorder.state != Recorder.State.IDLE:
+			return true
+	return false
+
+
+## The commercial covers the screen of everyone, so it waits for the end of a recording
+## (CR4-A).
+func can_play() -> bool:
+	return is_complete() and not is_recording()
+
+
+## The ones in the same room as the computer.
+func _get_camcorders() -> Array[Camcorder]:
+	var camcorders: Array[Camcorder] = []
+	for camcorder: Camcorder in get_tree().get_nodes_in_group(CAMCORDER_GROUP):
+		if camcorder.owner == owner:
+			camcorders.append(camcorder)
+	return camcorders

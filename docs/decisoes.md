@@ -109,6 +109,12 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | FR7-A | Qualquer jogador apaga um trecho, com a confirmação de sempre. O trecho some para todos. |
 | FR8-A | O computador em rede fica para o PR seguinte. Até lá, ele continua com o aviso da FR1-A. |
 | FR9-A | A versão 0.7.0 sai com os sons e o aviso, antes da filmadora em rede. |
+| FR10-A | A versão 0.8.0 sai com a filmadora em rede e o ajuste do atraso dos objetos, antes do computador em rede. |
+| CR1-A | Todos montam o comercial juntos, cada um na própria tela. Na mesma cena, vale a última troca. |
+| CR2-A | O comercial abre na hora, em tela cheia, para a sala inteira. |
+| CR3-A | O `Esc` sai do comercial só na tela de quem apertou. |
+| CR4-A | Durante uma gravação, o botão de assistir fica bloqueado, com um aviso. |
+| CR5-B | Quem usa o computador aparece para os outros com as mãos no teclado. Vem num PR separado, depois do computador em rede. |
 | L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
 | L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
 | L3-A | Dois jogadores podem usar a mesma cor. |

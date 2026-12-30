@@ -13,7 +13,7 @@
 
 Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**. Se ninguém conseguir entrar, confira se a rede do Windows está como **"Privada"**.
 
-Todos podem gravar e assistir aos trechos. Por enquanto, o computador só funciona com **uma pessoa** na sala.
+Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na própria tela. Quando alguém aperta **"Assistir ao comercial"**, ele abre para a sala inteira.
 
 ### Controles
 
