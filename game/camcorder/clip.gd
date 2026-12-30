@@ -12,6 +12,8 @@ class Track:
 	var transforms: Array[Transform3D] = []
 	## 1 when the node was visible, 0 when it was not.
 	var visibility := PackedByteArray()
+	## What was painted on the node, if it is a mesh: the drawings of a face change (I4-A).
+	var materials: Array[Material] = []
 
 
 ## Where the lens was on each tick.
@@ -28,6 +30,8 @@ func add_frame(lens_transform: Transform3D, nodes: Array[Node]) -> void:
 			tracks[path] = Track.new()
 		tracks[path].transforms.append(node.global_transform)
 		tracks[path].visibility.append(1 if node.is_visible_in_tree() else 0)
+		if node is MeshInstance3D:
+			tracks[path].materials.append(node.material_override)
 
 
 ## The length in seconds.

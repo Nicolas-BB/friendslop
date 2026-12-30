@@ -54,6 +54,7 @@ var look_rotation := Vector3.ZERO:
 
 ## Only the head turns, never the body, so the mouse stays instant with physics interpolation.
 @onready var head: Node3D = $Head
+@onready var face: Face = $Body/Torso/HeadBall/Face
 @onready var _fall: PlayerFall = $Fall
 @onready var _shove: PlayerShove = $Shove
 @onready var _grabber: Grabber = %Grabber
@@ -188,7 +189,7 @@ func _become_remote() -> void:
 	# Only the host knows the real speed of the props, so it feels the hits for everyone.
 	$Hurtbox.monitoring = multiplayer.is_server()
 	var unused: Array[Node] = [
-		_fall, _operator, _viewer, _editing, _wardrobe, $Head/OutsideView, %Hands
+		_fall, _operator, _viewer, _editing, _wardrobe, $FaceReactions, $Head/OutsideView, %Hands
 	]
 	for node in unused:
 		node.process_mode = Node.PROCESS_MODE_DISABLED

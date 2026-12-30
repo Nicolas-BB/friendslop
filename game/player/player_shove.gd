@@ -15,6 +15,9 @@ const BODY_HEIGHT := 1.5
 ## How fast someone in the air has to come to knock down. The walk goes up to 4.5 m/s, so
 ## it takes a jump with a run-up.
 const JUMP_SPEED := 3.8
+## Two players closing in at this speed scare each other (I3). It takes a full walk straight
+## into the other one, whoever walks.
+const BUMP_SPEED := 4.0
 ## How close a part of a fallen body gets when it hits, and how fast the body has to come.
 ## Just toppling over next to someone stays below it.
 const BODY_DISTANCE := 0.85
@@ -53,6 +56,7 @@ var _walk_speeds: Dictionary[Player, float] = {}
 @onready var _player: Player = owner
 @onready var _fall: PlayerFall = owner.get_node("Fall")
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
+@onready var _reactions: FaceReactions = owner.get_node("FaceReactions")
 
 
 ## Changes the speed of the player before they move.
@@ -70,8 +74,12 @@ func step() -> void:
 			is_hit = _is_hit_by_body(other)
 		elif is_close:
 			_close.append(other)
-			var is_arriving := other not in were_close and not other.is_grounded()
-			is_hit = is_arriving and _get_hit_speed(other, apart.normalized()) >= JUMP_SPEED
+			var direction := apart.normalized()
+			if other not in were_close:
+				var jumped := not other.is_grounded()
+				is_hit = jumped and _get_hit_speed(other, direction) >= JUMP_SPEED
+				if (other.velocity - _player.velocity).dot(direction) >= BUMP_SPEED:
+					_reactions.get_scared()
 		if is_hit and _player.is_standing():
 			_player.velocity += other.velocity * KNOCK_CARRY
 			_fall.fall()

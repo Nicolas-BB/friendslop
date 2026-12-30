@@ -11,6 +11,8 @@ extends Node
 signal knocked
 ## Host only: someone threw the fallen player of another PC, who has to fly there.
 signal thrown(direction: Vector3)
+## Host only: a prop hit a player of any PC hard, but not enough to knock them down.
+signal startled
 
 enum State { STANDING, FALLEN, RISING }
 
@@ -303,9 +305,11 @@ func _on_prop_near(body: Node3D) -> void:
 	var closest := _player.global_position
 	closest.y = clampf(prop.global_position.y, closest.y, closest.y + 1.5)
 	var hit_speed := prop.linear_velocity.dot((closest - prop.global_position).normalized())
-	if hit_speed < HIT_MIN_SPEED or hit_speed * prop.mass < HIT_MIN_MOMENTUM:
+	if hit_speed < HIT_MIN_SPEED:
 		return
-	if not _player.is_local:
+	if hit_speed * prop.mass < HIT_MIN_MOMENTUM:
+		startled.emit()
+	elif not _player.is_local:
 		knocked.emit()
 	else:
 		# The physics is busy during this signal: bodies can only be created after it.

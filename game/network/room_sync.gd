@@ -25,6 +25,8 @@ const NOBODY := 0
 ## A player who moves more than this in one tick, in meters, did not walk there. The fastest
 ## fall in the room moves about 0.2.
 const MAX_STEP := 0.5
+## The mood of the face goes in the flags, after the first four.
+const MOOD_SHIFT := 4
 
 ## The name of the player of this PC.
 var player_name := PlayerSettings.clean_name(Session.settings.player_name)
@@ -101,6 +103,7 @@ func _physics_process(delta: float) -> void:
 			_player.push_velocity,
 			_get_flags(_player),
 			_write_places(_get_fall(_player).get_pose()),
+			_player.face.gaze,
 		]
 		_send(HOST_ID, _hear_player.rpc_id.bindv([HOST_ID] + message))
 
@@ -117,13 +120,17 @@ func _send_now(id: int, message: Callable) -> void:
 
 func _get_flags(player: Player) -> int:
 	var is_flying := _get_fall(player).is_flying
-	return int(player.is_grounded()) | int(player.is_pressing_drink()) << 1 | int(is_flying) << 2
+	var flags := int(player.is_grounded()) | int(player.is_pressing_drink()) << 1
+	flags |= int(is_flying) << 2 | int(player.face.is_blinking) << 3
+	return flags | player.face.mood << MOOD_SHIFT
 
 
 func _set_flags(player: Player, flags: int) -> void:
 	player.remote_on_floor = flags & 1
 	player.remote_drinks = flags & 2
 	_get_fall(player).is_flying = flags & 4
+	player.face.is_blinking = flags & 8
+	player.face.mood = clampi(flags >> MOOD_SHIFT, 0, Face.Mood.size() - 1) as Face.Mood
 
 
 #region Host
@@ -208,7 +215,8 @@ func _read_player(player: Player) -> Array:
 	var held := _describe_held(_get_grabber(player))
 	var look := player.look_rotation
 	var pose := _write_places(_get_fall(player).get_pose())
-	return [player.position, look, player.velocity, _get_flags(player), held, pose]
+	var gaze := player.face.gaze
+	return [player.position, look, player.velocity, _get_flags(player), held, pose, gaze]
 
 
 @rpc("any_peer", "call_remote", "unreliable")
@@ -219,13 +227,14 @@ func _hear_player(
 	velocity: Vector3,
 	push: Vector3,
 	flags: int,
-	pose: PackedFloat32Array
+	pose: PackedFloat32Array,
+	gaze: Vector2
 ) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or not _said.has(id):
 		return
 	if pose.is_empty() or pose.size() == BODY_PARTS * NUMBERS_PER_PLACE:
-		_said[id].add(tick, [at, look, velocity, flags, push, pose])
+		_said[id].add(tick, [at, look, velocity, flags, push, pose, gaze])
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -292,6 +301,12 @@ func _hear_knock() -> void:
 	_get_fall(_player).fall()
 
 
+## A prop hit the player of this PC, but not enough to knock them down.
+@rpc("authority", "call_remote", "reliable")
+func _hear_startle() -> void:
+	(_player.get_node("FaceReactions") as FaceReactions).get_scared()
+
+
 ## Someone threw the fallen player of this PC.
 @rpc("authority", "call_remote", "reliable")
 func _hear_thrown(direction: Vector3) -> void:
@@ -348,6 +363,7 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 	player.look_rotation = Vector3(lerpf(from[1].x, to[1].x, weight), turn, 0.0)
 	player.velocity = from[2].lerp(to[2], weight)
 	_set_flags(player, from[3])
+	player.face.gaze = from[6]
 	var pose: PackedFloat32Array = from[5]
 	if pose.is_empty():
 		_get_fall(player).show_standing()
@@ -442,6 +458,9 @@ func _add_remote(id: int) -> Player:
 	if multiplayer.is_server():
 		_get_fall(remote).knocked.connect(
 			func() -> void: _send(id, _hear_knock.rpc_id.bind(id), true)
+		)
+		_get_fall(remote).startled.connect(
+			func() -> void: _send(id, _hear_startle.rpc_id.bind(id), true)
 		)
 		_get_fall(remote).thrown.connect(
 			func(direction: Vector3) -> void:

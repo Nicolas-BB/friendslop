@@ -29,7 +29,8 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 O estilo está em [identidade-visual.md](identidade-visual.md).
 
 - [x] Guarda-roupa e a tela dele (J3-A, H4)
-- [ ] Boneco, com o rosto em 2D que reage ao que acontece em volta (H3-A)
+- [x] Rosto do boneco em 2D, que reage ao que acontece em volta (H3-A, I2 a I4)
+- [ ] Corpo do boneco, com moletom e tênis arredondados (I5-A)
 - [ ] Mesa do PC e tela de edição (J3-A)
 - [ ] Sala da agência (J3-A)
 

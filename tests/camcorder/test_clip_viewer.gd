@@ -132,7 +132,8 @@ func test_erasing_asks_first_and_changing_the_clip_cancels() -> void:
 	assert_eq(recorder.clips.size(), 0)
 	assert_false(viewer.is_open(), "closes with no clips left")
 	await ticks(5)
-	assert_lt(stage.get_child_count(), 25, "the copies do not pile up")
+	var needed := 1 + stage._scenery.size() + stage._copies.size()
+	assert_eq(stage.get_child_count(), needed, "only the camera and one copy of each thing")
 
 
 func test_being_knocked_down_closes_it() -> void:

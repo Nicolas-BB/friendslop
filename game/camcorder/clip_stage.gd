@@ -45,6 +45,9 @@ func show_time(time: float) -> void:
 		var copy := _copies[path]
 		copy.transform = track.transforms[frame].interpolate_with(track.transforms[next], weight)
 		copy.visible = track.visibility[frame] == 1
+		if not track.materials.is_empty():
+			# The first part is the mesh of the node itself.
+			(copy.get_child(0) as MeshInstance3D).material_override = track.materials[frame]
 
 
 func _clear() -> void:

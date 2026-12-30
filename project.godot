@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="friendslop"
-config/version="0.4.0"
+config/version="0.5.0"
 run/main_scene="res://game/menu/title_screen.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -22,6 +22,12 @@ Session="*res://game/network/session.gd"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true
+}
 
 [input]
 

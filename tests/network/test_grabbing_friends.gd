@@ -215,9 +215,12 @@ func test_a_held_friend_knocks_down_when_swung_but_not_when_carried(
 	await _lay_down(fallen)
 	await _grab_part(guest_player, guest.remotes[third.multiplayer.get_unique_id()], TORSO)
 	guest_player.look_rotation = Vector3(0.2, PI if is_swung else PI / 2.0, 0.0)
-	host_player.position = guest_player.position + Vector3(-1.5 if is_swung else -3.0, 0.0, 0.0)
+	host_player.position = Vector3(-4.0, 0.0, -3.0)
 	host_player.is_in_menu = true
+	# Turning around at once swings the body too, so the host only comes after it calms down.
 	await play(60)
+	host_player.position = guest_player.position + Vector3(-1.5 if is_swung else -3.0, 0.0, 0.0)
+	await play(20)
 	assert_true(host_player.is_standing())
 	if is_swung:
 		# Half a turn in half a second: faster than this, the body slips from the hands.
