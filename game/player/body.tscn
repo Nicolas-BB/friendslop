@@ -1,8 +1,10 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://game/player/body_sway.gd" id="body_script"]
 [ext_resource type="Script" path="res://game/player/face/face.gd" id="face_script"]
 [ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PackedScene" path="res://game/agency/shoe.tscn" id="shoe"]
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 albedo_color = Color(0.93, 0.74, 0.6, 1)
@@ -11,27 +13,50 @@ albedo_color = Color(0.93, 0.74, 0.6, 1)
 albedo_color = Color(0.8, 0.17, 0.2, 1)
 
 [sub_resource type="StandardMaterial3D" id="black"]
-albedo_color = Color(0.09, 0.08, 0.09, 1)
+albedo_color = Color(0.13, 0.12, 0.14, 1)
 
 [sub_resource type="StandardMaterial3D" id="white"]
 albedo_color = Color(0.95, 0.9, 0.88, 1)
 
-[sub_resource type="CylinderMesh" id="hoodie_mesh"]
+[sub_resource type="PrimitiveMesh" id="hoodie_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("red")
-top_radius = 0.15
-bottom_radius = 0.24
-height = 0.44
+size = Vector3(0.46, 0.44, 0.4)
+radius = 0.13
+taper = 0.3
+segments = 4
 
 [sub_resource type="TorusMesh" id="hood_mesh"]
 material = SubResource("red")
-inner_radius = 0.09
-outer_radius = 0.21
+inner_radius = 0.08
+outer_radius = 0.22
 
-[sub_resource type="CylinderMesh" id="shorts_mesh"]
+[sub_resource type="SphereMesh" id="hood_back_mesh"]
+material = SubResource("red")
+radius = 0.15
+height = 0.3
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="cord_mesh"]
+material = SubResource("white")
+radius = 0.011
+height = 0.13
+radial_segments = 8
+rings = 2
+
+[sub_resource type="PrimitiveMesh" id="pocket_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("red")
+size = Vector3(0.24, 0.12, 0.04)
+radius = 0.02
+taper = 0.3
+
+[sub_resource type="PrimitiveMesh" id="shorts_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("black")
-top_radius = 0.21
-bottom_radius = 0.21
-height = 0.12
+size = Vector3(0.43, 0.15, 0.35)
+radius = 0.07
 
 [sub_resource type="SphereMesh" id="head_mesh"]
 material = SubResource("skin")
@@ -53,37 +78,40 @@ script = ExtResource("sphere_patch")
 radius = 0.343
 size = Vector2(0.31, 0.31)
 
-[sub_resource type="CylinderMesh" id="sleeve_mesh"]
+[sub_resource type="PrimitiveMesh" id="sleeve_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("red")
-top_radius = 0.07
-bottom_radius = 0.105
-height = 0.22
+size = Vector3(0.19, 0.26, 0.19)
+radius = 0.08
+taper = 0.25
+segments = 4
 
 [sub_resource type="SphereMesh" id="hand_mesh"]
 material = SubResource("skin")
 radius = 0.1
 height = 0.2
+radial_segments = 32
+rings = 16
 
-[sub_resource type="CylinderMesh" id="shorts_leg_mesh"]
-material = SubResource("black")
-top_radius = 0.1
-bottom_radius = 0.105
-height = 0.16
-
-[sub_resource type="CylinderMesh" id="leg_mesh"]
+[sub_resource type="CapsuleMesh" id="thumb_mesh"]
 material = SubResource("skin")
-top_radius = 0.06
-bottom_radius = 0.06
-height = 0.16
+radius = 0.034
+height = 0.11
+radial_segments = 16
+rings = 4
 
-[sub_resource type="SphereMesh" id="shoe_mesh"]
-material = SubResource("red")
-radius = 0.1
+[sub_resource type="PrimitiveMesh" id="shorts_leg_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("black")
+size = Vector3(0.205, 0.17, 0.23)
+radius = 0.05
+
+[sub_resource type="CapsuleMesh" id="leg_mesh"]
+material = SubResource("skin")
+radius = 0.058
 height = 0.2
-
-[sub_resource type="BoxMesh" id="sole_mesh"]
-material = SubResource("white")
-size = Vector3(0.18, 0.04, 0.28)
+radial_segments = 16
+rings = 4
 
 [node name="Body" type="Node3D" groups=["recorded"]]
 script = ExtResource("body_script")
@@ -97,9 +125,29 @@ layers = 2
 mesh = SubResource("hoodie_mesh")
 
 [node name="Hood" type="MeshInstance3D" parent="Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.02)
+transform = Transform3D(1, 0, 0, 0, 0.985, -0.174, 0, 0.174, 0.985, 0, 0.42, 0.02)
 layers = 2
 mesh = SubResource("hood_mesh")
+
+[node name="HoodBack" type="MeshInstance3D" parent="Torso"]
+transform = Transform3D(1.1, 0, 0, 0, 0.8, 0, 0, 0, 0.6, 0, 0.36, 0.16)
+layers = 2
+mesh = SubResource("hood_back_mesh")
+
+[node name="LeftCord" type="MeshInstance3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 0.985, -0.174, 0, 0.174, 0.985, -0.05, 0.3, -0.162)
+layers = 2
+mesh = SubResource("cord_mesh")
+
+[node name="RightCord" type="MeshInstance3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 0.985, -0.174, 0, 0.174, 0.985, 0.05, 0.3, -0.162)
+layers = 2
+mesh = SubResource("cord_mesh")
+
+[node name="Pocket" type="MeshInstance3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 0.99, -0.139, 0, 0.139, 0.99, 0, 0.12, -0.178)
+layers = 2
+mesh = SubResource("pocket_mesh")
 
 [node name="HeadBall" type="Node3D" parent="Torso" groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
@@ -142,7 +190,7 @@ mesh = SubResource("mouth_mesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.36, 0)
 
 [node name="Sleeve" type="MeshInstance3D" parent="Torso/LeftArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
 layers = 2
 mesh = SubResource("sleeve_mesh")
 
@@ -151,11 +199,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 layers = 2
 mesh = SubResource("hand_mesh")
 
+[node name="Thumb" type="MeshInstance3D" parent="Torso/LeftArm"]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0.035, -0.265, -0.09)
+layers = 2
+mesh = SubResource("thumb_mesh")
+
 [node name="RightArm" type="Node3D" parent="Torso" groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.36, 0)
 
 [node name="Sleeve" type="MeshInstance3D" parent="Torso/RightArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
 layers = 2
 mesh = SubResource("sleeve_mesh")
 
@@ -164,8 +217,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 layers = 2
 mesh = SubResource("hand_mesh")
 
+[node name="Thumb" type="MeshInstance3D" parent="Torso/RightArm"]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, -0.035, -0.265, -0.09)
+layers = 2
+mesh = SubResource("thumb_mesh")
+
 [node name="Shorts" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0)
 layers = 2
 mesh = SubResource("shorts_mesh")
 
@@ -173,44 +231,69 @@ mesh = SubResource("shorts_mesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.36, 0)
 
 [node name="ShortsLeg" type="MeshInstance3D" parent="LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 layers = 2
 mesh = SubResource("shorts_leg_mesh")
 
 [node name="Leg" type="MeshInstance3D" parent="LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
 layers = 2
 mesh = SubResource("leg_mesh")
 
-[node name="Shoe" type="MeshInstance3D" parent="LeftLeg"]
-transform = Transform3D(0.9, 0, 0, 0, 0.75, 0, 0, 0, 1.4, 0, -0.275, -0.04)
-layers = 2
-mesh = SubResource("shoe_mesh")
+[node name="Shoe" parent="LeftLeg" instance=ExtResource("shoe")]
+transform = Transform3D(-1.25, 0, 0, 0, 1, 0, 0, 0, -1.1, 0, -0.36, -0.04)
 
-[node name="Sole" type="MeshInstance3D" parent="LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, -0.04)
+[node name="Sole" parent="LeftLeg/Shoe" index="0"]
 layers = 2
-mesh = SubResource("sole_mesh")
+
+[node name="Shoe" parent="LeftLeg/Shoe" index="1"]
+layers = 2
+
+[node name="Toe" parent="LeftLeg/Shoe" index="2"]
+layers = 2
+
+[node name="Shoe" parent="LeftLeg/Shoe/Ankle" index="0"]
+layers = 2
+
+[node name="LowLace" parent="LeftLeg/Shoe" index="4"]
+layers = 2
+
+[node name="HighLace" parent="LeftLeg/Shoe" index="5"]
+layers = 2
 
 [node name="RightLeg" type="Node3D" parent="." groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.36, 0)
 
 [node name="ShortsLeg" type="MeshInstance3D" parent="RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 layers = 2
 mesh = SubResource("shorts_leg_mesh")
 
 [node name="Leg" type="MeshInstance3D" parent="RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
 layers = 2
 mesh = SubResource("leg_mesh")
 
-[node name="Shoe" type="MeshInstance3D" parent="RightLeg"]
-transform = Transform3D(0.9, 0, 0, 0, 0.75, 0, 0, 0, 1.4, 0, -0.275, -0.04)
-layers = 2
-mesh = SubResource("shoe_mesh")
+[node name="Shoe" parent="RightLeg" instance=ExtResource("shoe")]
+transform = Transform3D(-1.25, 0, 0, 0, 1, 0, 0, 0, -1.1, 0, -0.36, -0.04)
 
-[node name="Sole" type="MeshInstance3D" parent="RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, -0.04)
+[node name="Sole" parent="RightLeg/Shoe" index="0"]
 layers = 2
-mesh = SubResource("sole_mesh")
+
+[node name="Shoe" parent="RightLeg/Shoe" index="1"]
+layers = 2
+
+[node name="Toe" parent="RightLeg/Shoe" index="2"]
+layers = 2
+
+[node name="Shoe" parent="RightLeg/Shoe/Ankle" index="0"]
+layers = 2
+
+[node name="LowLace" parent="RightLeg/Shoe" index="4"]
+layers = 2
+
+[node name="HighLace" parent="RightLeg/Shoe" index="5"]
+layers = 2
+
+[editable path="LeftLeg/Shoe"]
+[editable path="RightLeg/Shoe"]

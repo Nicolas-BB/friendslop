@@ -129,3 +129,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | I3 | As primeiras expressões: calmo, piscando de vez em quando; olhos que acompanham a pessoa mais próxima, a até 4 m e à frente; susto por 1 segundo, com impacto ou esbarrão forte; pânico ao cair de alto; X nos olhos enquanto está caído; esforço com caixa pesada; olhos fechados ao beber. |
 | I4-A | O PC de cada jogador decide a própria expressão e avisa os outros, então todos veem a mesma. Ela também entra na gravação. |
 | I5-A | O rosto vem num PR, e o corpo (moletom e tênis arredondados) em outro, logo depois. |
+| E1 | O corpo é arredondado: moletom com capuz, cordões e bolso, braços e pernas curtos, mãos em bola com polegar e os mesmos tênis do guarda-roupa. Altura, cabeça, peso, velocidade e física do tombo não mudam. |
+| E2-A | As mãos em primeira pessoa mudam junto, com polegar e manga arredondada. |
+| E3-A | O short continua preto. |
+| E4-A | A versão 0.5.0 sai depois do corpo novo. |
