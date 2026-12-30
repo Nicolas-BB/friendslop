@@ -16,8 +16,18 @@ class Track:
 	var materials: Array[Material] = []
 
 
+## One sound of the scene, to play it again at the same moment and place (SOM1-B).
+class SoundNote:
+	var frame: int
+	var sound: SoundBank.Sound
+	var at: Vector3
+	var strength: float
+	var pitch: float
+
+
 ## Where the lens was on each tick.
 var lens: Array[Transform3D] = []
+var sounds: Array[SoundNote] = []
 ## One [Track] per recorded node, by its path from the root of the tree.
 var tracks: Dictionary[NodePath, Track] = {}
 
@@ -32,6 +42,16 @@ func add_frame(lens_transform: Transform3D, nodes: Array[Node]) -> void:
 		tracks[path].visibility.append(1 if node.is_visible_in_tree() else 0)
 		if node is MeshInstance3D:
 			tracks[path].materials.append(node.material_override)
+
+
+func add_sound(sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float) -> void:
+	var note := SoundNote.new()
+	note.frame = lens.size()
+	note.sound = sound
+	note.at = at
+	note.strength = strength
+	note.pitch = pitch
+	sounds.append(note)
 
 
 ## The length in seconds.

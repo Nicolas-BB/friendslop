@@ -4,6 +4,11 @@ extends Node3D
 ## and the arms hang from springs. Only visual: the body touches nothing.
 ## It runs at the physics rate, so the replay can record exactly what was shown.
 
+## A foot touched the floor in the walk.
+signal stepped
+
+## Slower than this, in meters per second, the legs barely move and the steps are silent.
+const MIN_STEP_SPEED := 0.5
 ## How many radians the step walks per meter, and how far the legs and the arms swing.
 const STEP_FREQUENCY := 2.6
 const LEG_SWING := 0.7
@@ -81,10 +86,13 @@ func _physics_process(delta: float) -> void:
 	var walk := (
 		Vector3(velocity.x, 0.0, velocity.z) / Player.WALK_SPEED if on_floor else Vector3.ZERO
 	)
-	_step_phase = wrapf(
-		_step_phase + walk.length() * Player.WALK_SPEED * STEP_FREQUENCY * delta, 0.0, TAU
-	)
+	var speed := walk.length() * Player.WALK_SPEED
+	var last_swing := cos(_step_phase)
+	_step_phase = wrapf(_step_phase + speed * STEP_FREQUENCY * delta, 0.0, TAU)
 	var swing := sin(_step_phase)
+	# The feet touch the floor when the legs are the most open, which is when they turn back.
+	if speed > MIN_STEP_SPEED and last_swing * cos(_step_phase) < 0.0:
+		stepped.emit()
 
 	_tilt_torso_and_head(velocity, acceleration, swing * walk.length(), head_rotation.x, delta)
 	# Walking sideways swings the arms too, so the length counts, not only the Z.

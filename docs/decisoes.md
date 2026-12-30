@@ -145,3 +145,20 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | TE2-A | O vídeo tem um botão de tocar e pausar e uma barra de tempo clicável. |
 | TE3-A | A moldura do monitor ocupa quase a janela toda, com o pedido do cliente num post-it. |
 | TE4-A | A versão 0.6.0 sai depois da tela de edição. |
+
+## Som
+
+O trecho passa a ter som, e na tela de edição dá para gravar efeitos por cima dele com o próprio microfone.
+
+| Código | Decisão |
+|---|---|
+| SOM1-B | O som do trecho tem a voz de quem joga e os sons do jogo. |
+| SOM2-A | Na tela de edição, cada som gravado vira um bloco solto, que é arrastado na linha do tempo. |
+| SOM3-A | Cada cena e cada efeito têm o próprio volume. |
+| SOM4-A | O microfone só fica ligado enquanto se grava, com um aviso na tela. O som não sai do PC. |
+| SOM5-A | O som vem antes da sala da agência, em três PRs: sons do jogo, voz no trecho e efeitos na tela de edição. |
+| SJ1-A | Os sons do jogo vêm do Freesound, só com licença CC0. A lista está em [sons.md](sons.md). |
+| SJ2-A | Primeiro o essencial: o boneco, as batidas dos objetos por força e por material, e as ações (arremessar, beber e o bipe da filmadora). |
+| SJ3-A | O volume muda com a distância e a direção. No trecho, quem ouve é a filmadora. |
+| SJ4-A | Um volume geral no menu do `Esc`, lembrado na próxima vez. |
+| SJ5 | O agente procura os candidatos e baixa as prévias, e o usuário escolhe ouvindo. |

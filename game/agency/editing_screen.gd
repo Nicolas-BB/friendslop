@@ -76,12 +76,12 @@ func _process(delta: float) -> void:
 		Mode.EDITING:
 			if _shown != null and not _is_paused and not _is_seeking:
 				_time = fmod(_time + delta, _shown.get_length())
-				_stage.show_time(_time)
+				_stage.advance(_time)
 				_show_clock()
 		Mode.PLAYING:
 			_time += delta
 			if _time < _shown.get_length():
-				_stage.show_time(_time)
+				_stage.advance(_time)
 			elif _scene + 1 < _computer.chosen.size():
 				_play_scene(_scene + 1)
 			else:
@@ -136,6 +136,7 @@ func open(computer: EditingComputer) -> void:
 func close() -> void:
 	mode = Mode.CLOSED
 	_is_seeking = false
+	_stage.silence()
 	get_viewport().gui_cancel_drag()
 	_window.visible = false
 	get_viewport().disable_3d = false

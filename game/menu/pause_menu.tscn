@@ -30,6 +30,24 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 22
 text = "Continuar"
 
+[node name="Volume" type="HBoxContainer" parent="Back/Center/Buttons"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Back/Center/Buttons/Volume"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Volume"
+
+[node name="Bar" type="HSlider" parent="Back/Center/Buttons/Volume"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+scrollable = false
+
 [node name="Leave" type="Button" parent="Back/Center/Buttons"]
 custom_minimum_size = Vector2(280, 56)
 layout_mode = 2
