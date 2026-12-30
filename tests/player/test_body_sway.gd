@@ -80,8 +80,9 @@ func test_follows_two_full_turns_by_the_short_way() -> void:
 
 
 func test_the_eyes_look_where_the_player_looks() -> void:
-	var eye: Node3D = torso.get_node("HeadBall/LeftEye")
-	assert_lt(head.to_local(eye.global_position).z, -0.2)
+	var eye: MeshInstance3D = torso.get_node("HeadBall/Face/LeftEye")
+	var middle := eye.to_global(eye.get_aabb().get_center())
+	assert_lt(head.to_local(middle).z, -0.2)
 
 
 func test_the_view_key_goes_through_the_views_and_back() -> void:
