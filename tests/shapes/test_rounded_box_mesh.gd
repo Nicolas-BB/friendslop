@@ -1,0 +1,51 @@
+extends GutTest
+## The box with round edges (H1-A).
+
+
+func _make_box(size: Vector3, radius: float) -> RoundedBoxMesh:
+	var box := RoundedBoxMesh.new()
+	box.size = size
+	box.radius = radius
+	return box
+
+
+## On which side of its triangles a mesh is painted, compared with where it points.
+func _get_sides(mesh: Mesh) -> Array[float]:
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var sides: Array[float] = []
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var turn := (vertices[indices[i + 1]] - a).cross(vertices[indices[i + 2]] - a)
+		var side := signf(turn.dot(normals[indices[i]]))
+		if turn.length() > 0.000001 and side not in sides:
+			sides.append(side)
+	return sides
+
+
+func test_has_the_size_it_was_given() -> void:
+	var box := _make_box(Vector3(1.0, 2.0, 0.5), 0.1)
+	assert_almost_eq(box.get_aabb().size, Vector3(1.0, 2.0, 0.5), Vector3.ONE * 0.001)
+	assert_almost_eq(box.get_aabb().get_center(), Vector3.ZERO, Vector3.ONE * 0.001)
+
+
+func test_the_corners_are_round() -> void:
+	var vertices: PackedVector3Array = _make_box(Vector3.ONE, 0.2).surface_get_arrays(0)[
+		Mesh.ARRAY_VERTEX
+	]
+	var farthest := 0.0
+	for vertex in vertices:
+		farthest = maxf(farthest, vertex.length())
+	# The corner of the box inside, plus the radius.
+	assert_almost_eq(farthest, Vector3(0.3, 0.3, 0.3).length() + 0.2, 0.001)
+
+
+func test_is_painted_on_the_outside_like_the_box_of_godot() -> void:
+	assert_eq(_get_sides(_make_box(Vector3(1.0, 2.0, 0.5), 0.1)), _get_sides(BoxMesh.new()))
+
+
+func test_a_radius_too_big_does_not_break_a_thin_box() -> void:
+	var box := _make_box(Vector3(1.0, 1.0, 0.04), 0.5)
+	assert_almost_eq(box.get_aabb().size, Vector3(1.0, 1.0, 0.04), Vector3.ONE * 0.001)

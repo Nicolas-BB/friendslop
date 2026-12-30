@@ -1,53 +1,229 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://game/agency/wardrobe.gd" id="wardrobe_script"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PackedScene" path="res://game/agency/hanging_hoodie.tscn" id="hoodie"]
+[ext_resource type="PackedScene" path="res://game/agency/shoe.tscn" id="shoe"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="logo_letters"]
+
+[sub_resource type="StandardMaterial3D" id="lilac"]
+albedo_color = Color(0.55, 0.48, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="light_lilac"]
+albedo_color = Color(0.62, 0.55, 0.69, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="dark_lilac"]
+albedo_color = Color(0.36, 0.3, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.17, 0.15, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="gray"]
+albedo_color = Color(0.45, 0.43, 0.48, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.74, 0.7, 0.72, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.55, 0.38, 0.26, 1)
+albedo_color = Color(0.72, 0.45, 0.25, 1)
+roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="dark_wood"]
-albedo_color = Color(0.3, 0.2, 0.14, 1)
+[sub_resource type="StandardMaterial3D" id="mirror"]
+albedo_color = Color(0.36, 0.42, 0.62, 1)
+roughness = 0.5
 
-[sub_resource type="StandardMaterial3D" id="metal"]
-albedo_color = Color(0.75, 0.75, 0.78, 1)
+[sub_resource type="StandardMaterial3D" id="shine"]
+albedo_color = Color(0.58, 0.64, 0.82, 1)
+roughness = 0.5
 
-[sub_resource type="StandardMaterial3D" id="red"]
-albedo_color = Color(0.8, 0.17, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="yellow"]
-albedo_color = Color(0.96, 0.78, 0.15, 1)
-
-[sub_resource type="StandardMaterial3D" id="green"]
-albedo_color = Color(0.22, 0.6, 0.27, 1)
-
-[sub_resource type="StandardMaterial3D" id="blue"]
-albedo_color = Color(0.16, 0.34, 0.8, 1)
+[sub_resource type="StandardMaterial3D" id="lamp"]
+albedo_color = Color(1, 0.85, 0.55, 1)
+emission_enabled = true
+emission = Color(1, 0.78, 0.42, 1)
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(1.5, 2.1, 0.6)
 
-[sub_resource type="BoxMesh" id="back_mesh"]
-material = SubResource("dark_wood")
-size = Vector3(1.5, 2.1, 0.05)
+[sub_resource type="BoxShape3D" id="door_shape"]
+size = Vector3(0.74, 1.9, 0.07)
 
-[sub_resource type="BoxMesh" id="side_mesh"]
-material = SubResource("wood")
-size = Vector3(0.06, 2.1, 0.6)
+[sub_resource type="PrimitiveMesh" id="back_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("dark_lilac")
+size = Vector3(1.44, 1.96, 0.06)
+radius = 0.02
 
-[sub_resource type="BoxMesh" id="shelf_mesh"]
-material = SubResource("wood")
-size = Vector3(1.5, 0.08, 0.6)
+[sub_resource type="PrimitiveMesh" id="side_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lilac")
+size = Vector3(0.09, 2.04, 0.6)
+radius = 0.035
+
+[sub_resource type="PrimitiveMesh" id="top_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lilac")
+size = Vector3(1.56, 0.12, 0.64)
+radius = 0.05
+
+[sub_resource type="PrimitiveMesh" id="base_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lilac")
+size = Vector3(1.5, 0.38, 0.6)
+radius = 0.04
+
+[sub_resource type="PrimitiveMesh" id="drawer_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("light_lilac")
+size = Vector3(1.32, 0.27, 0.05)
+radius = 0.025
+
+[sub_resource type="PrimitiveMesh" id="slot_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.26, 0.06, 0.03)
+radius = 0.03
+
+[sub_resource type="PrimitiveMesh" id="foot_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.18, 0.12, 0.14)
+radius = 0.03
+
+[sub_resource type="PrimitiveMesh" id="shelf_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("light_lilac")
+size = Vector3(1.36, 0.05, 0.5)
+radius = 0.02
 
 [sub_resource type="CylinderMesh" id="rail_mesh"]
-material = SubResource("metal")
+material = SubResource("wood")
 top_radius = 0.02
 bottom_radius = 0.02
-height = 1.4
+height = 1.36
+radial_segments = 16
+rings = 1
 
-[sub_resource type="CylinderMesh" id="hoodie_mesh"]
-top_radius = 0.07
-bottom_radius = 0.16
-height = 0.75
+[sub_resource type="PrimitiveMesh" id="lamp_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lamp")
+size = Vector3(1, 0.03, 0.05)
+radius = 0.015
+
+[sub_resource type="PrimitiveMesh" id="door_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lilac")
+size = Vector3(0.74, 1.9, 0.07)
+radius = 0.032
+
+[sub_resource type="PrimitiveMesh" id="door_panel_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("light_lilac")
+size = Vector3(0.58, 1.72, 0.03)
+radius = 0.05
+
+[sub_resource type="PrimitiveMesh" id="mirror_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("mirror")
+size = Vector3(0.46, 1.56, 0.03)
+radius = 0.05
+
+[sub_resource type="PrimitiveMesh" id="wide_shine_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("shine")
+size = Vector3(0.09, 0.44, 0.012)
+radius = 0.03
+
+[sub_resource type="PrimitiveMesh" id="thin_shine_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("shine")
+size = Vector3(0.035, 0.44, 0.012)
+radius = 0.03
+
+[sub_resource type="PrimitiveMesh" id="handle_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.05, 0.3, 0.05)
+radius = 0.022
+
+[sub_resource type="PrimitiveMesh" id="sign_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lilac")
+size = Vector3(1.16, 0.38, 0.2)
+radius = 0.06
+
+[sub_resource type="PrimitiveMesh" id="sign_front_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("paper")
+size = Vector3(1.04, 0.27, 0.04)
+radius = 0.03
+
+[sub_resource type="FontVariation" id="bold_font"]
+variation_embolden = 1.1
+
+[sub_resource type="TorusMesh" id="sign_hook_mesh"]
+material = SubResource("charcoal")
+inner_radius = 0.016
+outer_radius = 0.032
+rings = 16
+ring_segments = 8
+
+[sub_resource type="CapsuleMesh" id="sign_side_mesh"]
+material = SubResource("charcoal")
+radius = 0.01
+height = 0.13
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="sign_bar_mesh"]
+material = SubResource("charcoal")
+radius = 0.01
+height = 0.22
+radial_segments = 8
+rings = 2
+
+[sub_resource type="SphereMesh" id="cap_mesh"]
+material = SubResource("charcoal")
+radius = 0.13
+height = 0.13
+is_hemisphere = true
+radial_segments = 32
+rings = 12
+
+[sub_resource type="CylinderMesh" id="visor_mesh"]
+material = SubResource("charcoal")
+top_radius = 0.115
+bottom_radius = 0.12
+height = 0.014
+radial_segments = 32
+rings = 1
+
+[sub_resource type="SphereMesh" id="beanie_mesh"]
+material = SubResource("gray")
+radius = 0.13
+height = 0.15
+is_hemisphere = true
+radial_segments = 32
+rings = 12
+
+[sub_resource type="TorusMesh" id="beanie_edge_mesh"]
+material = SubResource("gray")
+inner_radius = 0.085
+outer_radius = 0.15
+rings = 32
+ring_segments = 12
+
+[sub_resource type="SphereMesh" id="pompom_mesh"]
+material = SubResource("paper")
+radius = 0.04
+height = 0.08
+radial_segments = 16
+rings = 8
 
 [node name="Wardrobe" type="StaticBody3D" groups=["scenery"]]
 script = ExtResource("wardrobe_script")
@@ -56,46 +232,235 @@ script = ExtResource("wardrobe_script")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 shape = SubResource("shape")
 
+[node name="LeftDoorShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.574, 0, -0.819, 0, 1, 0, 0.819, 0, -0.574, -0.962, 1.09, 0.603)
+shape = SubResource("door_shape")
+
+[node name="RightDoorShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.574, 0, 0.819, 0, 1, 0, -0.819, 0, -0.574, 0.962, 1.09, 0.603)
+shape = SubResource("door_shape")
+
 [node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.26)
 mesh = SubResource("back_mesh")
 
 [node name="LeftSide" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 1.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.71, 1.08, 0)
 mesh = SubResource("side_mesh")
 
 [node name="RightSide" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.71, 1.08, 0)
 mesh = SubResource("side_mesh")
 
 [node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+mesh = SubResource("top_mesh")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("base_mesh")
+
+[node name="Drawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.295)
+mesh = SubResource("drawer_mesh")
+
+[node name="DrawerSlot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.312)
+mesh = SubResource("slot_mesh")
+
+[node name="LeftFrontFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.06, 0.2)
+mesh = SubResource("foot_mesh")
+
+[node name="RightFrontFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.06, 0.2)
+mesh = SubResource("foot_mesh")
+
+[node name="LeftBackFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.06, -0.2)
+mesh = SubResource("foot_mesh")
+
+[node name="RightBackFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.06, -0.2)
+mesh = SubResource("foot_mesh")
+
+[node name="LowShelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0)
 mesh = SubResource("shelf_mesh")
 
-[node name="Bottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+[node name="HighShelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.63, 0)
 mesh = SubResource("shelf_mesh")
 
 [node name="Rail" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.8, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.51, 0)
 mesh = SubResource("rail_mesh")
 
-[node name="Red" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 1.4, 0)
-material_override = SubResource("red")
-mesh = SubResource("hoodie_mesh")
+[node name="LampStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.01, 0.2)
+mesh = SubResource("lamp_mesh")
 
-[node name="Yellow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 1.4, 0)
-material_override = SubResource("yellow")
-mesh = SubResource("hoodie_mesh")
+[node name="Lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.5)
+light_color = Color(1, 0.76, 0.45, 1)
+light_energy = 0.55
+light_specular = 0.2
+omni_range = 1.6
 
-[node name="Green" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.4, 0)
-material_override = SubResource("green")
-mesh = SubResource("hoodie_mesh")
+[node name="Hoodies" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.51, 0.02)
 
-[node name="Blue" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 1.4, 0)
-material_override = SubResource("blue")
-mesh = SubResource("hoodie_mesh")
+[node name="First" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, -0.5, 0, 0)
+
+[node name="Second" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, -0.25, 0, 0)
+
+[node name="Third" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, 0, 0, 0)
+
+[node name="Fourth" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, 0.25, 0, 0)
+
+[node name="Fifth" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, 0.5, 0, 0)
+
+[node name="Shoes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0.08)
+
+[node name="LeftPair" type="Node3D" parent="Shoes"]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.42, 0, 0)
+
+[node name="Left" parent="Shoes/LeftPair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0, 0)
+
+[node name="Right" parent="Shoes/LeftPair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0, 0.02)
+
+[node name="MiddlePair" type="Node3D" parent="Shoes"]
+
+[node name="Left" parent="Shoes/MiddlePair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0, 0.01)
+
+[node name="Right" parent="Shoes/MiddlePair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0, 0)
+
+[node name="RightPair" type="Node3D" parent="Shoes"]
+transform = Transform3D(0.966, 0, -0.259, 0, 1, 0, 0.259, 0, 0.966, 0.42, 0, 0)
+
+[node name="Left" parent="Shoes/RightPair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0, 0.02)
+
+[node name="Right" parent="Shoes/RightPair" instance=ExtResource("shoe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0, 0)
+
+[node name="Cap" type="Node3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, -0.33, 1.655, 0.08)
+
+[node name="Top" type="MeshInstance3D" parent="Cap"]
+mesh = SubResource("cap_mesh")
+
+[node name="Visor" type="MeshInstance3D" parent="Cap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0.1)
+mesh = SubResource("visor_mesh")
+
+[node name="Letters" type="Sprite3D" parent="Cap"]
+transform = Transform3D(1, 0, 0, 0, 0.883, 0.469, 0, -0.469, 0.883, 0, 0.066, 0.121)
+pixel_size = 0.00038
+shaded = true
+texture = ExtResource("logo_letters")
+
+[node name="Beanie" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.68, 0.08)
+
+[node name="Top" type="MeshInstance3D" parent="Beanie"]
+mesh = SubResource("beanie_mesh")
+
+[node name="Edge" type="MeshInstance3D" parent="Beanie"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("beanie_edge_mesh")
+
+[node name="Pompom" type="MeshInstance3D" parent="Beanie"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0)
+mesh = SubResource("pompom_mesh")
+
+[node name="LeftDoor" type="Node3D" parent="."]
+transform = Transform3D(-0.574, 0, -0.819, 0, 1, 0, 0.819, 0, -0.574, -0.75, 1.09, 0.3)
+
+[node name="Door" type="MeshInstance3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0, 0)
+mesh = SubResource("door_mesh")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0, -0.03)
+mesh = SubResource("door_panel_mesh")
+
+[node name="OutsideHandle" type="MeshInstance3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, 0.05)
+mesh = SubResource("handle_mesh")
+
+[node name="RightDoor" type="Node3D" parent="."]
+transform = Transform3D(-0.574, 0, 0.819, 0, 1, 0, -0.819, 0, -0.574, 0.75, 1.09, 0.3)
+
+[node name="Door" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0, 0)
+mesh = SubResource("door_mesh")
+
+[node name="Panel" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0, -0.03)
+mesh = SubResource("door_panel_mesh")
+
+[node name="Mirror" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0, -0.04)
+mesh = SubResource("mirror_mesh")
+
+[node name="WideShine" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(0.819, -0.574, 0, 0.574, 0.819, 0, 0, 0, 1, -0.37, 0.4, -0.052)
+mesh = SubResource("wide_shine_mesh")
+
+[node name="ThinShine" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(0.819, -0.574, 0, 0.574, 0.819, 0, 0, 0, 1, -0.37, 0.27, -0.052)
+mesh = SubResource("thin_shine_mesh")
+
+[node name="OutsideHandle" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 0, 0.05)
+mesh = SubResource("handle_mesh")
+
+[node name="Sign" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.29, 0.22)
+
+[node name="Board" type="MeshInstance3D" parent="Sign"]
+mesh = SubResource("sign_mesh")
+
+[node name="Front" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+mesh = SubResource("sign_front_mesh")
+
+[node name="Text" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0, 0.112)
+pixel_size = 0.00135
+shaded = true
+modulate = Color(0.17, 0.15, 0.2, 1)
+outline_size = 0
+text = "VISUAL"
+font = SubResource("bold_font")
+font_size = 128
+
+[node name="Hanger" type="Node3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0, 0.114)
+
+[node name="Hook" type="MeshInstance3D" parent="Sign/Hanger"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.06, 0)
+mesh = SubResource("sign_hook_mesh")
+
+[node name="LeftSide" type="MeshInstance3D" parent="Sign/Hanger"]
+transform = Transform3D(0.5, 0.866, 0, -0.866, 0.5, 0, 0, 0, 1, -0.05, -0.005, 0)
+mesh = SubResource("sign_side_mesh")
+
+[node name="RightSide" type="MeshInstance3D" parent="Sign/Hanger"]
+transform = Transform3D(0.5, -0.866, 0, 0.866, 0.5, 0, 0, 0, 1, 0.05, -0.005, 0)
+mesh = SubResource("sign_side_mesh")
+
+[node name="Bar" type="MeshInstance3D" parent="Sign/Hanger"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.035, 0)
+mesh = SubResource("sign_bar_mesh")
