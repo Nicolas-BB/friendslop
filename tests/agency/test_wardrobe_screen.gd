@@ -43,6 +43,31 @@ func test_shows_a_hint_when_aiming_at_the_wardrobe() -> void:
 	assert_true(screen._hint.visible)
 
 
+func test_the_open_doors_are_solid_and_part_of_the_wardrobe() -> void:
+	put_player(wardrobe.position + Vector3(0.0, 0.0, 2.5))
+	await ticks(20)
+	for door: String in ["LeftDoor", "RightDoor"]:
+		aim((wardrobe.get_node(door + "/Door") as Node3D).global_position)
+		await ticks(3)
+		assert_true(screen._hint.visible, door)
+		assert_almost_eq(
+			(wardrobe.get_node(door + "Shape") as Node3D).global_position,
+			(wardrobe.get_node(door + "/Door") as Node3D).global_position,
+			Vector3.ONE * 0.02,
+			door
+		)
+
+
+func test_the_clothes_inside_have_colors_that_can_be_chosen() -> void:
+	var hoodies := wardrobe.get_node("Hoodies").get_children()
+	assert_eq(hoodies.size(), Wardrobe.HOODIE_COLORS.size())
+	assert_eq(wardrobe.get_node("Shoes").get_child_count(), Wardrobe.SHOE_COLORS.size())
+	for i in hoodies.size():
+		var mesh: MeshInstance3D = hoodies[i].get_node("LeftArm/Sleeve")
+		var material := mesh.material_override as StandardMaterial3D
+		assert_eq(material.albedo_color, Outfit.COLORS[Wardrobe.HOODIE_COLORS[i]])
+
+
 func test_opens_and_closes_with_the_keys_and_the_button() -> void:
 	await _stand_at_wardrobe()
 	await key(KEY_E)
@@ -56,7 +81,7 @@ func test_opens_and_closes_with_the_keys_and_the_button() -> void:
 	assert_false(get_tree().root.disable_3d)
 	await key(KEY_E)
 	assert_true(screen.is_open())
-	await click(screen.get_node("Window/Choices/Done"))
+	await click(screen.get_node("Window/Panel/Choices/Done"))
 	assert_false(screen.is_open())
 
 

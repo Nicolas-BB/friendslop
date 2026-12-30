@@ -24,6 +24,15 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [ ] Escolha da missão no PC da agência (L5)
 - [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)
 
+## Agora: identidade visual
+
+O estilo está em [identidade-visual.md](identidade-visual.md).
+
+- [x] Guarda-roupa e a tela dele (J3-A, H4)
+- [ ] Boneco, com o rosto em 2D que reage ao que acontece em volta (H3-A)
+- [ ] Mesa do PC e tela de edição (J3-A)
+- [ ] Sala da agência (J3-A)
+
 ## Depois do multiplayer
 
 - [ ] Cosméticos sobre a base comum do boneco: roupas, calçados etc. (S2-B)
@@ -32,7 +41,6 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 
 Nada daqui está decidido.
 
-- Expressões no rosto do boneco
 - Sons e microfone
 - Nota do cliente
 - Salvar os trechos no disco

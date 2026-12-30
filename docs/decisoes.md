@@ -107,3 +107,21 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | L6-A | O guarda-roupa abre uma tela com o boneco girando e as opções. |
 | L7-A | O primeiro visual é sorteado. Depois, o jogo lembra a última escolha. |
 | L8 | São 6 tons de pele. |
+
+## Identidade visual
+
+O estilo está em [identidade-visual.md](identidade-visual.md).
+
+| Código | Decisão |
+|---|---|
+| J1-A | A arte nova vem em PRs próprios, depois do guarda-roupa que já funciona. |
+| J2-B | Os modelos são feitos só com peças do Godot, sem Blender. |
+| J3-A | O guarda-roupa e a tela dele vêm primeiro, como teste do estilo. Depois, a mesa do PC, a tela de edição e a sala. |
+| J4-A | Primeiro o estilo novo, com as cores e peles de hoje. As peças de roupa novas vêm depois. |
+| J5-A | Por enquanto, tudo é liberado, sem itens a desbloquear. |
+| J6 | O logo da agência é o "RD" do Referência Apocalíptica. As barras inclinadas das imagens de referência não são usadas. |
+| H1-A | As caixas de cantos redondos são desenhadas por um código do próprio jogo. |
+| H2-A | O logo aparece completo em lugares grandes e só com as letras "RD" em objetos pequenos. |
+| H3-A | O boneco muda num PR só dele, depois do guarda-roupa. O rosto é um desenho em 2D, com várias expressões, que reage ao que acontece: olha para quem está perto, se assusta com um impacto e fica com um X nos olhos enquanto está caído, entre outras. |
+| H4 | O guarda-roupa é lilás, com portas sempre abertas, espelho sem reflexo de verdade, luz quente e a placa "VISUAL". As roupas dentro são enfeite. A tela tem um painel claro, a escolha marcada em verde e o boneco num pedestal. |
+| H5-A | O guia de estilo fica no repositório, sem os links das imagens. |

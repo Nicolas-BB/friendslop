@@ -1,0 +1,105 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.72, 0.6, 0.45, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.72, 0.45, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cord"]
+albedo_color = Color(0.95, 0.9, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="TorusMesh" id="hook_mesh"]
+material = SubResource("metal")
+inner_radius = 0.024
+outer_radius = 0.036
+rings = 16
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="stem_mesh"]
+material = SubResource("metal")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="hanger_mesh"]
+material = SubResource("wood")
+radius = 0.022
+height = 0.2
+radial_segments = 12
+rings = 4
+
+[sub_resource type="PrimitiveMesh" id="hoodie_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.32, 0.42, 0.17)
+radius = 0.07
+
+[sub_resource type="TorusMesh" id="hood_mesh"]
+inner_radius = 0.045
+outer_radius = 0.125
+rings = 24
+ring_segments = 12
+
+[sub_resource type="CapsuleMesh" id="sleeve_mesh"]
+radius = 0.055
+height = 0.36
+radial_segments = 16
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="cord_mesh"]
+material = SubResource("cord")
+radius = 0.008
+height = 0.11
+radial_segments = 8
+rings = 2
+
+[node name="HangingHoodie" type="Node3D"]
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("hook_mesh")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("stem_mesh")
+
+[node name="Hanger" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("hanger_mesh")
+
+[node name="Hoodie" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+mesh = SubResource("hoodie_mesh")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, -0.259, 0, 0.259, 0.966, 0, -0.16, 0)
+mesh = SubResource("hood_mesh")
+
+[node name="LeftCord" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.035, -0.26, 0.088)
+mesh = SubResource("cord_mesh")
+
+[node name="RightCord" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.035, -0.26, 0.088)
+mesh = SubResource("cord_mesh")
+
+[node name="LeftArm" type="Node3D" parent="."]
+transform = Transform3D(0.978, 0.208, 0, -0.208, 0.978, 0, 0, 0, 1, -0.14, -0.21, 0)
+
+[node name="Sleeve" type="MeshInstance3D" parent="LeftArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("sleeve_mesh")
+
+[node name="RightArm" type="Node3D" parent="."]
+transform = Transform3D(0.978, -0.208, 0, 0.208, 0.978, 0, 0, 0, 1, 0.14, -0.21, 0)
+
+[node name="Sleeve" type="MeshInstance3D" parent="RightArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("sleeve_mesh")

@@ -1,0 +1,103 @@
+# Guia de identidade visual
+
+A referência principal para personagens, objetos, móveis, equipamentos, cenários e telas do jogo. O texto é do guia que o usuário escreveu, sem os links das imagens de exemplo, que são de outros sites (H5-A).
+
+**A regra principal: simplicidade nas formas, personalidade nos detalhes.** Tudo deve parecer feito pelo mesmo estúdio, dentro do mesmo universo.
+
+## 1. Direção geral
+
+Um universo 3D cartoon, fofo, descontraído e com aparência de brinquedo, divertido e acolhedor.
+
+- **Personalidade:** divertido, amigável, descontraído e levemente exagerado.
+- **Formas:** arredondadas, simples, compactas e com poucos ângulos agressivos.
+- **Proporções:** levemente exageradas, privilegiando silhuetas reconhecíveis.
+- **Materiais:** suaves, foscos ou com brilho sutil, lembrando plástico, borracha, tecido e madeira estilizada.
+- **Detalhamento:** moderado. Os elementos principais são simples; roupas, acessórios e pequenos objetos podem ter mais detalhes.
+- **Realismo:** nada fotográfico. A intenção é um mundo com aparência de brinquedo físico.
+
+## 2. Personagens
+
+**Cabeça:** esfera perfeita, grande em relação ao corpo, lisa e uniforme, sem anatomia facial em 3D.
+
+**Rosto:** desenhado em 2D sobre a esfera. Olhos, sobrancelhas e boca muito expressivos, com expressões exageradas, reconhecíveis à distância e com poucos elementos.
+
+**Corpo:** pequeno em relação à cabeça, tronco compacto, braços e pernas curtos e arredondados, sem músculos nem detalhes realistas.
+
+**Roupas e acessórios:** mais detalhados que o corpo. Roupas casuais e variadas, com dobras, costuras, bolsos e estampas estilizados. Silhuetas e cores ajudam a diferenciar os personagens.
+
+## 3. Objetos, móveis e equipamentos
+
+- Priorizar formas geométricas simples e arredondadas.
+- Evitar quinas muito afiadas e detalhes mecânicos desnecessários.
+- Usar proporções levemente exageradas, para melhorar a leitura.
+- Manter os elementos funcionais reconhecíveis.
+- Criar detalhes suficientes para dar personalidade, sem sobrecarregar.
+- Botões, puxadores, telas e encaixes seguem a mesma linguagem.
+
+**Exemplo:** um computador é reconhecível como computador, mas com monitor, teclado e mouse simplificados, bordas arredondadas e aparência de brinquedo.
+
+## 4. Materiais e texturas
+
+| Material | Aparência desejada |
+| --- | --- |
+| Plástico | Fosco, suave, com brilho discreto |
+| Madeira | Simplificada, com textura sutil |
+| Tecido | Macio, com dobras estilizadas |
+| Metal | Suave, sem reflexos exagerados |
+| Vidro | Limpo, simplificado e pouco reflexivo |
+| Borracha | Fosca, com aparência macia |
+
+Evitar texturas fotográficas, sujeira e desgaste realistas, reflexos metálicos intensos, superfícies muito brilhantes, ruído visual e microdetalhes.
+
+## 5. Cores
+
+- Cores vivas, mas não excessivamente saturadas.
+- Tons pastéis e cores intermediárias podem ser combinados.
+- Contraste suficiente para separar os objetos e seus componentes.
+- Evitar aparência infantil demais ou neon em tudo.
+- Cada objeto pode ter a própria paleta. A consistência vem principalmente das formas, dos materiais, das proporções e da iluminação.
+
+## 6. Iluminação
+
+Luz de estúdio suave e difusa, sombras macias e bem definidas, escurecimento discreto nos cantos (*ambient occlusion*), reflexos controlados e boa separação entre o objeto e o fundo.
+
+## 7. Imagens de referência para modelar
+
+1. Mostrar o objeto inteiro, sem cortes, centralizado.
+2. Usar perspectiva de três quartos, com a frente e a lateral visíveis.
+3. Usar fundo neutro e iluminação de estúdio.
+4. Não acrescentar personagens ou objetos que não foram pedidos.
+5. Priorizar uma silhueta clara e componentes fáceis de identificar.
+
+## 8. Prompt-base para gerar referências
+
+Trocar o trecho entre colchetes pela descrição do objeto.
+
+> Create a **[DESCRIBE THE ASSET HERE]** in a consistent stylized 3D cartoon toy-like art style.
+>
+> **Art direction:** Cute, playful, friendly and slightly exaggerated proportions. Simple geometric shapes with soft, rounded edges and compact silhouettes. The design should feel like a physical collectible toy rather than a realistic object.
+>
+> **Shape language:** Smooth rounded forms, simplified geometry, soft corners, minimal unnecessary complexity and easily recognizable silhouettes.
+>
+> **Materials:** Soft matte plastic, subtle smooth fabric, simplified wood and gentle material variation. Avoid photorealistic textures, excessive reflections and complex surface details.
+>
+> **Visual quality:** High-quality stylized 3D modeling, soft studio lighting, gentle shadows, subtle ambient occlusion and clean material definition.
+>
+> **Consistency:** The asset must look like it belongs to the same cute stylized 3D game universe as characters with perfectly spherical heads, expressive flat 2D cartoon faces, small simplified bodies and detailed casual clothing.
+>
+> **Presentation:** Show the complete asset, centered, in a wide three-quarter view, with a neutral background. Keep all important parts visible and avoid cropping.
+>
+> **Important:** Maintain a balance between simple shapes and recognizable details. Do not use photorealism, realistic anatomy, sharp aggressive geometry or overly complex textures.
+
+## 9. O que evitar
+
+- Realismo fotográfico
+- Geometria excessivamente angular
+- Texturas realistas e desgaste excessivo
+- Anatomia realista nos personagens
+
+## No projeto
+
+- As peças são feitas só com o Godot (J2-B). Para caixas de cantos redondos, usar a `RoundedBoxMesh`, em `game/shapes/`.
+- O logo da agência é o "RD" do Referência Apocalíptica: completo em lugares grandes e só as letras em objetos pequenos (H2-A).
+- Os textos dentro do jogo ficam em português.

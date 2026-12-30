@@ -8,14 +8,17 @@ const BODY := preload("res://game/player/body.tscn")
 ## In radians per second.
 const TURN_SPEED := 0.8
 const SWATCH_SIZE := Vector2(52.0, 52.0)
-const SWATCH_BORDER := 5
+const SWATCH_BORDER := 4
+## Marks the choice (H4).
+const CHECK := preload("res://game/agency/check.svg")
+const CHOSEN_COLOR := Color(0.07, 0.56, 0.4)
 
 var _doll: Node3D
 
 @onready var _hint: Label = $Hint
 @onready var _window: Control = $Window
-@onready var _colors: GridContainer = $Window/Choices/Colors
-@onready var _skins: GridContainer = $Window/Choices/Skins
+@onready var _colors: GridContainer = $Window/Panel/Choices/Colors
+@onready var _skins: GridContainer = $Window/Panel/Choices/Skins
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
 @onready var _player: Player = owner
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
@@ -26,7 +29,7 @@ func _ready() -> void:
 		_add_swatch(_colors, Outfit.COLORS[i], func() -> void: _wear(i, _player.outfit.skin))
 	for i in Outfit.SKINS.size():
 		_add_swatch(_skins, Outfit.SKINS[i], func() -> void: _wear(_player.outfit.color, i))
-	$Window/Choices/Done.pressed.connect(close)
+	$Window/Panel/Choices/Done.pressed.connect(close)
 	_window.visible = false
 	_hint.visible = false
 
@@ -118,13 +121,22 @@ func _add_swatch(to: GridContainer, color: Color, on_pressed: Callable) -> void:
 	button.toggle_mode = true
 	# Only one of them stays pressed.
 	button.button_group = _get_group(to)
+	button.icon = CHECK
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.add_theme_constant_override("icon_max_width", 20)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var is_chosen := state.contains("pressed")
 		var style := StyleBoxFlat.new()
 		style.bg_color = color.lightened(0.15) if state == "hover" else color
-		style.border_color = Color.WHITE
-		style.set_border_width_all(SWATCH_BORDER if state.contains("pressed") else 0)
-		style.set_corner_radius_all(10)
+		style.border_color = CHOSEN_COLOR
+		style.set_border_width_all(SWATCH_BORDER if is_chosen else 0)
+		style.set_corner_radius_all(14)
+		style.set_content_margin_all(0.0)
 		button.add_theme_stylebox_override(state, style)
+		button.add_theme_color_override(
+			"icon_%s_color" % state, Color.WHITE if is_chosen else Color.TRANSPARENT
+		)
 	button.pressed.connect(on_pressed)
 	to.add_child(button)
 
