@@ -1,0 +1,77 @@
+# Verificação de todo PR e da main (S4-A): formatação → lint → testes.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar o gdtoolkit
+        run: python -m pip install -r requirements-dev.txt
+
+      # O addons/ é de terceiros e fica de fora.
+      - name: Formatação
+        run: gdformat --check game tests
+
+      - name: Lint
+        run: gdlint game tests
+
+      - name: Cache do Godot
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux-v1
+
+      # Vem do GitHub oficial do Godot, e a soma SHA-512 confirma que o arquivo está inteiro.
+      - name: Baixar e conferir o Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p ~/godot-cache
+          cd ~/godot-cache
+          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          curl -fsSL -o "$name.zip" "$base/$name.zip"
+          grep -E " ${name}\.zip\$" SHA512-SUMS.txt | sha512sum --check
+          unzip -q "$name.zip"
+          mv "$name" godot
+          chmod +x godot
+          rm "$name.zip" SHA512-SUMS.txt
+
+      - name: Importar o projeto
+        run: ~/godot-cache/godot --headless --path . --import
+
+      # Com --fixed-fps, o jogo roda tão rápido quanto o computador aguenta, sem mudar a física.
+      - name: Testes (GUT)
+        run: ~/godot-cache/godot --headless --fixed-fps 60 --path . -s res://addons/gut/gut_cmdln.gd

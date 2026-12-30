@@ -5,7 +5,8 @@ extends Node3D
 ## The origin of each body is the joint of that part, the same as in body.tscn.
 
 ## The parts in the order of [method BodySway.get_parts].
-@onready var parts: Array[RigidBody3D] = [$Torso, $HeadBall, $LeftArm, $RightArm, $LeftLeg, $RightLeg]
+@onready
+var parts: Array[RigidBody3D] = [$Torso, $HeadBall, $LeftArm, $RightArm, $LeftLeg, $RightLeg]
 
 
 ## Starts from the pose and the speed the player had. [param spin] makes the body topple

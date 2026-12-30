@@ -48,6 +48,10 @@ var _step_phase := 0.0
 var _last_velocity := Vector3.ZERO
 ## The yaw of the head with no jump from 180° to -180°, which would spin the body around.
 var _target_yaw := 0.0
+## Where each part is attached, in the order of [method get_parts].
+var _joints: Array[Vector3] = []
+## How much each arm is stretched to the mouth, from 0 to 1.
+var _reach: Array[float] = [0.0, 0.0]
 
 @onready var _torso: Node3D = $Torso
 @onready var _head_ball: Node3D = $Torso/HeadBall
@@ -55,11 +59,6 @@ var _target_yaw := 0.0
 @onready var _legs: Array[Node3D] = [$LeftLeg, $RightLeg]
 @onready var _player: Player = owner
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
-
-## Where each part is attached, in the order of [method get_parts].
-var _joints: Array[Vector3] = []
-## How much each arm is stretched to the mouth, from 0 to 1.
-var _reach: Array[float] = [0.0, 0.0]
 
 
 func _ready() -> void:
@@ -79,8 +78,12 @@ func _physics_process(delta: float) -> void:
 	var vertical_kick := _player.velocity.y - _last_velocity.y
 	_last_velocity = _player.velocity
 
-	var walk := Vector3(velocity.x, 0.0, velocity.z) / Player.WALK_SPEED if on_floor else Vector3.ZERO
-	_step_phase = wrapf(_step_phase + walk.length() * Player.WALK_SPEED * STEP_FREQUENCY * delta, 0.0, TAU)
+	var walk := (
+		Vector3(velocity.x, 0.0, velocity.z) / Player.WALK_SPEED if on_floor else Vector3.ZERO
+	)
+	_step_phase = wrapf(
+		_step_phase + walk.length() * Player.WALK_SPEED * STEP_FREQUENCY * delta, 0.0, TAU
+	)
 	var swing := sin(_step_phase)
 
 	_tilt_torso_and_head(velocity, acceleration, swing * walk.length(), head_rotation.x, delta)

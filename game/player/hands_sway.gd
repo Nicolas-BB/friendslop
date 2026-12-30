@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 		elif _grabber.uses_one_hand():
 			rest = ONE_HAND_POSITION if i == 1 else rest
 		elif _grabber.held != null:
-			rest =REACH_POSITION * Vector3(side, 1.0, 1.0)
+			rest = REACH_POSITION * Vector3(side, 1.0, 1.0)
 		# The arms alternate: while one goes forward, the other goes back.
 		var swing := sin(_step_phase) * side
 		var step := Vector3(swing, absf(swing), swing) * STEP_SWING * walk_amount

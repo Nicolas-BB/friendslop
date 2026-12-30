@@ -206,13 +206,16 @@ func _update_texts() -> void:
 	elif _computer.is_complete():
 		_status.text = "Tudo pronto! Assista ao comercial, ou clique numa cena para trocar o trecho."
 	else:
-		_status.text = "Escolha o trecho da cena %d: %s" % [_scene + 1, EditingComputer.SCENES[_scene]]
+		_status.text = (
+			"Escolha o trecho da cena %d: %s" % [_scene + 1, EditingComputer.SCENES[_scene]]
+		)
 
 
 func _get_briefing_text() -> String:
-	return "PEDIDO DO CLIENTE\n\nCliente: %s\nProduto: %s\n\n“%s”" % [
-		EditingComputer.CLIENT, EditingComputer.PRODUCT, EditingComputer.REQUEST
-	]
+	return (
+		"PEDIDO DO CLIENTE\n\nCliente: %s\nProduto: %s\n\n“%s”"
+		% [EditingComputer.CLIENT, EditingComputer.PRODUCT, EditingComputer.REQUEST]
+	)
 
 
 func _format_length(clip: Clip) -> String:
