@@ -1,7 +1,106 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/agency/editing_screen.gd" id="screen_script"]
 [ext_resource type="Script" path="res://game/camcorder/clip_stage.gd" id="stage_script"]
+[ext_resource type="PackedScene" path="res://game/agency/scene_slot.tscn" id="scene_slot"]
+[ext_resource type="Texture2D" path="res://game/agency/pause.svg" id="pause_icon"]
+
+[sub_resource type="FontVariation" id="bold_font"]
+variation_embolden = 0.7
+
+[sub_resource type="StyleBoxFlat" id="monitor"]
+bg_color = Color(0.15, 0.13, 0.18, 1)
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(0.09, 0.08, 0.11, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.1, 0.07, 0.16, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="neck"]
+bg_color = Color(0.09, 0.08, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="desk"]
+bg_color = Color(0.82, 0.5, 0.28, 1)
+border_width_top = 5
+border_color = Color(0.92, 0.6, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.21, 0.19, 0.26, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="note"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.98, 0.82, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 3
+shadow_color = Color(0.1, 0.07, 0.16, 0.3)
+shadow_size = 6
+shadow_offset = Vector2(2, 5)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.07, 0.56, 0.4, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+bg_color = Color(0.1, 0.65, 0.47, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+bg_color = Color(0.05, 0.45, 0.32, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="button_disabled"]
+bg_color = Color(0.3, 0.28, 0.35, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="bar"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.32, 0.29, 0.39, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="bar_done"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.13, 0.7, 0.5, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="EditingScreen" type="CanvasLayer"]
 layer = 11
@@ -19,6 +118,8 @@ theme_override_font_sizes/font_size = 24
 text = "E: montar o comercial"
 horizontal_alignment = 1
 
+[node name="Thumbnails" type="Node" parent="."]
+
 [node name="Window" type="Control" parent="."]
 visible = false
 layout_mode = 3
@@ -26,102 +127,234 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Background" type="ColorRect" parent="Window"]
+[node name="Wall" type="ColorRect" parent="Window"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.13, 0.12, 0.17, 1)
+color = Color(0.4, 0.35, 0.56, 1)
 
-[node name="Briefing" type="Label" parent="Window"]
+[node name="Desk" type="Panel" parent="Window"]
 layout_mode = 1
-anchor_left = 0.03
-anchor_top = 0.05
-anchor_right = 0.37
-anchor_bottom = 0.62
-theme_override_font_sizes/font_size = 20
-autowrap_mode = 3
+anchor_top = 0.955
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("desk")
+
+[node name="Neck" type="Panel" parent="Window"]
+layout_mode = 1
+anchor_left = 0.51
+anchor_top = 0.9
+anchor_right = 0.66
+anchor_bottom = 0.97
+mouse_filter = 2
+theme_override_styles/panel = SubResource("neck")
+
+[node name="Monitor" type="Panel" parent="Window"]
+layout_mode = 1
+anchor_left = 0.185
+anchor_top = 0.025
+anchor_right = 0.985
+anchor_bottom = 0.93
+mouse_filter = 2
+theme_override_styles/panel = SubResource("monitor")
+
+[node name="ClipsPanel" type="PanelContainer" parent="Window"]
+layout_mode = 1
+anchor_left = 0.207
+anchor_top = 0.06
+anchor_right = 0.385
+anchor_bottom = 0.71
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="List" type="VBoxContainer" parent="Window/ClipsPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Window/ClipsPanel/List"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 16
+text = "Trechos"
+
+[node name="Scroll" type="ScrollContainer" parent="Window/ClipsPanel/List"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Clips" type="GridContainer" parent="Window/ClipsPanel/List/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
 
 [node name="PreviewBack" type="ColorRect" parent="Window"]
 layout_mode = 1
-anchor_left = 0.4
-anchor_top = 0.05
-anchor_right = 0.97
-anchor_bottom = 0.62
+anchor_left = 0.395
+anchor_top = 0.06
+anchor_right = 0.965
+anchor_bottom = 0.63
 mouse_filter = 2
-color = Color(0.05, 0.05, 0.07, 1)
+color = Color(0.07, 0.06, 0.09, 1)
+
+[node name="Empty" type="Label" parent="Window/PreviewBack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.6, 0.56, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "Clique num trecho para ver aqui"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Controls" type="HBoxContainer" parent="Window"]
+layout_mode = 1
+anchor_left = 0.395
+anchor_top = 0.64
+anchor_right = 0.965
+anchor_bottom = 0.71
+theme_override_constants/separation = 12
+
+[node name="Pause" type="Button" parent="Window/Controls"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("button_hover")
+theme_override_styles/pressed = SubResource("button_pressed")
+theme_override_styles/disabled = SubResource("button_disabled")
+theme_override_constants/icon_max_width = 22
+icon = ExtResource("pause_icon")
+icon_alignment = 1
+
+[node name="Bar" type="HSlider" parent="Window/Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_styles/slider = SubResource("bar")
+theme_override_styles/grabber_area = SubResource("bar_done")
+theme_override_styles/grabber_area_highlight = SubResource("bar_done")
+max_value = 1.0
+step = 0.01
+scrollable = false
+
+[node name="Clock" type="Label" parent="Window/Controls"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 16
+
+[node name="TimelinePanel" type="Panel" parent="Window"]
+layout_mode = 1
+anchor_left = 0.207
+anchor_top = 0.725
+anchor_right = 0.965
+anchor_bottom = 0.9
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
 
 [node name="Status" type="Label" parent="Window"]
 layout_mode = 1
-anchor_left = 0.03
-anchor_top = 0.63
-anchor_right = 0.97
-anchor_bottom = 0.69
+anchor_left = 0.217
+anchor_top = 0.73
+anchor_right = 0.955
+anchor_bottom = 0.77
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
 
 [node name="Scenes" type="HBoxContainer" parent="Window"]
 layout_mode = 1
-anchor_left = 0.03
-anchor_top = 0.7
-anchor_right = 0.97
-anchor_bottom = 0.81
-theme_override_constants/separation = 12
-
-[node name="Scene1" type="Button" parent="Window/Scenes"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-toggle_mode = true
-
-[node name="Scene2" type="Button" parent="Window/Scenes"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-toggle_mode = true
-
-[node name="Scene3" type="Button" parent="Window/Scenes"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-toggle_mode = true
-
-[node name="Clips" type="HBoxContainer" parent="Window"]
-layout_mode = 1
-anchor_left = 0.03
-anchor_top = 0.83
-anchor_right = 0.72
-anchor_bottom = 0.93
+anchor_left = 0.215
+anchor_top = 0.775
+anchor_right = 0.785
+anchor_bottom = 0.888
 theme_override_constants/separation = 8
+
+[node name="Scene1" parent="Window/Scenes" instance=ExtResource("scene_slot")]
+layout_mode = 2
+color = Color(0.2, 0.47, 0.72, 1)
+
+[node name="Scene2" parent="Window/Scenes" instance=ExtResource("scene_slot")]
+layout_mode = 2
+color = Color(0.48, 0.34, 0.68, 1)
+
+[node name="Scene3" parent="Window/Scenes" instance=ExtResource("scene_slot")]
+layout_mode = 2
+color = Color(0.76, 0.42, 0.14, 1)
 
 [node name="Play" type="Button" parent="Window"]
 layout_mode = 1
-anchor_left = 0.74
-anchor_top = 0.83
-anchor_right = 0.97
-anchor_bottom = 0.93
+anchor_left = 0.795
+anchor_top = 0.775
+anchor_right = 0.957
+anchor_bottom = 0.888
 focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.62, 0.58, 0.7, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("button_hover")
+theme_override_styles/pressed = SubResource("button_pressed")
+theme_override_styles/disabled = SubResource("button_disabled")
+text = "Assistir ao
+comercial"
+
+[node name="Note" type="PanelContainer" parent="Window"]
+layout_mode = 1
+anchor_left = 0.012
+anchor_top = 0.08
+anchor_right = 0.197
+anchor_bottom = 0.08
+rotation = -0.03
+mouse_filter = 2
+theme_override_styles/panel = SubResource("note")
+
+[node name="Texts" type="VBoxContainer" parent="Window/Note"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Window/Note/Texts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.2, 1)
+theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 18
-text = "Assistir ao comercial"
+text = "Pedido do cliente"
+autowrap_mode = 3
+
+[node name="Briefing" type="Label" parent="Window/Note/Texts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.2, 0.22, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
 
 [node name="Help" type="Label" parent="Window"]
 layout_mode = 1
-anchor_left = 0.03
-anchor_top = 0.94
-anchor_right = 0.97
-anchor_bottom = 0.99
-theme_override_colors/font_color = Color(0.7, 0.7, 0.78, 1)
-text = "Esc: sair do computador"
+anchor_left = 0.012
+anchor_top = 0.87
+anchor_right = 0.18
+anchor_bottom = 0.94
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 16
+text = "Esc: sair"
 vertical_alignment = 1
 
 [node name="Screen" type="SubViewportContainer" parent="Window"]
 layout_mode = 1
-anchor_left = 0.4
-anchor_top = 0.05
-anchor_right = 0.97
-anchor_bottom = 0.62
+anchor_left = 0.395
+anchor_top = 0.06
+anchor_right = 0.965
+anchor_bottom = 0.63
 mouse_filter = 2
 stretch = true
 
@@ -145,7 +378,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
 color = Color(0.1, 0.6, 0.72, 1)
 
 [node name="Brand" type="Label" parent="Window/EndCard"]
