@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -30,13 +30,6 @@ albedo_color = Color(0.93, 0.74, 0.6, 1)
 material = SubResource("skin_material")
 radius = 0.09
 height = 0.18
-
-[sub_resource type="CapsuleMesh" id="thumb_mesh"]
-material = SubResource("skin_material")
-radius = 0.031
-height = 0.12
-radial_segments = 16
-rings = 4
 
 [sub_resource type="StandardMaterial3D" id="sleeve_material"]
 albedo_color = Color(0.8, 0.17, 0.2, 1)
@@ -96,12 +89,6 @@ layers = 4
 cast_shadow = 0
 mesh = SubResource("hand_mesh")
 
-[node name="Thumb" type="MeshInstance3D" parent="Head/Camera/Hands/LeftHand"]
-transform = Transform3D(1, 0, 0, 0, 0.643, 0.766, 0, -0.766, 0.643, 0.06, 0.055, -0.03)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("thumb_mesh")
-
 [node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/LeftHand"]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)
 layers = 4
@@ -115,12 +102,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.3, -0.55)
 layers = 4
 cast_shadow = 0
 mesh = SubResource("hand_mesh")
-
-[node name="Thumb" type="MeshInstance3D" parent="Head/Camera/Hands/RightHand"]
-transform = Transform3D(1, 0, 0, 0, 0.643, 0.766, 0, -0.766, 0.643, -0.06, 0.055, -0.03)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("thumb_mesh")
 
 [node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/RightHand"]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)

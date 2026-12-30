@@ -24,7 +24,7 @@ const SKINS: Array[Color] = [
 ]
 ## The meshes that take each color, in the body and in the hands of the first person.
 const CLOTHES_MESHES: Array[String] = ["Hoodie", "Hood", "HoodBack", "Sleeve", "Shoe"]
-const SKIN_MESHES: Array[String] = ["Ball", "Hand", "Thumb", "Leg"]
+const SKIN_MESHES: Array[String] = ["Ball", "Hand", "Leg"]
 ## Darker than the rest of the clothes, or it would not show.
 const POCKET_MESH := "Pocket"
 const POCKET_SHADE := 0.15

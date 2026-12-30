@@ -133,3 +133,4 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | E2-A | As mãos em primeira pessoa mudam junto, com polegar e manga arredondada. |
 | E3-A | O short continua preto. |
 | E4-A | A versão 0.5.0 sai depois do corpo novo. |
+| E5 | A mão é só uma bola, sem polegar, no boneco e em primeira pessoa. Muda E1 e E2-A. |

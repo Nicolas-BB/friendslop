@@ -23,12 +23,12 @@ func test_every_piece_is_in_its_layer() -> void:
 		assert_eq(mesh.layers, HANDS_LAYER, str(mesh.get_path()))
 
 
-func test_the_outfit_paints_the_new_pieces() -> void:
+func test_the_outfit_paints_the_clothes_and_the_skin() -> void:
 	var outfit := Outfit.new(5, 4)
 	outfit.paint(player)
 	for path: String in ["Body/Torso/HoodBack", "Body/RightLeg/Shoe/Ankle/Shoe"]:
 		assert_eq(_get_color(path), Outfit.COLORS[5], path)
-	for path: String in ["Body/Torso/LeftArm/Thumb", "Head/Camera/Hands/RightHand/Thumb"]:
+	for path: String in ["Body/Torso/LeftArm/Hand", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
 	assert_lt(_get_color("Body/Torso/Pocket").v, Outfit.COLORS[5].v)
 
