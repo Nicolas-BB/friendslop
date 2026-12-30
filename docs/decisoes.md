@@ -73,3 +73,11 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | S3 | Nenhum nome aparece em cima dos bonecos. |
 | S4-A | Os testes automáticos ficam no repositório, com o GUT, e rodam no GitHub a cada PR. |
 | S5 | Os nomes aparecem numa pequena lista de jogadores, ao apertar `TAB`. |
+| B1-A | Os bonecos se empurram, com esbarrões. Vem junto com o tombo em rede. |
+| U1-A | Tela inicial com "Multiplayer" e "Sair". Em Multiplayer ficam o nome, "Criar sala", a lista de salas e o campo de IP. |
+| U2-A | Cada sala aparece na lista com o nome de quem criou e quantos jogadores tem. |
+| U3-A | O `Esc` abre um menu com "Continuar" e "Sair da sala". O jogo não pausa. |
+| U4-A | O jogo lembra o nome e o último IP digitado. |
+| U5-A | A escolha do visual fica num PR separado, depois do menu. |
+| U6-A | Quem tem outra versão do jogo não entra, e recebe um aviso. |
+| U7-A | O menu do `Esc` mostra o IP ao anfitrião, para os amigos que não acharem a sala na lista. |

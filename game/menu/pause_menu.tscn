@@ -1,0 +1,44 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/menu/pause_menu.gd" id="script"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+visible = false
+layer = 20
+script = ExtResource("script")
+
+[node name="Back" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.05, 0.09, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Back"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Buttons" type="VBoxContainer" parent="Back/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Continue" type="Button" parent="Back/Center/Buttons"]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Continuar"
+
+[node name="Leave" type="Button" parent="Back/Center/Buttons"]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Sair da sala"
+
+[node name="Address" type="Label" parent="Back/Center/Buttons"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1

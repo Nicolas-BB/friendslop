@@ -24,7 +24,8 @@ O protótipo para um jogador terminou e foi aprovado em 2026-12-30. Agora: **mul
 O executável é o `Godot_v4.8-stable_win64_console.exe`.
 - Importar depois de criar arquivos: `<godot> --headless --path . --import`
 - Abrir o jogo: `<godot> --path .`
-- Abrir uma partida, enquanto não há menu: `<godot> --path . -- --host` numa janela e `<godot> --path . -- --join=127.0.0.1` na outra. Opções de teste: `--lag=50` (atraso em ms do que aquele PC envia) e `--bot` (o boneco puxa a caixa pesada sozinho)
+- Testar a rede num PC só: abrir o jogo duas vezes, criar a sala numa janela e entrar pela lista na outra. Para simular o atraso da internet, `<godot> --path . -- --lag=50` (em ms, no que aquela janela envia)
+- Mudou o que passa pela rede? Subir `config/version` no `project.godot`, para versões diferentes não entrarem na mesma sala (U6-A)
 - Testes: `<godot> --headless --fixed-fps 60 --path . -s res://addons/gut/gut_cmdln.gd` (um arquivo só: acrescentar `-gselect=<nome>`)
 - Formatação e lint, com o Python: `gdformat game tests` e `gdlint game tests` (instalar: `py -m pip install -r requirements-dev.txt`)
 

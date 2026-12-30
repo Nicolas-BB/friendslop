@@ -14,10 +14,10 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 
 - [x] Testes automáticos no repositório e no GitHub
 - [x] Dois jogadores na mesma sala, mexendo no mesmo objeto, com atraso de internet simulado
-- [ ] Menu com "Multiplayer" e "Criar sala", e a lista de partidas abertas na rede local, com o IP digitado como alternativa
-- [ ] Lista de jogadores com `TAB` (S5)
+- [x] Menu com "Multiplayer" e "Criar sala", e a lista de partidas abertas na rede local, com o IP digitado como alternativa
+- [x] Lista de jogadores com `TAB` (S5)
 - [ ] Escolha do visual do boneco
-- [ ] Tombo em rede (hoje desligado com mais alguém na sala)
+- [ ] Tombo em rede (hoje desligado com mais alguém na sala) e esbarrões entre os bonecos (B1-A)
 - [ ] Filmadora e gravação em rede (hoje desligadas com mais alguém na sala)
 - [ ] Montagem e comercial assistidos juntos
 
