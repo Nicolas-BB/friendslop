@@ -139,3 +139,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | PC3-C | Quase tudo na mesa é solto: dá para pegar e arremessar. |
 | PC4-A | A cadeira rola quando alguém esbarra. Ainda não dá para sentar. |
 | PC5-A | A tela de edição mostra os trechos com miniatura à esquerda, o vídeo grande à direita e, embaixo, uma linha do tempo com as 3 cenas. O pedido do cliente vira um post-it. As regras não mudam, e só entram botões que funcionam. |
+| TE1-B | O trecho entra numa cena ao ser arrastado até ela. |
+| TE2-A | O vídeo tem um botão de tocar e pausar e uma barra de tempo clicável. |
+| TE3-A | A moldura do monitor ocupa quase a janela toda, com o pedido do cliente num post-it. |
+| TE4-A | A versão 0.6.0 sai depois da tela de edição. |

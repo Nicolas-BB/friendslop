@@ -32,7 +32,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Rosto do boneco em 2D, que reage ao que acontece em volta (H3-A, I2 a I4)
 - [x] Corpo do boneco, com moletom e tênis arredondados (I5-A)
 - [x] Mesa do PC, com quase tudo solto (J3-A, PC2 a PC4)
-- [ ] Tela de edição (J3-A, PC5-A)
+- [x] Tela de edição (J3-A, PC5-A, TE1 a TE3)
 - [ ] Sala da agência (J3-A)
 
 ## Depois do multiplayer
