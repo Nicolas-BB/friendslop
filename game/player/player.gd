@@ -15,18 +15,18 @@ const MAX_PUSH_IMPULSE := 3.0
 ## A contact pointing up more than this is a prop under the feet, which is not pushed.
 const STANDING_NORMAL_Y := 0.7
 
+## Where the player looks. The head shows it, except during a fall, when it rolls freely.
+var look_rotation := Vector3.ZERO:
+	set(value):
+		look_rotation = value
+		head.rotation = value
+
 ## Only the head turns, never the body, so the mouse stays instant with physics interpolation.
 @onready var head: Node3D = $Head
 @onready var _fall: PlayerFall = $Fall
 @onready var _operator: CameraOperator = $CameraOperator
 @onready var _viewer: ClipViewer = $ClipViewer
 @onready var _editing: EditingScreen = $EditingScreen
-
-## Where the player looks. The head shows it, except during a fall, when it rolls freely.
-var look_rotation := Vector3.ZERO:
-	set(value):
-		look_rotation = value
-		head.rotation = value
 
 
 func _ready() -> void:
@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 
 	var input := Vector2.ZERO
 	if can_act():
-		input =Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, look_rotation.y)
 	var acceleration := GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)

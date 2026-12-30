@@ -12,11 +12,17 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 
 ## Agora: multiplayer
 
+- [x] Testes automáticos no repositório e no GitHub
 - [ ] Dois jogadores na mesma sala, mexendo no mesmo objeto, com atraso de internet simulado
-- [ ] Lista de partidas abertas na rede local, com o IP digitado como alternativa
+- [ ] Menu com "Multiplayer" e "Criar sala", e a lista de partidas abertas na rede local, com o IP digitado como alternativa
+- [ ] Escolha do visual do boneco
 - [ ] Tombo em rede
 - [ ] Filmadora e gravação em rede
 - [ ] Montagem e comercial assistidos juntos
+
+## Depois do multiplayer
+
+- [ ] Cosméticos sobre a base comum do boneco: roupas, calçados etc. (S2-B)
 
 ## Ideias para depois
 
