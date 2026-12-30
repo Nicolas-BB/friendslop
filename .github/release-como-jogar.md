@@ -33,4 +33,4 @@ Por enquanto, a filmadora e o computador só funcionam com **uma pessoa** na sal
 | Usar o computador ou o guarda-roupa | E perto dele |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
-| Menu | Esc |
+| Menu e volume | Esc |

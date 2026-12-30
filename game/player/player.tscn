@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/player/outside_view.gd" id="view_script"]
 [ext_resource type="PackedScene" path="res://game/player/body.tscn" id="body"]
 [ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/sound/player_sounds.gd" id="sounds_script"]
 [ext_resource type="Script" path="res://game/player/player_fall.gd" id="fall_script"]
 [ext_resource type="Script" path="res://game/player/player_shove.gd" id="shove_script"]
 [ext_resource type="Script" path="res://game/player/face/face_reactions.gd" id="reactions_script"]
@@ -128,6 +129,9 @@ script = ExtResource("shove_script")
 
 [node name="FaceReactions" type="Node" parent="."]
 script = ExtResource("reactions_script")
+
+[node name="PlayerSounds" type="Node" parent="."]
+script = ExtResource("sounds_script")
 
 [node name="CameraOperator" type="Node" parent="."]
 script = ExtResource("operator_script")

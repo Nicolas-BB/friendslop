@@ -11,6 +11,10 @@ var _clip: Clip
 ## The copy of each recorded node, by the same path as in [member Clip.tracks].
 var _copies: Dictionary[NodePath, Node3D] = {}
 var _scenery: Array[Node3D] = []
+## Made only when there is something to play.
+var _sounds: SoundPool
+## Up to where the sounds were played, in seconds.
+var _heard_time := -1.0
 
 @onready var _camera: Camera3D = $Camera
 
@@ -29,10 +33,31 @@ func load_clip(clip: Clip, environment: Environment) -> void:
 		if node != null:
 			_copies[path] = _copy_looks(node)
 	show_time(0.0)
+	_heard_time = -1.0
 
 
-## Puts everything where it was at [param time], in seconds.
+## Goes on to [param time], playing the sounds on the way. Going back starts the clip again.
+func advance(time: float) -> void:
+	var from := _heard_time if time >= _heard_time else -1.0
+	show_time(time)
+	for note in _clip.sounds:
+		var moment := note.frame / float(Engine.physics_ticks_per_second)
+		if moment <= from or moment > time:
+			continue
+		if _sounds == null:
+			_sounds = SoundPool.new()
+			add_child(_sounds)
+		_sounds.play(note.sound, note.at, note.strength, note.pitch)
+
+
+func silence() -> void:
+	if _sounds != null:
+		_sounds.silence()
+
+
+## Puts everything where it was at [param time], in seconds, in silence.
 func show_time(time: float) -> void:
+	_heard_time = time
 	var last := _clip.lens.size() - 1
 	var position_in_frames := clampf(time * Engine.physics_ticks_per_second, 0.0, last)
 	var frame := int(position_in_frames)
@@ -51,6 +76,7 @@ func show_time(time: float) -> void:
 
 
 func _clear() -> void:
+	silence()
 	for copy in _scenery:
 		copy.queue_free()
 	for path in _copies:
