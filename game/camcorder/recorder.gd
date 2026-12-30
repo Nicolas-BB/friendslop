@@ -23,11 +23,13 @@ var _current: Clip
 
 @onready var _camcorder: Camcorder = owner
 @onready var _light: MeshInstance3D = owner.get_node("PanTilt/RecordLight")
+@onready var _sounds: RoomSounds = _camcorder.owner.get_node("RoomSounds")
 
 
 func _ready() -> void:
 	# After everything has moved in this tick.
 	process_physics_priority = 100
+	_sounds.played.connect(_on_sound_played)
 	_show_light(false)
 
 
@@ -35,6 +37,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.IDLE:
 		return
 	if state == State.COUNTDOWN:
+		if int(_time + delta) > int(_time) and _time + delta < COUNTDOWN_TIME:
+			_beep()
 		_time += delta
 		_show_light(fmod(_time * BLINKS_PER_SECOND, 1.0) < 0.5)
 		if _time >= COUNTDOWN_TIME:
@@ -59,14 +63,18 @@ func press(in_hands: bool) -> void:
 	else:
 		state = State.COUNTDOWN
 		_time = 0.0
+		_beep()
 
 
 func stop() -> void:
-	if state == State.RECORDING and _current.get_length() >= MIN_CLIP_TIME:
+	var was_recording := state == State.RECORDING
+	if was_recording and _current.get_length() >= MIN_CLIP_TIME:
 		clips.append(_current)
 	_current = null
 	state = State.IDLE
 	_show_light(false)
+	if was_recording:
+		_beep()
 
 
 func is_full() -> bool:
@@ -85,7 +93,18 @@ func get_status_text() -> String:
 	return "Trechos: %d de %d" % [clips.size(), MAX_CLIPS]
 
 
+func _on_sound_played(sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float) -> void:
+	if state == State.RECORDING:
+		_current.add_sound(sound, at, strength, pitch)
+
+
+## Only outside the clips: before they start and after they end.
+func _beep() -> void:
+	_sounds.play(SoundBank.Sound.BEEP, _camcorder.global_position)
+
+
 func _start_recording() -> void:
+	_beep()
 	_current = Clip.new()
 	state = State.RECORDING
 	_show_light(true)

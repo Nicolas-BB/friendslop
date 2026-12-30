@@ -52,6 +52,7 @@ var _last_grab := 0
 
 @onready var _player: Player = owner.get_node("Player")
 @onready var _props: Array[Node] = owner.get_node("Props").get_children()
+@onready var _sounds: RoomSounds = owner.get_node("RoomSounds")
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func _ready() -> void:
 	_player.get_node("%Grabber").let_go.connect(_on_let_go)
 	_player.wear(Session.settings.outfit)
 	_player.outfit_changed.connect(_on_outfit_changed)
+	_sounds.shared.connect(_on_sound_shared)
 	if multiplayer.is_server():
 		names[HOST_ID] = player_name
 		_spots[0] = HOST_ID
@@ -202,6 +204,14 @@ func _on_peer_disconnected(id: int) -> void:
 	_tell_people()
 
 
+func _on_sound_shared(
+	sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float, maker: Player
+) -> void:
+	for id in remotes:
+		if remotes[id] != maker:
+			_send(id, _hear_sound.rpc_id.bind(id, sound, at, strength, pitch))
+
+
 func _read_props() -> PackedByteArray:
 	var places: Array[Transform3D] = []
 	for prop: RigidBody3D in _props:
@@ -292,6 +302,13 @@ func _show_props(from: PackedByteArray, to: PackedByteArray, weight: float) -> v
 @rpc("authority", "call_remote", "unreliable")
 func _hear_room(tick: int, props: PackedByteArray, players: Dictionary) -> void:
 	_room.add(tick, [props, players])
+
+
+## A lost sound is better than a late one.
+@rpc("authority", "call_remote", "unreliable")
+func _hear_sound(sound: int, at: Vector3, strength: float, pitch: float) -> void:
+	if sound in SoundBank.Sound.values():
+		_sounds.play(sound as SoundBank.Sound, at, strength, clampf(pitch, 0.1, 4.0))
 
 
 @rpc("authority", "call_remote", "reliable")

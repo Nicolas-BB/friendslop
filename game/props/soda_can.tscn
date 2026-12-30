@@ -33,6 +33,7 @@ collision_mask = 7
 mass = 0.4
 continuous_cd = true
 script = ExtResource("can_script")
+metadata/sound = "METAL"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")

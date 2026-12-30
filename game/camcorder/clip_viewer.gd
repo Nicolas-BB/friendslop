@@ -23,7 +23,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var length := _recorder.clips[_index].get_length()
 	_time = fmod(_time + delta, length)
-	_stage.show_time(_time)
+	_stage.advance(_time)
 	_progress.value = _time / length
 
 
@@ -60,6 +60,7 @@ func open(recorder: Recorder) -> void:
 
 
 func close() -> void:
+	_stage.silence()
 	_set_active(false)
 
 

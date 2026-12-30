@@ -21,6 +21,7 @@ mass = 0.6
 physics_material_override = SubResource("physics")
 continuous_cd = true
 angular_damp = 0.5
+metadata/sound = "BALL"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")

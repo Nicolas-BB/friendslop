@@ -1,17 +1,23 @@
 class_name PlayerSettings
 extends RefCounted
 ## What the game remembers on this PC from one day to the next (U4-A): the name of the
-## player, the last address typed and the outfit, which starts at random (L7-A).
+## player, the last address typed, the outfit, which starts at random (L7-A), and the volume
+## (SJ4-A).
 
 const PATH := "user://settings.cfg"
 const DEFAULT_NAME := "Jogador"
 const MAX_NAME_LENGTH := 16
 const SECTION := "multiplayer"
 const OUTFIT_SECTION := "outfit"
+const SOUND_SECTION := "sound"
+const DEFAULT_VOLUME := 0.8
+const MASTER_BUS := 0
 
 var player_name := ""
 var last_address := ""
 var outfit := Outfit.make_random()
+## Of the whole game, from 0 to 1.
+var volume := DEFAULT_VOLUME
 var _path: String
 
 
@@ -23,6 +29,7 @@ func _init(path := PATH) -> void:
 		last_address = str(file.get_value(SECTION, "last_address", ""))
 		var color := int(file.get_value(OUTFIT_SECTION, "color", outfit.color))
 		outfit = Outfit.new(color, int(file.get_value(OUTFIT_SECTION, "skin", outfit.skin)))
+		volume = clampf(float(file.get_value(SOUND_SECTION, "volume", volume)), 0.0, 1.0)
 
 
 func save() -> void:
@@ -31,7 +38,13 @@ func save() -> void:
 	file.set_value(SECTION, "last_address", last_address)
 	file.set_value(OUTFIT_SECTION, "color", outfit.color)
 	file.set_value(OUTFIT_SECTION, "skin", outfit.skin)
+	file.set_value(SOUND_SECTION, "volume", volume)
 	file.save(_path)
+
+
+func apply_volume() -> void:
+	AudioServer.set_bus_mute(MASTER_BUS, is_zero_approx(volume))
+	AudioServer.set_bus_volume_linear(MASTER_BUS, volume)
 
 
 ## A name that fits on the screen. The ones that come from other PCs go through here too.

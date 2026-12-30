@@ -24,7 +24,13 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [ ] Escolha da missão no PC da agência (L5)
 - [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)
 
-## Agora: identidade visual
+## Agora: som
+
+- [x] Sons do jogo, que também entram nos trechos (SOM1-B)
+- [ ] Voz gravada no trecho, pelo microfone (SOM1-B, SOM4-A)
+- [ ] Efeitos gravados na tela de edição, com volume por cena e por efeito (SOM2-A, SOM3-A)
+
+## Identidade visual
 
 O estilo está em [identidade-visual.md](identidade-visual.md).
 
@@ -43,7 +49,6 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 
 Nada daqui está decidido.
 
-- Sons e microfone
 - Nota do cliente
 - Salvar os trechos no disco
 - Escolher o começo e o fim de um trecho na montagem

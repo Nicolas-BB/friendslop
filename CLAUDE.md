@@ -6,6 +6,7 @@ Repo: `Nicolas-BB/friendslop` (público; remote `git@github-mine:Nicolas-BB/frie
 ## Fontes da verdade
 - **Decisões:** `docs/decisoes.md`. Não rediscutir o que já foi decidido.
 - **Estilo visual:** `docs/identidade-visual.md`. Ler antes de criar ou mudar objeto, cenário, boneco ou tela.
+- **Sons:** `docs/sons.md`. De onde vem cada um e a licença (só CC0).
 - **Planejamento:** `docs/afazeres.md` (G3-B). Este projeto não usa o Linear, nem para issues nem para espelhar os docs: é uma exceção à regra global e vale só aqui.
 
 ## Fase atual

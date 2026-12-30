@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://game/props/crate.tscn" id="crate"]
@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://game/camcorder/camcorder.tscn" id="camcorder"]
 [ext_resource type="PackedScene" path="res://game/agency/editing_computer.tscn" id="computer"]
 [ext_resource type="PackedScene" path="res://game/agency/wardrobe.tscn" id="wardrobe"]
+[ext_resource type="Script" path="res://game/sound/room_sounds.gd" id="room_sounds"]
+[ext_resource type="Script" path="res://game/sound/prop_sounds.gd" id="prop_sounds"]
 [ext_resource type="Script" path="res://game/network/room_sync.gd" id="room_sync"]
 [ext_resource type="Script" path="res://game/network/room_beacon.gd" id="room_beacon"]
 [ext_resource type="PackedScene" path="res://game/menu/player_list.tscn" id="player_list"]
@@ -182,6 +184,12 @@ transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -4.6, 0.452, -1.
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="RoomSounds" type="Node3D" parent="."]
+script = ExtResource("room_sounds")
+
+[node name="PropSounds" type="Node" parent="."]
+script = ExtResource("prop_sounds")
 
 [node name="RoomSync" type="Node" parent="."]
 script = ExtResource("room_sync")

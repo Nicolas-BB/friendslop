@@ -59,6 +59,7 @@ collision_mask = 7
 mass = 0.7
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, -0.02, 0)
+metadata/sound = "CERAMIC"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")
