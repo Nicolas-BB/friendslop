@@ -30,4 +30,4 @@ O executável é o `Godot_v4.8-stable_win64_console.exe`.
 - Testes: `<godot> --headless --fixed-fps 60 --path . -s res://addons/gut/gut_cmdln.gd` (um arquivo só: acrescentar `-gselect=<nome>`)
 - Formatação e lint, com o Python: `gdformat game tests` e `gdlint game tests` (instalar: `py -m pip install -r requirements-dev.txt`)
 
-Os testes ficam em `tests/`. Os que jogam na sala estendem `RoomTest`, que cria uma sala nova para cada teste. O CI roda formatação, lint, testes e uma exportação de teste do `.exe` em todo PR.
+Os testes ficam em `tests/`. Os que jogam na sala estendem `RoomTest`, que cria uma sala nova para cada teste. O CI roda formatação, lint, testes e uma exportação de teste do `.exe` em todo PR. A `main` é protegida (Z1): o merge exige o check `ci` verde e a branch em dia com a `main`. Não propor CodeQL, pr-title nem Dependabot.

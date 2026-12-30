@@ -66,6 +66,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | Y1-A | O repositório foi aberto com o histórico como estava. Os commits novos usam o e-mail anônimo do GitHub. |
 | Y2-A | Ao publicar uma release, o GitHub gera o `.exe` e o coloca na página dela, como no Referência Apocalíptica. |
 | Y3-B | O agente publica a release, sempre depois do OK do usuário. |
+| Z1 | Proteções do Referência Apocalíptica, mas sem CodeQL, pr-title e Dependabot, para o desenvolvimento ficar mais rápido: a `main` só recebe PR com o check `ci` verde, e segredos são bloqueados no envio. |
 | G2-A | O jogo continua a partir do protótipo. |
 | G3-B | A lista de tarefas fica em [afazeres.md](afazeres.md), e não no Linear. |
 | R1-A | O anfitrião decide onde os objetos estão. |
