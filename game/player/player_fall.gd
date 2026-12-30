@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 
 
 func fall() -> void:
-	if state != State.STANDING:
+	if state != State.STANDING or _player.has_company():
 		return
 	state = State.FALLEN
 	_time = 0.0

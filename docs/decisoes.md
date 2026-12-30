@@ -72,3 +72,4 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | S2-B | Cada jogador escolhe o visual do boneco. A base é a mesma para todos, com vários cosméticos: roupas, calçados etc. |
 | S3 | Nenhum nome aparece em cima dos bonecos. |
 | S4-A | Os testes automáticos ficam no repositório, com o GUT, e rodam no GitHub a cada PR. |
+| S5 | Os nomes aparecem numa pequena lista de jogadores, ao apertar `TAB`. |

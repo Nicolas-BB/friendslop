@@ -13,11 +13,12 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 ## Agora: multiplayer
 
 - [x] Testes automáticos no repositório e no GitHub
-- [ ] Dois jogadores na mesma sala, mexendo no mesmo objeto, com atraso de internet simulado
+- [x] Dois jogadores na mesma sala, mexendo no mesmo objeto, com atraso de internet simulado
 - [ ] Menu com "Multiplayer" e "Criar sala", e a lista de partidas abertas na rede local, com o IP digitado como alternativa
+- [ ] Lista de jogadores com `TAB` (S5)
 - [ ] Escolha do visual do boneco
-- [ ] Tombo em rede
-- [ ] Filmadora e gravação em rede
+- [ ] Tombo em rede (hoje desligado com mais alguém na sala)
+- [ ] Filmadora e gravação em rede (hoje desligadas com mais alguém na sala)
 - [ ] Montagem e comercial assistidos juntos
 
 ## Depois do multiplayer

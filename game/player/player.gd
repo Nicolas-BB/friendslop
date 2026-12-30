@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## The first-person player: walks, jumps, looks around and pushes the props it touches.
 ## The control is firm (F1-A); the wobble lives in [HandsSway] and is only visual.
 ## Grabbing and throwing live in [Grabber].
+##
+## In a match, the players of the other PCs are here too, as remote ones: they read no key,
+## and [RoomSync] moves them with what their PC says.
 
 const WALK_SPEED := 4.5
 const GROUND_ACCELERATION := 30.0
@@ -14,7 +17,17 @@ const MAX_PITCH := deg_to_rad(85.0)
 const MAX_PUSH_IMPULSE := 3.0
 ## A contact pointing up more than this is a prop under the feet, which is not pushed.
 const STANDING_NORMAL_Y := 0.7
+## How close a remote player has to be to a prop to push it.
+const REMOTE_PUSH_MARGIN := 0.08
+const MAX_REMOTE_CONTACTS := 6
 
+## False for the player of another PC. Set before it enters the tree.
+var is_local := true
+## The speed before the contacts took some of it away, which is what pushes the props.
+var push_velocity := Vector3.ZERO
+## What the other PC says about its player.
+var remote_on_floor := true
+var remote_drinks := false
 ## Where the player looks. The head shows it, except during a fall, when it rolls freely.
 var look_rotation := Vector3.ZERO:
 	set(value):
@@ -30,7 +43,10 @@ var look_rotation := Vector3.ZERO:
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if is_local:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		_become_remote()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,6 +73,34 @@ func can_act() -> bool:
 	return is_standing() and not is_busy
 
 
+## The same as is_on_floor(), but it knows about the remote players too.
+func is_grounded() -> bool:
+	return is_on_floor() if is_local else remote_on_floor
+
+
+func is_pressing_drink() -> bool:
+	return can_act() and Input.is_action_pressed("drink") if is_local else remote_drinks
+
+
+## True in a match with someone else. The fall, the camcorder and the computer do not go
+## through the network yet, so they wait.
+func has_company() -> bool:
+	return not multiplayer.get_peers().is_empty()
+
+
+## Host only: pushes the props that a remote player walks into. Their PC only has copies
+## of the props, which cannot be pushed.
+func push_ahead(delta: float) -> void:
+	var motion := Vector3(push_velocity.x, 0.0, push_velocity.z) * delta
+	if motion.is_zero_approx():
+		return
+	var collision := move_and_collide(motion, true, REMOTE_PUSH_MARGIN, true, MAX_REMOTE_CONTACTS)
+	if collision == null:
+		return
+	for i in collision.get_collision_count():
+		_push(collision.get_collider(i), collision.get_normal(i), collision.get_position(i))
+
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -74,9 +118,11 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.z
 
 	# move_and_slide() removes the speed lost in the contacts, and the push needs it.
-	var velocity_before := velocity
+	push_velocity = velocity
 	move_and_slide()
-	_push_props(velocity_before)
+	# On the other PCs the props are only copies, and the host does the pushing.
+	if multiplayer.is_server():
+		_push_props()
 
 
 func _look(motion: Vector2) -> void:
@@ -85,19 +131,39 @@ func _look(motion: Vector2) -> void:
 	look_rotation = Vector3(pitch, yaw, 0.0)
 
 
-## Gives each touched prop the speed it lacks to keep up with the player.
-func _push_props(velocity_before: Vector3) -> void:
+func _push_props() -> void:
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
-		var prop := collision.get_collider() as RigidBody3D
-		if prop == null or collision.get_normal().y > STANDING_NORMAL_Y:
-			continue
-		var push_direction := -collision.get_normal()
-		push_direction.y = 0.0
-		push_direction = push_direction.normalized()
-		var missing_speed := (velocity_before - prop.linear_velocity).dot(push_direction)
-		if missing_speed > 0.0:
-			var impulse := minf(missing_speed * prop.mass, MAX_PUSH_IMPULSE)
-			prop.apply_impulse(
-				push_direction * impulse, collision.get_position() - prop.global_position
-			)
+		_push(collision.get_collider(), collision.get_normal(), collision.get_position())
+
+
+## Gives the touched prop the speed it lacks to keep up with the player.
+func _push(touched: Object, normal: Vector3, at: Vector3) -> void:
+	var prop := touched as RigidBody3D
+	if prop == null or normal.y > STANDING_NORMAL_Y:
+		return
+	var push_direction := -normal
+	push_direction.y = 0.0
+	push_direction = push_direction.normalized()
+	var missing_speed := (push_velocity - prop.linear_velocity).dot(push_direction)
+	if missing_speed > 0.0:
+		var impulse := minf(missing_speed * prop.mass, MAX_PUSH_IMPULSE)
+		prop.apply_impulse(push_direction * impulse, at - prop.global_position)
+
+
+## Turns off what only the player of this PC uses: the keys, the screens and the hands of
+## the first person.
+func _become_remote() -> void:
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	$Head/Camera/Grabber.set_process_unhandled_input(false)
+	$Hurtbox.monitoring = false
+	for node: Node in [_fall, _operator, _viewer, _editing, $Head/OutsideView, %Hands]:
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+	$Interface.process_mode = Node.PROCESS_MODE_DISABLED
+	$Interface.visible = false
+	_editing.visible = false
+	%Hands.visible = false
+	# The body of who plays is hidden from their own eyes, but this one is of someone else.
+	for mesh: MeshInstance3D in $Body.find_children("*", "MeshInstance3D"):
+		mesh.layers = 1

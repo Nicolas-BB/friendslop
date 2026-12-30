@@ -1,0 +1,310 @@
+class_name RoomSync
+extends Node
+## Plays the same room on several PCs. The host decides where the props are (R1-A), and each
+## PC decides where its own player is.
+##
+## On every physics tick each PC tells the host about its player, and the host tells
+## everyone about the props and all the players. Grabbing and letting go are asked to the
+## host in messages that never get lost.
+
+## The match is open on this PC, or this PC got in.
+signal joined
+## Could not get in, or the host left.
+signal closed
+
+const PLAYER := preload("res://game/player/player.tscn")
+const PORT := 7778
+const MAX_PLAYERS := 4  # R3-A
+const HOST_ID := 1
+## Where each player starts, by order of arrival.
+const SPOTS: Array[Vector3] = [
+	Vector3(0.0, 0.0, 3.0), Vector3(1.5, 0.0, 3.0), Vector3(-1.5, 0.0, 3.0), Vector3(3.0, 0.0, 3.0)
+]
+## How many numbers tell where a prop is: 3 of position and 4 of rotation.
+const NUMBERS_PER_PROP := 7
+const NOTHING := -1
+
+## The players of the other PCs, by the network id of each PC.
+var remotes: Dictionary[int, Player] = {}
+var outbox := LaggedOutbox.new()
+var _tick := 0
+## Host only: what each PC said about its player, and the number of the grab it is in.
+var _said: Dictionary[int, SnapshotBuffer] = {}
+var _grabs: Dictionary[int, int] = {}
+## Host only: which PC is in each of the [constant SPOTS].
+var _spots: Dictionary[int, int] = {}
+## The other PCs only: what the host said about the room, and the number of the last grab.
+var _room := SnapshotBuffer.new()
+var _last_grab := 0
+
+@onready var _player: Player = owner.get_node("Player")
+@onready var _props: Array[Node] = owner.get_node("Props").get_children()
+
+
+func _ready() -> void:
+	# Before the bodies and the springs, which use what is set here.
+	process_physics_priority = -10
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_close)
+	multiplayer.server_disconnected.connect(_close)
+	_player.get_node("%Grabber").grabbed.connect(_on_grabbed)
+	_player.get_node("%Grabber").let_go.connect(_on_let_go)
+
+
+func host(port := PORT) -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_server(port, MAX_PLAYERS - 1)
+	if error == OK:
+		multiplayer.multiplayer_peer = peer
+		_spots[0] = HOST_ID
+		joined.emit()
+	return error
+
+
+func join(address: String, port := PORT) -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_client(address, port)
+	if error == OK:
+		multiplayer.multiplayer_peer = peer
+	return error
+
+
+func leave() -> void:
+	multiplayer.multiplayer_peer.close()
+	_close()
+
+
+func _physics_process(delta: float) -> void:
+	outbox.step()
+	if not _player.has_company():
+		return
+	_tick += 1
+	if multiplayer.is_server():
+		for id in remotes:
+			_move_remote_on_host(id, delta)
+		outbox.post(_hear_room.rpc.bind(_tick, _read_props(), _read_players()), false)
+	else:
+		_show_room()
+		var message := [
+			_tick,
+			_player.position,
+			_player.look_rotation,
+			_player.velocity,
+			_player.push_velocity,
+			_get_flags(_player),
+		]
+		outbox.post(_hear_player.rpc_id.bindv([HOST_ID] + message), false)
+
+
+func _get_flags(player: Player) -> int:
+	return int(player.is_grounded()) | int(player.is_pressing_drink()) << 1
+
+
+func _set_flags(player: Player, flags: int) -> void:
+	player.remote_on_floor = flags & 1
+	player.remote_drinks = flags & 2
+
+
+#region Host
+
+
+func _move_remote_on_host(id: int, delta: float) -> void:
+	var said := _said[id]
+	if not said.step():
+		return
+	var player := remotes[id]
+	_show_player(player, said.from, said.to, said.weight)
+	player.push_velocity = said.to[4]
+	player.push_ahead(delta)
+	# The prop slipped from the hands here: the PC of the player has to know.
+	if _grabs.has(id) and _get_grabber(player).held == null:
+		outbox.post(_hear_slip.rpc_id.bind(id, _grabs[id]), true)
+		_grabs.erase(id)
+
+
+func _read_props() -> PackedFloat32Array:
+	var numbers := PackedFloat32Array()
+	for prop: RigidBody3D in _props:
+		var at := prop.global_position
+		var turn := prop.global_basis.get_rotation_quaternion()
+		numbers.append_array([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w])
+	return numbers
+
+
+func _read_players() -> Dictionary:
+	var players := {HOST_ID: _read_player(_player)}
+	for id in remotes:
+		players[id] = _read_player(remotes[id])
+	return players
+
+
+func _read_player(player: Player) -> Array:
+	var held := _props.find(_get_grabber(player).held)
+	var look := player.look_rotation
+	return [player.position, look, player.velocity, _get_flags(player), held]
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _hear_player(
+	tick: int, at: Vector3, look: Vector3, velocity: Vector3, push: Vector3, flags: int
+) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and _said.has(id):
+		_said[id].add(tick, [at, look, velocity, flags, push])
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hear_grab(grab: int, prop: int, point: Vector3) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not remotes.has(id) or prop < 0 or prop >= _props.size():
+		return
+	var grabber := _get_grabber(remotes[id])
+	grabber.release()
+	grabber.hold(_props[prop], point)
+	_grabs[id] = grab
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hear_let_go(grab: int, throw_direction: Vector3) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	# An old grab: the prop had already slipped here.
+	if not multiplayer.is_server() or _grabs.get(id, NOTHING) != grab:
+		return
+	_grabs.erase(id)
+	var grabber := _get_grabber(remotes[id])
+	if throw_direction.is_zero_approx():
+		grabber.release()
+	else:
+		grabber.throw_to(throw_direction.normalized())
+
+
+#endregion
+#region Other PCs
+
+
+func _show_room() -> void:
+	if not _room.step():
+		return
+	_show_props(_room.from[0], _room.to[0], _room.weight)
+	for id in remotes:
+		# Who just arrived may still be missing in what the host said.
+		if not _room.from[1].has(id) or not _room.to[1].has(id):
+			continue
+		var from: Array = _room.from[1][id]
+		_show_player(remotes[id], from, _room.to[1][id], _room.weight)
+		_show_held(_get_grabber(remotes[id]), from[4])
+
+
+func _show_props(from: PackedFloat32Array, to: PackedFloat32Array, weight: float) -> void:
+	for i in _props.size():
+		var start := _get_transform(from, i * NUMBERS_PER_PROP)
+		var end := _get_transform(to, i * NUMBERS_PER_PROP)
+		(_props[i] as RigidBody3D).global_transform = start.interpolate_with(end, weight)
+
+
+func _get_transform(numbers: PackedFloat32Array, i: int) -> Transform3D:
+	var turn := Quaternion(numbers[i + 3], numbers[i + 4], numbers[i + 5], numbers[i + 6])
+	var at := Vector3(numbers[i], numbers[i + 1], numbers[i + 2])
+	return Transform3D(Basis(turn.normalized()), at)
+
+
+## Only for the pose of the arms: the prop itself goes where the host says.
+func _show_held(grabber: Grabber, index: int) -> void:
+	var prop: RigidBody3D = null if index == NOTHING else _props[index]
+	if grabber.held == prop:
+		return
+	grabber.release()
+	if prop != null:
+		grabber.hold(prop, Vector3.ZERO)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _hear_room(tick: int, props: PackedFloat32Array, players: Dictionary) -> void:
+	_room.add(tick, [props, players])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _hear_slip(grab: int) -> void:
+	if grab == _last_grab:
+		_get_grabber(_player).release()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _hear_spot(spot: int) -> void:
+	_player.position = SPOTS[spot]
+	_player.reset_physics_interpolation()
+
+
+func _on_grabbed(prop: RigidBody3D, point: Vector3) -> void:
+	if multiplayer.is_server():
+		return
+	_last_grab += 1
+	outbox.post(_hear_grab.rpc_id.bind(HOST_ID, _last_grab, _props.find(prop), point), true)
+
+
+func _on_let_go(throw_direction: Vector3) -> void:
+	if not multiplayer.is_server():
+		outbox.post(_hear_let_go.rpc_id.bind(HOST_ID, _last_grab, throw_direction), true)
+
+
+func _on_connected() -> void:
+	for prop: RigidBody3D in _props:
+		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		prop.freeze = true
+	joined.emit()
+
+
+#endregion
+
+
+func _show_player(player: Player, from: Array, to: Array, weight: float) -> void:
+	player.position = from[0].lerp(to[0], weight)
+	var turn: float = lerp_angle(from[1].y, to[1].y, weight)
+	player.look_rotation = Vector3(lerpf(from[1].x, to[1].x, weight), turn, 0.0)
+	player.velocity = from[2].lerp(to[2], weight)
+	_set_flags(player, from[3])
+
+
+func _get_grabber(player: Player) -> Grabber:
+	return player.get_node("%Grabber")
+
+
+func _on_peer_connected(id: int) -> void:
+	var remote: Player = PLAYER.instantiate()
+	remote.name = "Player%d" % id
+	remote.is_local = false
+	# Or it would take the screen when it enters.
+	(remote.get_node("Head/Camera") as Camera3D).current = false
+	owner.add_child(remote)
+	remotes[id] = remote
+	if multiplayer.is_server():
+		_said[id] = SnapshotBuffer.new()
+		var spot := 0
+		while _spots.has(spot):
+			spot += 1
+		_spots[spot] = id
+		remote.position = SPOTS[spot]
+		_hear_spot.rpc_id(id, spot)
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not remotes.has(id):
+		return
+	_get_grabber(remotes[id]).release()
+	remotes[id].queue_free()
+	remotes.erase(id)
+	_said.erase(id)
+	_grabs.erase(id)
+	if _spots.find_key(id) != null:
+		_spots.erase(_spots.find_key(id))
+
+
+func _close() -> void:
+	outbox.clear()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	closed.emit()
+	# Starts the room again from zero, to play alone. The tests have more than one room.
+	if owner == get_tree().current_scene:
+		get_tree().reload_current_scene.call_deferred()

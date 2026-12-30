@@ -67,7 +67,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var on_floor := _player.is_on_floor()
+	var on_floor := _player.is_grounded()
 	var head_rotation := _player.look_rotation
 	_target_yaw += angle_difference(_target_yaw, head_rotation.y)
 	rotation.y = _yaw.step(Vector3(0.0, _target_yaw, 0.0), delta).y
