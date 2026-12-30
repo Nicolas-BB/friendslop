@@ -2,7 +2,8 @@ class_name Grabber
 extends RayCast3D
 ## Grabs the prop in the middle of the screen and holds it with an invisible spring (F2-A).
 ## The prop stays a free physics body: it swings, bumps into things and has weight.
-## In a match only the host pulls the props (R1-A); [RoomSync] tells it what the others hold.
+## In a match the host pulls the real props (R1-A); [RoomSync] tells it what the others hold.
+## The other PCs pull only what their own player holds, to show it on time ([PropsAhead]).
 ##
 ## A fallen friend is grabbed by any part of the body (W3-A, K2-A), and by more than one
 ## player (K3-A). The PC of who fell pulls the body, because the fall is worked out there.
@@ -20,15 +21,19 @@ const LIGHT_MASS := 1.0
 const SMALL_RADIUS := 0.1
 const ONE_HAND_POINT := Vector3(0.2, -0.28, -0.5)
 const TWO_HANDS_POINT := Vector3(0.0, -0.32, -0.67)
-## How hard the spring pulls, and how fast its swing dies. Less damping = more wobble.
-const SPRING_STIFFNESS := 60.0
-const SPRING_DAMPING := 10.0
-## Firmer while drinking, or the can would miss the mouth of who walks.
-const DRINK_STIFFNESS := 300.0
-const DRINK_DAMPING := 24.0
-## The same for the spring that points the camcorder.
-const AIM_STIFFNESS := 120.0
-const AIM_DAMPING := 9.0
+## How hard the spring pulls, and how fast its swing dies. Less damping = more wobble. While
+## the player turns, the prop is late by damping / stiffness: 60 ms, enough to have weight but
+## not to be left behind.
+const SPRING_STIFFNESS := 500.0
+const SPRING_DAMPING := 30.0
+## A softer one, for what is dragged: the heavy crate and the fallen friends.
+const SOFT_STIFFNESS := 60.0
+const SOFT_DAMPING := 10.0
+## The prop comes to the hands no faster than this, in m/s, or it would hit like a bullet.
+const MAX_PULL_SPEED := 8.0
+## The same for the spring that turns the prop.
+const AIM_STIFFNESS := 500.0
+const AIM_DAMPING := 30.0
 ## The strength of the arms, in newtons. A prop heavier than this can only be dragged.
 const MAX_FORCE := 120.0
 const HELD_ANGULAR_DAMP := 4.0
@@ -59,6 +64,8 @@ var held: RigidBody3D
 var held_radius := 0.0
 ## The grabbed point, in the space of the prop.
 var grab_point: Vector3
+## How the prop was turned when grabbed, as if the player looked straight ahead.
+var _grab_basis: Basis
 var _was_drinking := false
 var _last_mouth_position: Vector3
 var _released: Array[RigidBody3D] = []
@@ -97,11 +104,14 @@ func _physics_process(delta: float) -> void:
 	if get_held_body() != null:
 		_pull_body()
 		return
-	if not multiplayer.is_server():
+	# Only a copy: another PC pulls the real one.
+	if held.freeze:
 		return
 
 	var arm := held.global_basis * grab_point
 	var hold_position := global_transform * HOLD_POINT
+	# What is too heavy to lift is only dragged, by the grabbed point.
+	var is_firm := true
 	if held is Camcorder:
 		var hold: Transform3D = held.get_hold_transform(global_transform)
 		hold_position = hold.origin
@@ -115,6 +125,16 @@ func _physics_process(delta: float) -> void:
 		hold_position = global_transform * (ONE_HAND_POINT if uses_one_hand() else TWO_HANDS_POINT)
 		# Standing, to show the product well.
 		_aim_held(Basis(Vector3.UP, _player.look_rotation.y))
+	elif held.mass * held.get_gravity().length() < MAX_FORCE:
+		# A crate stays turned as it was grabbed, and is pulled by the middle, to where the
+		# grabbed point is in front of the player. Hanging from it, the crate would never stop
+		# swinging.
+		var turned := Basis(Vector3.UP, _player.look_rotation.y) * _grab_basis
+		hold_position -= turned * grab_point
+		arm = Vector3.ZERO
+		_aim_held(turned)
+	else:
+		is_firm = false
 	var stretch := hold_position - (held.global_position + arm)
 	if stretch.length() > MAX_STRETCH:
 		release()
@@ -122,19 +142,19 @@ func _physics_process(delta: float) -> void:
 
 	var point_velocity := held.linear_velocity + held.angular_velocity.cross(arm)
 	var target_velocity := _player.velocity
-	var stiffness := SPRING_STIFFNESS
-	var damping := SPRING_DAMPING
 	if is_drinking():
-		stiffness = DRINK_STIFFNESS
-		damping = DRINK_DAMPING
 		# The mouth also moves when the head turns, not only when the player walks.
 		if _was_drinking:
 			target_velocity = (hold_position - _last_mouth_position) / delta
 		_last_mouth_position = hold_position
 	_was_drinking = is_drinking()
-	var relative_velocity := point_velocity - target_velocity
-	var acceleration := stretch * stiffness - relative_velocity * damping
+	var stiffness := SPRING_STIFFNESS if is_firm else SOFT_STIFFNESS
+	var damping := SPRING_DAMPING if is_firm else SOFT_DAMPING
+	var pull := (stretch * stiffness / damping).limit_length(MAX_PULL_SPEED)
+	var acceleration := (target_velocity + pull - point_velocity) * damping
 	var force := (acceleration - held.get_gravity()) * held.mass
+	if is_firm:
+		force /= _count_holders()
 	held.sleeping = false
 	held.apply_force(force.limit_length(MAX_FORCE), arm)
 
@@ -178,9 +198,10 @@ func grab() -> void:
 ## Holds [param prop] by [param point], in the space of the prop.
 func hold(prop: RigidBody3D, point: Vector3) -> void:
 	held = prop
-	# The camcorder and the light props are held by the middle; crates hang from the grabbed point.
+	# The camcorder and the light props are held by the middle; crates, by the grabbed point.
 	var by_the_middle := prop is Camcorder or is_holding_near()
 	grab_point = Vector3.ZERO if by_the_middle else point
+	_grab_basis = Basis(Vector3.UP, -_player.look_rotation.y) * prop.global_basis
 	var mesh := prop.get_node_or_null("Mesh") as MeshInstance3D
 	held_radius = mesh.get_aabb().get_shortest_axis_size() / 2.0 if mesh != null else 0.0
 	var holders: int = prop.get_meta(HOLDERS_META, 0)
@@ -223,7 +244,7 @@ func throw_to(direction: Vector3) -> void:
 		body.fall.be_thrown(direction)
 		let_go.emit(direction)
 		return
-	# On the other PCs this does nothing: the prop is a copy, and the host throws the real one.
+	# On the other PCs this only moves what this player sees: the host throws the real one.
 	var impulse := minf(prop.mass * THROW_SPEED, MAX_THROW_IMPULSE)
 	prop.apply_central_impulse(direction * impulse)
 	let_go.emit(direction)
@@ -273,7 +294,7 @@ func _pull_body() -> void:
 		return
 	var point_velocity := held.linear_velocity + held.angular_velocity.cross(arm)
 	var relative_velocity := point_velocity - _player.velocity
-	var acceleration := stretch * SPRING_STIFFNESS - relative_velocity * SPRING_DAMPING
+	var acceleration := stretch * SOFT_STIFFNESS - relative_velocity * SOFT_DAMPING
 	var force := (acceleration - held.get_gravity()) * BODY_FELT_MASS
 	held.sleeping = false
 	held.apply_force(force.limit_length(BODY_FORCE), arm)
@@ -288,4 +309,10 @@ func _aim_held(target: Basis) -> void:
 	var acceleration := -held.angular_velocity * AIM_DAMPING
 	if turn.get_angle() > 0.001:
 		acceleration += turn.get_axis() * turn.get_angle() * AIM_STIFFNESS
-	held.apply_torque(held.get_inverse_inertia_tensor().inverse() * acceleration)
+	var inertia := held.get_inverse_inertia_tensor().inverse()
+	held.apply_torque(inertia * acceleration / _count_holders())
+
+
+## They share the work, or the firm springs of several players would add up and shake the prop.
+func _count_holders() -> int:
+	return held.get_meta(HOLDERS_META)

@@ -25,6 +25,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | Q3-A | Durante o tombo, a visão é a da cabeça rolando. |
 | Q4-B | Levanta com `F` de novo, depois de pelo menos 1 segundo no chão. |
 | O1-A | Objetos leves ficam perto das mãos; as caixas ficam longe, para não tapar a visão. |
+| O2 | O objeto na mão tem um atraso curto, quase imperceptível: só o bastante para dar a sensação de física. Vale para todos os jogadores, também com a internet lenta. |
 
 ## Filmadora
 
