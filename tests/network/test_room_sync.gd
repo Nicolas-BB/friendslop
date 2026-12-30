@@ -54,6 +54,28 @@ func test_the_host_moves_the_props_of_everyone() -> void:
 		assert_lt(copy.global_position.distance_to(prop.global_position), 0.15, str(prop.name))
 
 
+func test_a_place_arrives_almost_the_same() -> void:
+	await connect_both()
+	var turn := Basis.from_euler(Vector3(0.4, -2.1, 1.3))
+	var sent: Array[Transform3D] = [Transform3D(turn, Vector3(-5.4321, 1.2345, 6.0))]
+	var bytes := host._write_places(sent)
+	var place := guest._read_places(bytes, bytes, 0.0)[0]
+	assert_lt(place.origin.distance_to(sent[0].origin), 0.001)
+	assert_lt(place.basis.get_rotation_quaternion().angle_to(turn.get_rotation_quaternion()), 0.001)
+
+
+## A bigger message is cut in pieces, and losing any of them loses all of it.
+func test_the_whole_room_fits_in_one_message_with_everyone_fallen() -> void:
+	await connect_both()
+	(host_player.get_node("Fall") as PlayerFall).fall()
+	await play(5)
+	var players := {}
+	for id in Session.MAX_PLAYERS:
+		players[id] = host._read_player(host_player)
+	var message := var_to_bytes([1, host._read_props(), players])
+	assert_lt(message.size(), 1300)
+
+
 func test_the_guest_carries_and_throws_a_prop() -> void:
 	await connect_both()
 	guest_player.position = Vector3(2.0, 0.0, 0.4)

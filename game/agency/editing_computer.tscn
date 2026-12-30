@@ -1,83 +1,228 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://game/agency/editing_computer.gd" id="computer_script"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/agency/monitor_picture.svg" id="picture"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.55, 0.38, 0.26, 1)
+albedo_color = Color(0.7, 0.43, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="dark"]
-albedo_color = Color(0.13, 0.13, 0.16, 1)
+albedo_color = Color(0.13, 0.12, 0.16, 1)
+roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="glow"]
-albedo_color = Color(0.2, 0.55, 0.8, 1)
-emission_enabled = true
-emission = Color(0.15, 0.45, 0.7, 1)
+[sub_resource type="StandardMaterial3D" id="pad"]
+albedo_color = Color(0.25, 0.22, 0.3, 1)
+roughness = 1.0
 
-[sub_resource type="BoxShape3D" id="desk_shape"]
-size = Vector3(1.5, 0.78, 0.7)
+[sub_resource type="StandardMaterial3D" id="glass"]
+shading_mode = 0
+albedo_texture = ExtResource("picture")
+
+[sub_resource type="StandardMaterial3D" id="yellow_note"]
+albedo_color = Color(0.8, 0.6, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="green_note"]
+albedo_color = Color(0.36, 0.62, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="FontVariation" id="font"]
+variation_embolden = 1.1
+
+[sub_resource type="BoxShape3D" id="top_shape"]
+size = Vector3(2.1, 0.08, 0.84)
+
+[sub_resource type="BoxShape3D" id="leg_shape"]
+size = Vector3(0.08, 0.72, 0.08)
 
 [sub_resource type="BoxShape3D" id="monitor_shape"]
-size = Vector3(0.8, 0.6, 0.12)
+size = Vector3(0.98, 0.62, 0.09)
 
-[sub_resource type="BoxMesh" id="top_mesh"]
+[sub_resource type="BoxShape3D" id="stand_shape"]
+size = Vector3(0.34, 0.08, 0.18)
+
+[sub_resource type="PrimitiveMesh" id="top_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("wood")
-size = Vector3(1.5, 0.06, 0.7)
+size = Vector3(2.1, 0.08, 0.84)
+radius = 0.03
 
-[sub_resource type="BoxMesh" id="side_mesh"]
-material = SubResource("wood")
-size = Vector3(0.06, 0.72, 0.64)
+[sub_resource type="PrimitiveMesh" id="leg_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.08, 0.72, 0.08)
+radius = 0.02
 
-[sub_resource type="BoxMesh" id="monitor_mesh"]
+[sub_resource type="PrimitiveMesh" id="side_bar_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.06, 0.06, 0.62)
+radius = 0.02
+
+[sub_resource type="PrimitiveMesh" id="back_bar_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(1.84, 0.07, 0.05)
+radius = 0.02
+
+[sub_resource type="PrimitiveMesh" id="monitor_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("dark")
-size = Vector3(0.8, 0.5, 0.05)
+size = Vector3(0.98, 0.6, 0.08)
+radius = 0.035
 
-[sub_resource type="BoxMesh" id="glass_mesh"]
-material = SubResource("glow")
-size = Vector3(0.74, 0.44, 0.01)
+[sub_resource type="QuadMesh" id="glass_mesh"]
+material = SubResource("glass")
+size = Vector2(0.896, 0.512)
 
-[sub_resource type="BoxMesh" id="stand_mesh"]
+[sub_resource type="PrimitiveMesh" id="neck_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("dark")
-size = Vector3(0.12, 0.14, 0.1)
+size = Vector3(0.12, 0.16, 0.06)
+radius = 0.02
 
-[sub_resource type="BoxMesh" id="keyboard_mesh"]
+[sub_resource type="PrimitiveMesh" id="foot_mesh"]
+script = ExtResource("rounded_box")
 material = SubResource("dark")
-size = Vector3(0.5, 0.025, 0.16)
+size = Vector3(0.36, 0.035, 0.2)
+radius = 0.016
+
+[sub_resource type="PrimitiveMesh" id="pad_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("pad")
+size = Vector3(0.9, 0.008, 0.28)
+radius = 0.004
+
+[sub_resource type="PrimitiveMesh" id="yellow_note_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("yellow_note")
+size = Vector3(0.24, 0.24, 0.008)
+radius = 0.004
+
+[sub_resource type="PrimitiveMesh" id="green_note_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green_note")
+size = Vector3(0.2, 0.2, 0.008)
+radius = 0.004
 
 [node name="EditingComputer" type="StaticBody3D" groups=["scenery"]]
 script = ExtResource("computer_script")
 
-[node name="DeskShape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
-shape = SubResource("desk_shape")
+[node name="TopShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+shape = SubResource("top_shape")
+
+[node name="FrontLeftShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.36, 0.33)
+shape = SubResource("leg_shape")
+
+[node name="FrontRightShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.36, 0.33)
+shape = SubResource("leg_shape")
+
+[node name="BackLeftShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.36, -0.33)
+shape = SubResource("leg_shape")
+
+[node name="BackRightShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.36, -0.33)
+shape = SubResource("leg_shape")
 
 [node name="MonitorShape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.2)
 shape = SubResource("monitor_shape")
 
+[node name="StandShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.2)
+shape = SubResource("stand_shape")
+
 [node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
 mesh = SubResource("top_mesh")
 
-[node name="LeftSide" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.36, 0)
-mesh = SubResource("side_mesh")
+[node name="FrontLeftLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.36, 0.33)
+mesh = SubResource("leg_mesh")
 
-[node name="RightSide" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.36, 0)
-mesh = SubResource("side_mesh")
+[node name="FrontRightLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.36, 0.33)
+mesh = SubResource("leg_mesh")
 
-[node name="Stand" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, -0.17)
-mesh = SubResource("stand_mesh")
+[node name="BackLeftLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.36, -0.33)
+mesh = SubResource("leg_mesh")
+
+[node name="BackRightLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.36, -0.33)
+mesh = SubResource("leg_mesh")
+
+[node name="LeftBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.66, 0)
+mesh = SubResource("side_bar_mesh")
+
+[node name="RightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.66, 0)
+mesh = SubResource("side_bar_mesh")
+
+[node name="BackBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.33)
+mesh = SubResource("back_bar_mesh")
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.781, 0.19)
+mesh = SubResource("pad_mesh")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.796, -0.2)
+mesh = SubResource("foot_mesh")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, -0.23)
+mesh = SubResource("neck_mesh")
 
 [node name="Monitor" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, -0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.2)
 mesh = SubResource("monitor_mesh")
 
 [node name="Glass" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, -0.122)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.158)
 mesh = SubResource("glass_mesh")
 
-[node name="Keyboard" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, 0.14)
-mesh = SubResource("keyboard_mesh")
+[node name="YellowNote" type="Node3D" parent="."]
+transform = Transform3D(0.996, 0.087, 0, -0.087, 0.996, 0, 0, 0, 1, -0.72, 1.62, -0.445)
+
+[node name="Paper" type="MeshInstance3D" parent="YellowNote"]
+mesh = SubResource("yellow_note_mesh")
+
+[node name="Text" type="Label3D" parent="YellowNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+pixel_size = 0.0008
+shaded = true
+modulate = Color(0.17, 0.15, 0.2, 1)
+outline_size = 0
+text = "BORA
+EDITAR!"
+font = SubResource("font")
+font_size = 56
+
+[node name="GreenNote" type="Node3D" parent="."]
+transform = Transform3D(0.993, -0.122, 0, 0.122, 0.993, 0, 0, 0, 1, 0.74, 1.6, -0.445)
+
+[node name="Paper" type="MeshInstance3D" parent="GreenNote"]
+mesh = SubResource("green_note_mesh")
+
+[node name="Text" type="Label3D" parent="GreenNote"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0.006)
+pixel_size = 0.0014
+shaded = true
+modulate = Color(0.17, 0.15, 0.2, 1)
+outline_size = 0
+text = ":)"
+font = SubResource("font")
+font_size = 64

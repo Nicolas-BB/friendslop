@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.2, 0.36, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="ring"]
+albedo_color = Color(0.33, 0.3, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="cone"]
+albedo_color = Color(0.1, 0.09, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="PrimitiveMesh" id="mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.2, 0.36, 0.2)
+radius = 0.03
+
+[sub_resource type="TorusMesh" id="big_ring_mesh"]
+material = SubResource("ring")
+inner_radius = 0.056
+outer_radius = 0.076
+
+[sub_resource type="TorusMesh" id="small_ring_mesh"]
+material = SubResource("ring")
+inner_radius = 0.032
+outer_radius = 0.046
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("cone")
+top_radius = 0.062
+bottom_radius = 0.062
+height = 0.01
+rings = 1
+
+[sub_resource type="SphereMesh" id="dome_mesh"]
+material = SubResource("ring")
+radius = 0.024
+height = 0.048
+radial_segments = 24
+rings = 12
+
+[node name="Speaker" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 2.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="BigRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.07, 0.1)
+mesh = SubResource("big_ring_mesh")
+
+[node name="BigDisc" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.07, 0.098)
+mesh = SubResource("disc_mesh")
+
+[node name="BigDome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, -0.07, 0.102)
+mesh = SubResource("dome_mesh")
+
+[node name="SmallRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.085, 0.1)
+mesh = SubResource("small_ring_mesh")
+
+[node name="SmallDisc" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0, -1, 0, 0.6, 0, 0, 0.085, 0.098)
+mesh = SubResource("disc_mesh")

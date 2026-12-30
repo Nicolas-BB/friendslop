@@ -1,0 +1,95 @@
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 0.17
+radius = 0.1
+
+[sub_resource type="SphereShape3D" id="leaves_shape"]
+radius = 0.12
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.93, 0.9, 0.88, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="soil"]
+albedo_color = Color(0.3, 0.2, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="leaf"]
+albedo_color = Color(0.3, 0.64, 0.25, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="dark_leaf"]
+albedo_color = Color(0.2, 0.5, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="mesh"]
+material = SubResource("white")
+top_radius = 0.1
+bottom_radius = 0.075
+height = 0.17
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="soil_mesh"]
+material = SubResource("soil")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.004
+radial_segments = 32
+rings = 1
+
+[sub_resource type="SphereMesh" id="leaf_mesh"]
+material = SubResource("leaf")
+radius = 0.13
+height = 0.26
+radial_segments = 20
+rings = 10
+
+[sub_resource type="SphereMesh" id="dark_leaf_mesh"]
+material = SubResource("dark_leaf")
+radius = 0.13
+height = 0.26
+radial_segments = 20
+rings = 10
+
+[node name="Plant" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.7
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.02, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="LeavesCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("leaves_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("soil_mesh")
+
+[node name="MiddleLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 1.1, 0, 0, 0, 0.12, 0, 0.21, 0)
+mesh = SubResource("leaf_mesh")
+
+[node name="LeftLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.322, -0.643, 0, 0.27, 0.766, 0, 0, 0, 0.12, -0.085, 0.17, 0.02)
+mesh = SubResource("dark_leaf_mesh")
+
+[node name="RightLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.322, 0.643, 0, -0.27, 0.766, 0, 0, 0, 0.12, 0.085, 0.17, 0.02)
+mesh = SubResource("dark_leaf_mesh")
+
+[node name="FrontLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0.707, -0.085, 0, 0.707, 0.085, 0, 0.16, 0.08)
+mesh = SubResource("leaf_mesh")
+
+[node name="BackLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0.8, 0.072, 0, -0.6, 0.096, 0, 0.17, -0.06)
+mesh = SubResource("dark_leaf_mesh")

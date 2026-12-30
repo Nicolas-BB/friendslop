@@ -1,10 +1,19 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://game/props/crate.tscn" id="crate"]
 [ext_resource type="PackedScene" path="res://game/props/heavy_crate.tscn" id="heavy_crate"]
 [ext_resource type="PackedScene" path="res://game/props/ball.tscn" id="ball"]
 [ext_resource type="PackedScene" path="res://game/props/soda_can.tscn" id="soda_can"]
+[ext_resource type="PackedScene" path="res://game/props/keyboard.tscn" id="keyboard"]
+[ext_resource type="PackedScene" path="res://game/props/mouse.tscn" id="mouse"]
+[ext_resource type="PackedScene" path="res://game/props/speaker.tscn" id="speaker"]
+[ext_resource type="PackedScene" path="res://game/props/pc_tower.tscn" id="pc_tower"]
+[ext_resource type="PackedScene" path="res://game/props/desk_lamp.tscn" id="desk_lamp"]
+[ext_resource type="PackedScene" path="res://game/props/mug.tscn" id="mug"]
+[ext_resource type="PackedScene" path="res://game/props/plant.tscn" id="plant"]
+[ext_resource type="PackedScene" path="res://game/props/rubber_duck.tscn" id="rubber_duck"]
+[ext_resource type="PackedScene" path="res://game/props/office_chair.tscn" id="office_chair"]
 [ext_resource type="PackedScene" path="res://game/camcorder/camcorder.tscn" id="camcorder"]
 [ext_resource type="PackedScene" path="res://game/agency/editing_computer.tscn" id="computer"]
 [ext_resource type="PackedScene" path="res://game/agency/wardrobe.tscn" id="wardrobe"]
@@ -110,7 +119,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 2, 0)
 mesh = SubResource("wall_mesh")
 
 [node name="EditingComputer" parent="." instance=ExtResource("computer")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.55, 0, -2)
 
 [node name="Wardrobe" parent="." instance=ExtResource("wardrobe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -5.7)
@@ -140,6 +149,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.22, -1)
 
 [node name="Camcorder" parent="Props" instance=ExtResource("camcorder")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.35, 1.6)
+
+[node name="Keyboard" parent="Props" instance=ExtResource("keyboard")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.37, 0.802, -1.95)
+
+[node name="Mouse" parent="Props" instance=ExtResource("mouse")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.37, 0.807, -2.36)
+
+[node name="LeftSpeaker" parent="Props" instance=ExtResource("speaker")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.76, 0.962, -1.36)
+
+[node name="RightSpeaker" parent="Props" instance=ExtResource("speaker")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.76, 0.962, -2.64)
+
+[node name="RubberDuck" parent="Props" instance=ExtResource("rubber_duck")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.75, 1.224, -1.36)
+
+[node name="DeskLamp" parent="Props" instance=ExtResource("desk_lamp")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -5.72, 0.982, -2.9)
+
+[node name="Mug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.4, 0.847, -2.65)
+
+[node name="Plant" parent="Props" instance=ExtResource("plant")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.62, 0.867, -1.1)
+
+[node name="PcTower" parent="Props" instance=ExtResource("pc_tower")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.55, 0.242, -1.3)
+
+[node name="OfficeChair" parent="Props" instance=ExtResource("office_chair")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -4.6, 0.452, -1.05)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

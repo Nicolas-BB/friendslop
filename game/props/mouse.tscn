@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.08, 0.05, 0.13)
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.17, 0.15, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.16, 0.62, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="PrimitiveMesh" id="mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("charcoal")
+size = Vector3(0.085, 0.05, 0.13)
+radius = 0.025
+taper = 0.15
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="wheel_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.012, 0.016, 0.03)
+radius = 0.006
+
+[node name="Mouse" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.2
+continuous_cd = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="Wheel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, -0.03)
+mesh = SubResource("wheel_mesh")

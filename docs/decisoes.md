@@ -134,3 +134,8 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | E3-A | O short continua preto. |
 | E4-A | A versão 0.5.0 sai depois do corpo novo. |
 | E5 | A mão é só uma bola, sem polegar, no boneco e em primeira pessoa. Muda E1 e E2-A. |
+| PC1-A | A mesa do PC vem num PR, e a tela de edição em outro, logo depois. |
+| PC2-A | A mesa tem tampo de madeira laranja e pés escuros, monitor, teclado, mouse, caixas de som, gabinete com luz verde, luminária acesa, caneca "RD", planta e post-its. |
+| PC3-C | Quase tudo na mesa é solto: dá para pegar e arremessar. |
+| PC4-A | A cadeira rola quando alguém esbarra. Ainda não dá para sentar. |
+| PC5-A | A tela de edição mostra os trechos com miniatura à esquerda, o vídeo grande à direita e, embaixo, uma linha do tempo com as 3 cenas. O pedido do cliente vira um post-it. As regras não mudam, e só entram botões que funcionam. |
