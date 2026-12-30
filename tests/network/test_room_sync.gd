@@ -47,8 +47,15 @@ func _add_room(side_name: String) -> Node3D:
 func _connect_both(lag := 0) -> void:
 	host.outbox.lag = lag
 	guest.outbox.lag = lag
-	assert_eq(host.host(PORT), OK)
-	assert_eq(guest.join("127.0.0.1", PORT), OK)
+	host.names[RoomSync.HOST_ID] = "Ana"
+	guest.player_name = "  Bia\n"
+	var server := ENetMultiplayerPeer.new()
+	assert_eq(server.create_server(PORT), OK)
+	host.multiplayer.multiplayer_peer = server
+	guest.multiplayer.connected_to_server.connect(guest.enter)
+	var client := ENetMultiplayerPeer.new()
+	assert_eq(client.create_client("127.0.0.1", PORT), OK)
+	guest.multiplayer.multiplayer_peer = client
 	for i in 2000:
 		if not host.remotes.is_empty() and not guest.remotes.is_empty():
 			break
@@ -101,6 +108,12 @@ func test_each_one_sees_the_other_in_the_right_place() -> void:
 	assert_lt(_get_guest_on_host().position.distance_to(guest_player.position), 0.05)
 	assert_almost_eq(_get_guest_on_host().look_rotation, Vector3(0.3, 1.0, 0.0), Vector3.ONE * 0.01)
 	assert_lt(_get_host_on_guest().position.distance_to(host_player.position), 0.05)
+
+
+func test_everyone_knows_the_names() -> void:
+	await _connect_both()
+	for side: RoomSync in [host, guest]:
+		assert_eq(side.names.values(), ["Ana", "Bia"])
 
 
 func test_the_view_stays_with_the_own_player() -> void:
@@ -192,11 +205,15 @@ func test_who_leaves_disappears_and_drops_the_prop() -> void:
 	await _play(20)
 	await _grab(guest_player, guest_room, "Ball")
 	await _play(20)
-	guest.leave()
+	guest.stop()
+	guest_player.set_physics_process(false)
+	guest.multiplayer.multiplayer_peer.close()
+	guest.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	for i in 300:
 		if host.remotes.is_empty():
 			break
 		await _play(1)
 	assert_eq(host.remotes.size(), 0)
 	assert_eq(_prop(host_room, "Ball").get_meta(Grabber.HOLDERS_META), 0)
-	assert_false(host_player.has_company())
+	assert_false(host_player.has_company)
+	assert_eq(host.names.values(), ["Ana"])

@@ -7,6 +7,9 @@ extends CharacterBody3D
 ## In a match, the players of the other PCs are here too, as remote ones: they read no key,
 ## and [RoomSync] moves them with what their PC says.
 
+## Esc, with no other screen open to close.
+signal menu_asked
+
 const WALK_SPEED := 4.5
 const GROUND_ACCELERATION := 30.0
 const AIR_ACCELERATION := 8.0
@@ -23,6 +26,10 @@ const MAX_REMOTE_CONTACTS := 6
 
 ## False for the player of another PC. Set before it enters the tree.
 var is_local := true
+## True with someone else in the room. The fall, the camcorder and the computer do not go
+## through the network yet, so they wait.
+var has_company := false
+var is_in_menu := false
 ## The speed before the contacts took some of it away, which is what pushes the props.
 var push_velocity := Vector3.ZERO
 ## What the other PC says about its player.
@@ -51,7 +58,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menu_asked.emit()
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -66,11 +73,11 @@ func is_standing() -> bool:
 	return _fall.state == PlayerFall.State.STANDING
 
 
-## False also while framing with the camera on the tripod, watching the clips or using the
-## computer, when the player stands still.
+## False also while framing with the camera on the tripod, watching the clips, using the
+## computer or in the pause menu, when the player stands still.
 func can_act() -> bool:
 	var is_busy := _operator.is_framing() or _viewer.is_open() or _editing.is_open()
-	return is_standing() and not is_busy
+	return is_standing() and not is_busy and not is_in_menu
 
 
 ## The same as is_on_floor(), but it knows about the remote players too.
@@ -80,12 +87,6 @@ func is_grounded() -> bool:
 
 func is_pressing_drink() -> bool:
 	return can_act() and Input.is_action_pressed("drink") if is_local else remote_drinks
-
-
-## True in a match with someone else. The fall, the camcorder and the computer do not go
-## through the network yet, so they wait.
-func has_company() -> bool:
-	return not multiplayer.get_peers().is_empty()
 
 
 ## Host only: pushes the props that a remote player walks into. Their PC only has copies

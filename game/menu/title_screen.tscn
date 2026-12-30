@@ -1,0 +1,158 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/menu/title_screen.gd" id="script"]
+[ext_resource type="Script" path="res://game/network/room_finder.gd" id="finder_script"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 28.0
+offset_bottom = 108.0
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
+text = "friendslop"
+horizontal_alignment = 1
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 108.0
+offset_bottom = -56.0
+
+[node name="Start" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Multiplayer" type="Button" parent="Center/Start"]
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+text = "Multiplayer"
+
+[node name="Quit" type="Button" parent="Center/Start"]
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+text = "Sair"
+
+[node name="Rooms" type="VBoxContainer" parent="Center"]
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="HBoxContainer" parent="Center/Rooms"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Rooms/Name"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Seu nome"
+
+[node name="Field" type="LineEdit" parent="Center/Rooms/Name"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+
+[node name="Create" type="Button" parent="Center/Rooms"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Criar sala"
+
+[node name="ListTitle" type="Label" parent="Center/Rooms"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Salas na sua rede"
+
+[node name="Searching" type="Label" parent="Center/Rooms"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.78, 1)
+text = "Procurando salas abertas…"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Rooms"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Center/Rooms/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Address" type="HBoxContainer" parent="Center/Rooms"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Rooms/Address"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Entrar pelo IP"
+
+[node name="Field" type="LineEdit" parent="Center/Rooms/Address"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+placeholder_text = "192.168.0.10"
+
+[node name="Join" type="Button" parent="Center/Rooms/Address"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Entrar"
+
+[node name="Back" type="Button" parent="Center/Rooms"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Voltar"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -36.0
+offset_right = -12.0
+offset_bottom = -10.0
+theme_override_colors/font_color = Color(0.5, 0.5, 0.58, 1)
+horizontal_alignment = 2
+
+[node name="RoomFinder" type="Node" parent="."]
+script = ExtResource("finder_script")
