@@ -81,6 +81,31 @@ func test_the_stage_acts_the_scene_again() -> void:
 	assert_lt(camcorder.global_position.distance_to(camera_now), 0.01, "the room is untouched")
 
 
+## What can be seen or gives light inside [param nodes], as "class at position".
+func _list_looks(nodes: Array) -> Array[String]:
+	var looks: Array[String] = []
+	for node: Node in nodes:
+		for part: Node in [node] + node.find_children("*", "VisualInstance3D", true, false):
+			if part is VisualInstance3D:
+				var place: Vector3 = part.global_position.snappedf(0.01) + Vector3.ZERO
+				looks.append("%s at %s" % [part.get_class(), place])
+	looks.sort()
+	return looks
+
+
+func test_the_stage_shows_everything_the_room_has() -> void:
+	await record(40)
+	await key(KEY_R)
+	var room_looks := _list_looks(get_tree().get_nodes_in_group(ClipStage.SCENERY_GROUP))
+	assert_eq(_list_looks(stage._scenery), room_looks)
+	var labels: Array[Node] = []
+	for copy in stage._scenery:
+		labels.append_array(copy.find_children("*", "Label3D", true, false))
+	assert_eq(labels.size(), 1)
+	if not labels.is_empty():
+		assert_eq((labels[0] as Label3D).text, "VISUAL")
+
+
 func test_the_clip_repeats() -> void:
 	await record(40)
 	await key(KEY_R)

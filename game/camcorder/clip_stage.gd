@@ -57,26 +57,27 @@ func _clear() -> void:
 
 
 func _copy_looks(source: Node3D) -> Node3D:
-	if source is Light3D:
-		var light := source.duplicate(0) as Node3D
-		add_child(light)
-		return light
 	var copy := Node3D.new()
 	add_child(copy)
-	_copy_meshes(source, Transform3D.IDENTITY, copy)
+	_copy_parts(source, Transform3D.IDENTITY, copy)
 	return copy
 
 
-## Copies the meshes of [param node] and of its children, except the children that have
-## their own track.
-func _copy_meshes(node: Node3D, offset: Transform3D, copy: Node3D) -> void:
+## Copies the meshes, the lights and what is written or drawn on [param node] and on its
+## children, except the children that have their own track.
+func _copy_parts(node: Node3D, offset: Transform3D, copy: Node3D) -> void:
+	var part: Node3D = null
 	var source := node as MeshInstance3D
 	if source != null:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = source.mesh
 		mesh.material_override = source.material_override
-		mesh.transform = offset
-		copy.add_child(mesh)
+		part = mesh
+	elif node is Light3D or node is SpriteBase3D or node is Label3D:
+		part = node.duplicate(0) as Node3D
+	if part != null:
+		part.transform = offset
+		copy.add_child(part)
 	for child in node.get_children():
 		if child is Node3D and not child.is_in_group(Clip.RECORDED_GROUP):
-			_copy_meshes(child, offset * child.transform, copy)
+			_copy_parts(child, offset * child.transform, copy)

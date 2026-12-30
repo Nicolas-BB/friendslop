@@ -125,3 +125,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | H3-A | O boneco muda num PR só dele, depois do guarda-roupa. O rosto é um desenho em 2D, com várias expressões, que reage ao que acontece: olha para quem está perto, se assusta com um impacto e fica com um X nos olhos enquanto está caído, entre outras. |
 | H4 | O guarda-roupa é lilás, com portas sempre abertas, espelho sem reflexo de verdade, luz quente e a placa "VISUAL". As roupas dentro são enfeite. A tela tem um painel claro, a escolha marcada em verde e o boneco num pedestal. |
 | H5-A | O guia de estilo fica no repositório, sem os links das imagens. |
+| I2-A | Olhos, sobrancelhas e boca são desenhos separados sobre a cabeça: os olhos se movem, e as peças se combinam em várias expressões. |
+| I3 | As primeiras expressões: calmo, piscando de vez em quando; olhos que acompanham a pessoa mais próxima, a até 4 m e à frente; susto por 1 segundo, com impacto ou esbarrão forte; pânico ao cair de alto; X nos olhos enquanto está caído; esforço com caixa pesada; olhos fechados ao beber. |
+| I4-A | O PC de cada jogador decide a própria expressão e avisa os outros, então todos veem a mesma. Ela também entra na gravação. |
+| I5-A | O rosto vem num PR, e o corpo (moletom e tênis arredondados) em outro, logo depois. |
