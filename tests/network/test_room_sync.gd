@@ -65,6 +65,25 @@ func test_the_guest_pushes_the_heavy_crate() -> void:
 	assert_lt(get_prop_in(host_room, "HeavyCrate").global_position.z, from - 0.1)
 
 
+func test_a_player_who_jumps_to_another_place_throws_no_prop() -> void:
+	await connect_both()
+	host.set_physics_process(false)
+	var from := host._read_player(get_guest_on_host())
+	var to := from.duplicate()
+	to[0] = Vector3(-1.6, 0.0, -1.5)
+	# Half way in one tick and there in the next one, passing close to the crate.
+	host._show_player(get_guest_on_host(), from, to, 0.2424)
+	await ticks(1)
+	host._show_player(get_guest_on_host(), to, to, 0.0)
+	var crate := get_prop_in(host_room, "HeavyCrate")
+	for i in 10:
+		await ticks(1)
+		assert_lt(crate.linear_velocity.length(), 0.1)
+		host._show_player(get_guest_on_host(), to, to, 0.0)
+	var collision: CollisionShape3D = get_guest_on_host().get_node("Collision")
+	assert_false(collision.disabled, "solid again")
+
+
 func test_two_players_pull_the_same_crate(lag: int = use_parameters([0, 6])) -> void:
 	await connect_both(lag)
 	# One at each side of the crate, which must stay between them while both pull.

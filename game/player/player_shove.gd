@@ -62,9 +62,13 @@ func step() -> void:
 			_push_apart(other, apart, distance)
 
 
-## True when a part of the fallen body of [param other] arrives fast.
+## True when a part of the falling body of [param other] arrives fast. Once on the floor, it
+## knocks nobody down (X1-A).
 func _is_hit_by_body(other: Player) -> bool:
-	for part in (other.get_node("Fall") as PlayerFall).get_pose():
+	var fall: PlayerFall = other.get_node("Fall")
+	if not fall.is_flying:
+		return false
+	for part in fall.get_pose():
 		var gap := _player.position - part.origin
 		if gap.y > 0.0 or gap.y < -BODY_HEIGHT:
 			continue

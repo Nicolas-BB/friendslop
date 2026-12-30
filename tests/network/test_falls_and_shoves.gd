@@ -76,6 +76,43 @@ func test_a_fallen_body_does_not_go_through_someone() -> void:
 		assert_gt(part.origin.x, host_player.position.x)
 
 
+func test_walking_over_a_body_on_the_floor_drags_it_slowly(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	var walker := host_player if params[0] else guest_player
+	var fallen := guest_player if params[0] else host_player
+	await _walk_into(walker, fallen, 4.5, 0)
+	# Falls along the way of the walker.
+	fallen.look_rotation = walker.look_rotation
+	_get_fall(fallen).fall()
+	await play(150)
+	assert_false(_get_fall(fallen).is_flying, "landed")
+	var from := _get_fall(fallen).get_pose()[0].origin
+	var fastest := 0.0
+	Input.action_press("move_forward")
+	for i in 90:
+		await play(1)
+		fastest = maxf(fastest, fallen.velocity.length())
+	Input.action_release("move_forward")
+	assert_true(walker.is_standing())
+	assert_lt(walker.position.x, from.x, "walked past the body")
+	assert_gt(_get_fall(fallen).get_pose()[0].origin.distance_to(from), 0.05, "moves a little")
+	assert_lt(fastest, 1.8)
+
+
+func test_a_body_on_the_floor_never_knocks_down() -> void:
+	await connect_both()
+	await _walk_into(guest_player, host_player, 1.5, 0)
+	_get_fall(guest_player).fall()
+	await play(150)
+	# Even when something makes it slide fast against someone.
+	for part in _get_fall(guest_player)._ragdoll.parts:
+		part.linear_velocity = Vector3(-6.0, 0.0, 0.0)
+	await play(40)
+	assert_true(host_player.is_standing())
+
+
 func test_jumping_on_someone_knocks_them_down(lag: int = use_parameters([0, 6])) -> void:
 	await connect_both(lag)
 	await _walk_into(guest_player, host_player, 2.8, 12, false)
