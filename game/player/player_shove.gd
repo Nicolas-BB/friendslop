@@ -25,12 +25,18 @@ const MAX_SPREAD := 2.0
 const PUSHED_SHARE := 0.8
 const PUSHING_SHARE := 0.2
 
+## Who was already close in the last step. They can push, but only an arrival knocks down:
+## with lag, who pushes falls behind and catches up again at full speed.
+var _close: Array[Player] = []
+
 @onready var _player: Player = owner
 @onready var _fall: PlayerFall = owner.get_node("Fall")
 
 
 ## Changes the speed of the player before they move.
 func step() -> void:
+	var were_close := _close
+	_close = []
 	for other in _player.others:
 		var gap := _player.position - other.position
 		if not other.is_standing() or absf(gap.y) > BODY_HEIGHT:
@@ -39,7 +45,9 @@ func step() -> void:
 		var distance := apart.length()
 		if distance > KNOCK_DISTANCE:
 			continue
-		if _player.is_standing() and _get_hit_speed(other, gap.normalized()) >= KNOCK_SPEED:
+		_close.append(other)
+		var can_fall := _player.is_standing() and other not in were_close
+		if can_fall and _get_hit_speed(other, gap.normalized()) >= KNOCK_SPEED:
 			_player.velocity += other.velocity * KNOCK_CARRY
 			_fall.fall()
 			return

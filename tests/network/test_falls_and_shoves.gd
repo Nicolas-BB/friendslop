@@ -57,6 +57,25 @@ func test_walking_against_someone_only_pushes(lag: int = use_parameters([0, 6]))
 	assert_gt(guest_player.position.x, host_player.position.x, "does not go through")
 
 
+func test_who_is_pushed_and_caught_again_stays_up() -> void:
+	await connect_both()
+	await _walk_into(guest_player, host_player, 0.75, 10)
+	# With lag, who pushes falls behind and comes back fast.
+	var copy := get_guest_on_host()
+	host.set_physics_process(false)
+	host_player.velocity = Vector3.ZERO
+	copy.position = host_player.position + Vector3(0.85, 0.0, 0.0)
+	copy.velocity = Vector3(-Player.WALK_SPEED, 0.0, 0.0)
+	await ticks(1)
+	assert_true(host_player.is_standing())
+	# The same speed from farther away is an arrival.
+	copy.position = host_player.position + Vector3(1.2, 0.0, 0.0)
+	await ticks(1)
+	copy.position = host_player.position + Vector3(0.85, 0.0, 0.0)
+	await ticks(1)
+	assert_false(host_player.is_standing())
+
+
 func test_two_players_in_the_same_place_move_apart() -> void:
 	await connect_both()
 	host_player.position = Vector3(0.0, 0.0, 3.0)
