@@ -27,8 +27,19 @@ const TOPPLE_SPEED := 2.5
 ## The eyes, seen from the neck.
 const EYES := Vector3(0.0, 0.46, 0.0)
 const FLOOR_MASK := 5
+## The body has landed when it gets slower than this, in meters per second, but not in the
+## first moments, when it only starts to topple. After the longest time it always has.
+const LANDED_SPEED := 1.0
+const MIN_FLIGHT_TIME := 0.5
+const MAX_FLIGHT_TIME := 2.0
+## Who walks against a landed body drags it this fast, when this close to one of its parts.
+const DRAG_SPEED := 1.2
+const DRAG_DISTANCE := 0.5
 
 var state := State.STANDING
+## True from the start of the fall until the body lands. Only then it hits the others: a
+## body lying on the floor knocks nobody down (X1-A), and is heavy to push (X2-A).
+var is_flying := false
 var _time := 0.0
 var _ragdoll: Ragdoll
 var _last_vertical_speed := 0.0
@@ -68,6 +79,10 @@ func _physics_process(delta: float) -> void:
 				fall()
 		State.FALLEN:
 			_follow_ragdoll()
+			if is_flying:
+				_check_landing()
+			else:
+				_get_dragged()
 		State.RISING:
 			_lift_head()
 
@@ -115,6 +130,7 @@ func fall() -> void:
 	if state != State.STANDING:
 		return
 	state = State.FALLEN
+	is_flying = true
 	_time = 0.0
 	_grabber.release()
 	_hands.visible = false
@@ -143,6 +159,7 @@ func rise() -> void:
 	if state != State.FALLEN:
 		return
 	state = State.RISING
+	is_flying = false
 	_time = 0.0
 	var torso := _ragdoll.parts[0].global_transform
 	var head_transform := _head.global_transform
@@ -168,6 +185,33 @@ func _follow_ragdoll() -> void:
 	_body.follow(_ragdoll)
 	var neck := _ragdoll.parts[1].global_transform
 	_head.global_transform = Transform3D(neck.basis, neck * EYES)
+
+
+func _check_landing() -> void:
+	var is_slow := _player.velocity.length() < LANDED_SPEED
+	if _time < MIN_FLIGHT_TIME or (not is_slow and _time < MAX_FLIGHT_TIME):
+		return
+	is_flying = false
+	# The others would sweep the body away at the speed of their walk.
+	for other in _player.others:
+		for part in _ragdoll.parts:
+			part.add_collision_exception_with(other)
+
+
+## Whoever walks against the body on the floor takes it along, slowly.
+func _get_dragged() -> void:
+	for other in _player.others:
+		var walk := Vector3(other.velocity.x, 0.0, other.velocity.z)
+		if other.is_standing() and _is_touching(other):
+			_ragdoll.drag(walk.limit_length(DRAG_SPEED))
+
+
+func _is_touching(other: Player) -> bool:
+	for part in _ragdoll.parts:
+		var gap := part.global_position - other.position
+		if Vector2(gap.x, gap.z).length() < DRAG_DISTANCE and absf(gap.y) < DRAG_DISTANCE:
+			return true
+	return false
 
 
 func _lift_head() -> void:
