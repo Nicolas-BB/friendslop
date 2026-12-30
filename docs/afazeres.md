@@ -20,7 +20,7 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Agarrar, arrastar e arremessar o amigo caído (W3-A, K1-A a K3-A)
 - [x] Escolha do visual do boneco, num guarda-roupa na agência (L1 a L8)
 - [x] Aviso na tela enquanto a filmadora e o computador não funcionam em rede (FR1-A)
-- [ ] Filmadora e gravação em rede, logo depois dos sons do jogo e antes da voz no trecho (FR2-A)
+- [x] Filmadora e gravação em rede, logo depois dos sons do jogo e antes da voz no trecho (FR2-A a FR7-A)
 - [ ] Montagem e comercial assistidos juntos
 - [ ] Escolha da missão no PC da agência (L5)
 - [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)

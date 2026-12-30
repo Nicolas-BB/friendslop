@@ -30,6 +30,16 @@ func test_the_guest_hears_the_hits_of_the_props() -> void:
 	assert_eq(on_guest.count(SoundBank.Sound.CERAMIC), count)
 
 
+func test_no_sound_is_thrown_away_on_a_good_connection() -> void:
+	for i in 300:
+		(host_room.get_node("RoomSounds") as RoomSounds).play_for_all(
+			SoundBank.Sound.WOOD, Vector3.ZERO, 0.5, 1.0
+		)
+		await play(1)
+	await play(30)
+	assert_eq(on_guest.count(SoundBank.Sound.WOOD), 300)
+
+
 func test_both_hear_the_steps_and_the_jumps_of_the_other() -> void:
 	guest_player.position = Vector3(3.5, 0.0, 3.0)
 	await play(30)

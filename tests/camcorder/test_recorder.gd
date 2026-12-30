@@ -110,7 +110,7 @@ func test_a_full_take_keeps_everything_that_happened() -> void:
 		assert_eq(clip.tracks[path].transforms.size(), clip.lens.size(), str(path))
 		assert_eq(clip.tracks[path].visibility.size(), clip.lens.size(), str(path))
 
-	var head_track: Array = Array(clip.tracks[body_head.get_path()].transforms)
+	var head_track: Array = Array(clip.tracks[Clip.get_key(body_head, room)].transforms)
 	var lowest: float = head_track.map(func(at: Transform3D) -> float: return at.origin.y).min()
 	assert_gt(head_track[5].origin.y, 0.75)
 	assert_lt(lowest, 0.6, "the fall is in the clip")

@@ -71,8 +71,8 @@ func test_the_stage_acts_the_scene_again() -> void:
 	await key(KEY_R)
 	viewer.set_process(false)
 	stage.show_time(frame / 60.0)
-	var head_copy: Node3D = stage._copies[body_head.get_path()]
-	var ball_copy: Node3D = stage._copies[ball.get_path()]
+	var head_copy: Node3D = stage._copies[Clip.get_key(body_head, room)]
+	var ball_copy: Node3D = stage._copies[Clip.get_key(ball, room)]
 	assert_true(head_copy.global_transform.is_equal_approx(head_then))
 	assert_lt(ball_copy.global_position.distance_to(ball_then.origin), 0.02)
 	assert_true(stage._camera.global_transform.is_equal_approx(recorder.clips[0].lens[frame]))

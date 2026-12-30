@@ -21,7 +21,7 @@ func before_each() -> void:
 	await ticks(30)
 	recorder.press(true)
 	clip = recorder.clips[0]
-	stage.load_clip(clip, null)
+	stage.load_clip(clip, room)
 
 
 ## The voices of the stage that are playing.

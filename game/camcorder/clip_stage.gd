@@ -6,11 +6,16 @@ extends Node3D
 
 ## The nodes with this group never move: the room and the lamps.
 const SCENERY_GROUP := &"scenery"
+const BODY := preload("res://game/player/body.tscn")
+## How many names come before the ones inside the body, in the key of a part of a player.
+const NAMES_BEFORE_PART := 2
 
 var _clip: Clip
-## The copy of each recorded node, by the same path as in [member Clip.tracks].
+## The copy of each recorded node, by the same key as in [member Clip.tracks].
 var _copies: Dictionary[NodePath, Node3D] = {}
 var _scenery: Array[Node3D] = []
+## One for each of the [constant Face.DRAWINGS] already shown.
+var _drawings: Dictionary[int, StandardMaterial3D] = {}
 ## Made only when there is something to play.
 var _sounds: SoundPool
 ## Up to where the sounds were played, in seconds.
@@ -19,19 +24,34 @@ var _heard_time := -1.0
 @onready var _camera: Camera3D = $Camera
 
 
-## Prepares the stage. [param environment] is the light of the real scene.
-func load_clip(clip: Clip, environment: Environment) -> void:
+## Prepares the stage with the looks of [param room]. The players are made again with the
+## outfit they had, because some may have changed clothes or left.
+func load_clip(clip: Clip, room: Node3D) -> void:
 	_clear()
 	_clip = clip
-	_camera.environment = environment
+	_camera.environment = room.get_world_3d().environment
 	for node: Node3D in get_tree().get_nodes_in_group(SCENERY_GROUP):
-		var copy := _copy_looks(node)
-		copy.transform = node.global_transform
-		_scenery.append(copy)
-	for path in clip.tracks:
-		var node := get_tree().root.get_node_or_null(path) as Node3D
-		if node != null:
-			_copies[path] = _copy_looks(node)
+		if room.is_ancestor_of(node):
+			var copy := _copy_looks(node)
+			copy.transform = node.global_transform
+			_scenery.append(copy)
+	var bodies: Dictionary[StringName, Node3D] = {}
+	for player_name in clip.outfits:
+		var outfit := clip.outfits[player_name]
+		bodies[player_name] = BODY.instantiate()
+		Outfit.new(outfit.x, outfit.y).paint(bodies[player_name])
+	for key in clip.tracks:
+		var source: Node3D
+		if not bodies.has(key.get_name(0)):
+			source = room.get_node_or_null(key) as Node3D
+		elif key.get_name_count() == NAMES_BEFORE_PART:
+			source = bodies[key.get_name(0)]
+		else:
+			source = bodies[key.get_name(0)].get_node_or_null(key.slice(NAMES_BEFORE_PART))
+		if source != null:
+			_copies[key] = _copy_looks(source)
+	for player_name in bodies:
+		bodies[player_name].free()
 	show_time(0.0)
 	_heard_time = -1.0
 
@@ -70,9 +90,12 @@ func show_time(time: float) -> void:
 		var copy := _copies[path]
 		copy.transform = track.transforms[frame].interpolate_with(track.transforms[next], weight)
 		copy.visible = track.visibility[frame] == 1
-		if not track.materials.is_empty():
+		var drawing := track.drawings[frame]
+		if drawing < Face.DRAWINGS.size():
+			if not _drawings.has(drawing):
+				_drawings[drawing] = Face.make_material(Face.DRAWINGS[drawing])
 			# The first part is the mesh of the node itself.
-			(copy.get_child(0) as MeshInstance3D).material_override = track.materials[frame]
+			(copy.get_child(0) as MeshInstance3D).material_override = _drawings[drawing]
 
 
 func _clear() -> void:

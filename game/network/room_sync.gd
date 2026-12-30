@@ -11,6 +11,9 @@ extends Node
 ## the name and the outfit of its player, and the host tells everyone who is in the room. It
 ## tells again when someone changes clothes.
 
+## Host only: the player of another PC is in the room.
+signal joined(id: int)
+
 const PLAYER := preload("res://game/player/player.tscn")
 const HOST_ID := 1
 ## Where each player starts, by order of arrival.
@@ -32,6 +35,8 @@ const NOBODY := 0
 const MAX_STEP := 0.5
 ## The mood of the face goes in the flags, after the first four.
 const MOOD_SHIFT := 4
+## The one ENet uses, in milliseconds.
+const THROTTLE_INTERVAL := 5000
 
 ## The name of the player of this PC.
 var player_name := PlayerSettings.clean_name(Session.settings.player_name)
@@ -76,6 +81,7 @@ func _ready() -> void:
 ## The other PCs only: from here on the props obey the host, and the player asks for a place.
 func enter() -> void:
 	names.clear()
+	_player.id = multiplayer.get_unique_id()
 	for prop: RigidBody3D in _props:
 		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		prop.freeze = true
@@ -99,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		var props := _read_props()
 		var players := _read_players()
 		for id in remotes:
-			_send(id, _hear_room.rpc_id.bind(id, _tick, props, players))
+			send(id, _hear_room.rpc_id.bind(id, _tick, props, players))
 	else:
 		_show_room()
 		var message := [
@@ -112,11 +118,11 @@ func _physics_process(delta: float) -> void:
 			_write_places(_get_fall(_player).get_pose()),
 			_player.face.gaze,
 		]
-		_send(HOST_ID, _hear_player.rpc_id.bindv([HOST_ID] + message))
+		send(HOST_ID, _hear_player.rpc_id.bindv([HOST_ID] + message))
 
 
 ## With lag, whoever should receive it may be gone when the time comes.
-func _send(id: int, message: Callable, in_order := false) -> void:
+func send(id: int, message: Callable, in_order := false) -> void:
 	outbox.post(_send_now.bind(id, message), in_order)
 
 
@@ -153,7 +159,7 @@ func _move_remote_on_host(id: int, delta: float) -> void:
 	player.push_ahead(delta)
 	# The prop slipped from the hands here: the PC of the player has to know.
 	if _grabs.has(id) and _get_grabber(player).held == null:
-		_send(id, _hear_slip.rpc_id.bind(id, _grabs[id]), true)
+		send(id, _hear_slip.rpc_id.bind(id, _grabs[id]), true)
 		_grabs.erase(id)
 
 
@@ -163,6 +169,7 @@ func _hear_hello(new_name: String, color: int, skin: int) -> void:
 	if not multiplayer.is_server() or names.has(id) or names.size() >= Session.MAX_PLAYERS:
 		return
 	names[id] = PlayerSettings.clean_name(new_name)
+	_send_everything_to(id)
 	var spot := 0
 	while _spots.has(spot):
 		spot += 1
@@ -173,6 +180,18 @@ func _hear_hello(new_name: String, color: int, skin: int) -> void:
 	remote.wear(Outfit.new(color, skin))
 	_hear_spot.rpc_id(id, spot)
 	_tell_people()
+	joined.emit(id)
+
+
+## When the answers take a little longer to come, ENet throws away some of the fast messages
+## before sending them, and sounds go missing with nothing wrong in the connection. With no
+## deceleration it never does. The other side gets the same setting by itself.
+func _send_everything_to(id: int) -> void:
+	var connection := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if connection != null:
+		connection.get_peer(id).throttle_configure(
+			THROTTLE_INTERVAL, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0
+		)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -189,7 +208,7 @@ func _tell_people() -> void:
 	for id in remotes:
 		outfits[id] = [remotes[id].outfit.color, remotes[id].outfit.skin]
 	for id in remotes:
-		_send(id, _hear_people.rpc_id.bind(id, names.duplicate(), outfits), true)
+		send(id, _hear_people.rpc_id.bind(id, names.duplicate(), outfits), true)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -209,7 +228,7 @@ func _on_sound_shared(
 ) -> void:
 	for id in remotes:
 		if remotes[id] != maker:
-			_send(id, _hear_sound.rpc_id.bind(id, sound, at, strength, pitch))
+			send(id, _hear_sound.rpc_id.bind(id, sound, at, strength, pitch))
 
 
 func _read_props() -> PackedByteArray:
@@ -359,12 +378,12 @@ func _on_grabbed(_prop: RigidBody3D, point: Vector3) -> void:
 		return
 	_last_grab += 1
 	var held := _describe_held(_get_grabber(_player))
-	_send(HOST_ID, _hear_grab.rpc_id.bind(HOST_ID, _last_grab, held[0], held[1], point), true)
+	send(HOST_ID, _hear_grab.rpc_id.bind(HOST_ID, _last_grab, held[0], held[1], point), true)
 
 
 func _on_let_go(throw_direction: Vector3) -> void:
 	if not multiplayer.is_server():
-		_send(HOST_ID, _hear_let_go.rpc_id.bind(HOST_ID, _last_grab, throw_direction), true)
+		send(HOST_ID, _hear_let_go.rpc_id.bind(HOST_ID, _last_grab, throw_direction), true)
 
 
 #endregion
@@ -375,7 +394,7 @@ func _on_outfit_changed() -> void:
 	if multiplayer.is_server():
 		_tell_people()
 	else:
-		_send(HOST_ID, _hear_outfit.rpc_id.bind(HOST_ID, outfit.color, outfit.skin), true)
+		send(HOST_ID, _hear_outfit.rpc_id.bind(HOST_ID, outfit.color, outfit.skin), true)
 
 
 func _show_player(player: Player, from: Array, to: Array, weight: float) -> void:
@@ -480,6 +499,7 @@ func _add_remote(id: int) -> Player:
 	var remote: Player = PLAYER.instantiate()
 	remote.name = "Player%d" % id
 	remote.is_local = false
+	remote.id = id
 	# Or it would take the screen when it enters.
 	(remote.get_node("Head/Camera") as Camera3D).current = false
 	owner.add_child(remote)
@@ -487,14 +507,14 @@ func _add_remote(id: int) -> Player:
 	_player.others = remotes.values()
 	if multiplayer.is_server():
 		_get_fall(remote).knocked.connect(
-			func() -> void: _send(id, _hear_knock.rpc_id.bind(id), true)
+			func() -> void: send(id, _hear_knock.rpc_id.bind(id), true)
 		)
 		_get_fall(remote).startled.connect(
-			func() -> void: _send(id, _hear_startle.rpc_id.bind(id), true)
+			func() -> void: send(id, _hear_startle.rpc_id.bind(id), true)
 		)
 		_get_fall(remote).thrown.connect(
 			func(direction: Vector3) -> void:
-				_send(id, _hear_thrown.rpc_id.bind(id, direction), true)
+				send(id, _hear_thrown.rpc_id.bind(id, direction), true)
 		)
 	return remote
 

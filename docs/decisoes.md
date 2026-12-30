@@ -101,6 +101,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | K6-B | O corpo que bate em alguém com força suficiente derruba: solto do alto, inclusive em quem o segurava, ou balançado por quem o segura. Deitado no chão ou carregado no passo normal, não derruba. |
 | FR1-A | Enquanto a filmadora e o computador não funcionam em rede, a tela avisa: "Por enquanto, só funciona com uma pessoa na sala". |
 | FR2-A | A filmadora em rede vem logo depois dos sons do jogo, antes da voz no trecho. Muda a ordem da SOM5-A. |
+| FR3-A | Qualquer jogador usa a filmadora, na mão ou mirando nela. |
+| FR4-B | O anfitrião anota o trecho e o envia aos outros, então todos têm o mesmo, até quem entra depois. |
+| FR5-A | Cada um assiste aos trechos na própria tela, quando quiser. |
+| FR6-A | Só uma pessoa de cada vez olha pela câmera. |
+| FR7-A | Qualquer jogador apaga um trecho, com a confirmação de sempre. O trecho some para todos. |
+| FR8-A | O computador em rede fica para o PR seguinte. Até lá, ele continua com o aviso da FR1-A. |
+| FR9-A | A versão 0.7.0 sai com os sons e o aviso, antes da filmadora em rede. |
 | L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
 | L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
 | L3-A | Dois jogadores podem usar a mesma cor. |
