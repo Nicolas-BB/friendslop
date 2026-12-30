@@ -109,12 +109,14 @@ func _send_now(id: int, message: Callable) -> void:
 
 
 func _get_flags(player: Player) -> int:
-	return int(player.is_grounded()) | int(player.is_pressing_drink()) << 1
+	var is_flying := _get_fall(player).is_flying
+	return int(player.is_grounded()) | int(player.is_pressing_drink()) << 1 | int(is_flying) << 2
 
 
 func _set_flags(player: Player, flags: int) -> void:
 	player.remote_on_floor = flags & 1
 	player.remote_drinks = flags & 2
+	_get_fall(player).is_flying = flags & 4
 
 
 #region Host
