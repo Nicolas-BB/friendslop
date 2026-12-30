@@ -3,6 +3,12 @@ extends Node
 ## Turns the player into a rag doll and back (T4-C). They fall with a key, with a hard hit
 ## from a prop or landing from high up (Q1-A, Q2-B), see from the rolling head (Q3-A) and
 ## get up with the same key (Q4-B).
+##
+## In a match, each PC works out the fall of its own player, and [RoomSync] shows the pose
+## of the others with [method show_fallen]. Only the hits of the props are felt by the host.
+
+## Host only: a prop hit the player of another PC, who has to fall there.
+signal knocked
 
 enum State { STANDING, FALLEN, RISING }
 
@@ -66,8 +72,47 @@ func _physics_process(delta: float) -> void:
 			_lift_head()
 
 
+func _exit_tree() -> void:
+	# The rag doll lives beside the player, and would stay behind when they leave the room.
+	if _ragdoll != null:
+		_ragdoll.queue_free()
+
+
+## Where each part of the fallen body is, or empty when not fallen.
+func get_pose() -> Array[Transform3D]:
+	if _ragdoll == null:
+		return []
+	return _ragdoll.get_pose()
+
+
+## Shows a player of another PC on the floor.
+func show_fallen(pose: Array[Transform3D]) -> void:
+	if state == State.STANDING:
+		state = State.FALLEN
+		_ragdoll = RAGDOLL_SCENE.instantiate()
+		_player.get_parent().add_child(_ragdoll)
+		_ragdoll.become_copy()
+		_collision.disabled = true
+		_body.set_physics_process(false)
+	_ragdoll.show_pose(pose)
+	_body.follow(_ragdoll)
+
+
+## Shows a player of another PC getting up, if they were on the floor.
+func show_standing() -> void:
+	if state == State.STANDING:
+		return
+	state = State.STANDING
+	var torso := _ragdoll.parts[0].global_basis
+	_ragdoll.queue_free()
+	_ragdoll = null
+	_collision.disabled = false
+	_body.set_physics_process(true)
+	_body.stand_up_from(torso)
+
+
 func fall() -> void:
-	if state != State.STANDING or _player.has_company:
+	if state != State.STANDING:
 		return
 	state = State.FALLEN
 	_time = 0.0
@@ -85,6 +130,7 @@ func fall() -> void:
 	_ragdoll.start(_body.get_parts(), _player.velocity, spin, _player.global_position)
 
 	_player.velocity = Vector3.ZERO
+	_player.push_velocity = Vector3.ZERO
 	_player.set_physics_process(false)
 	_collision.disabled = true
 	_body.set_physics_process(false)
@@ -153,7 +199,7 @@ func _facing(basis: Basis) -> float:
 ## The hurtbox is bigger than the player, so it sees the props just before they hit.
 func _on_prop_near(body: Node3D) -> void:
 	var prop := body as RigidBody3D
-	if state != State.STANDING or prop == null:
+	if state != State.STANDING or prop == null or not multiplayer.is_server():
 		return
 	# The prop being held, or just released, never counts.
 	if prop in _player.get_collision_exceptions():
@@ -161,6 +207,10 @@ func _on_prop_near(body: Node3D) -> void:
 	var closest := _player.global_position
 	closest.y = clampf(prop.global_position.y, closest.y, closest.y + 1.5)
 	var hit_speed := prop.linear_velocity.dot((closest - prop.global_position).normalized())
-	if hit_speed >= HIT_MIN_SPEED and hit_speed * prop.mass >= HIT_MIN_MOMENTUM:
+	if hit_speed < HIT_MIN_SPEED or hit_speed * prop.mass < HIT_MIN_MOMENTUM:
+		return
+	if not _player.is_local:
+		knocked.emit()
+	else:
 		# The physics is busy during this signal: bodies can only be created after it.
 		fall.call_deferred()

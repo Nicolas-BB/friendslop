@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/player/outside_view.gd" id="view_script"]
 [ext_resource type="PackedScene" path="res://game/player/body.tscn" id="body"]
 [ext_resource type="Script" path="res://game/player/player_fall.gd" id="fall_script"]
+[ext_resource type="Script" path="res://game/player/player_shove.gd" id="shove_script"]
 [ext_resource type="Script" path="res://game/player/camera_operator.gd" id="operator_script"]
 [ext_resource type="Script" path="res://game/player/camera_status.gd" id="status_script"]
 [ext_resource type="PackedScene" path="res://game/camcorder/clip_viewer.tscn" id="clip_viewer"]
@@ -116,6 +117,9 @@ shape = SubResource("hurtbox_shape")
 
 [node name="Fall" type="Node" parent="."]
 script = ExtResource("fall_script")
+
+[node name="Shove" type="Node" parent="."]
+script = ExtResource("shove_script")
 
 [node name="CameraOperator" type="Node" parent="."]
 script = ExtResource("operator_script")

@@ -16,8 +16,9 @@ const HOST_ID := 1
 const SPOTS: Array[Vector3] = [
 	Vector3(0.0, 0.0, 3.0), Vector3(1.5, 0.0, 3.0), Vector3(-1.5, 0.0, 3.0), Vector3(3.0, 0.0, 3.0)
 ]
-## How many numbers tell where a prop is: 3 of position and 4 of rotation.
-const NUMBERS_PER_PROP := 7
+## How many numbers tell where a prop or a part of a body is: 3 of position and 4 of rotation.
+const NUMBERS_PER_PLACE := 7
+const BODY_PARTS := 6
 const NOTHING := -1
 
 ## The name of the player of this PC.
@@ -92,6 +93,7 @@ func _physics_process(delta: float) -> void:
 			_player.velocity,
 			_player.push_velocity,
 			_get_flags(_player),
+			_write_places(_get_fall(_player).get_pose()),
 		]
 		_send(HOST_ID, _hear_player.rpc_id.bindv([HOST_ID] + message))
 
@@ -166,12 +168,10 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _read_props() -> PackedFloat32Array:
-	var numbers := PackedFloat32Array()
+	var places: Array[Transform3D] = []
 	for prop: RigidBody3D in _props:
-		var at := prop.global_position
-		var turn := prop.global_basis.get_rotation_quaternion()
-		numbers.append_array([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w])
-	return numbers
+		places.append(prop.global_transform)
+	return _write_places(places)
 
 
 func _read_players() -> Dictionary:
@@ -184,16 +184,25 @@ func _read_players() -> Dictionary:
 func _read_player(player: Player) -> Array:
 	var held := _props.find(_get_grabber(player).held)
 	var look := player.look_rotation
-	return [player.position, look, player.velocity, _get_flags(player), held]
+	var pose := _write_places(_get_fall(player).get_pose())
+	return [player.position, look, player.velocity, _get_flags(player), held, pose]
 
 
 @rpc("any_peer", "call_remote", "unreliable")
 func _hear_player(
-	tick: int, at: Vector3, look: Vector3, velocity: Vector3, push: Vector3, flags: int
+	tick: int,
+	at: Vector3,
+	look: Vector3,
+	velocity: Vector3,
+	push: Vector3,
+	flags: int,
+	pose: PackedFloat32Array
 ) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if multiplayer.is_server() and _said.has(id):
-		_said[id].add(tick, [at, look, velocity, flags, push])
+	if not multiplayer.is_server() or not _said.has(id):
+		return
+	if pose.is_empty() or pose.size() == BODY_PARTS * NUMBERS_PER_PLACE:
+		_said[id].add(tick, [at, look, velocity, flags, push, pose])
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -239,16 +248,9 @@ func _show_room() -> void:
 
 
 func _show_props(from: PackedFloat32Array, to: PackedFloat32Array, weight: float) -> void:
+	var places := _read_places(from, to, weight)
 	for i in _props.size():
-		var start := _get_transform(from, i * NUMBERS_PER_PROP)
-		var end := _get_transform(to, i * NUMBERS_PER_PROP)
-		(_props[i] as RigidBody3D).global_transform = start.interpolate_with(end, weight)
-
-
-func _get_transform(numbers: PackedFloat32Array, i: int) -> Transform3D:
-	var turn := Quaternion(numbers[i + 3], numbers[i + 4], numbers[i + 5], numbers[i + 6])
-	var at := Vector3(numbers[i], numbers[i + 1], numbers[i + 2])
-	return Transform3D(Basis(turn.normalized()), at)
+		(_props[i] as RigidBody3D).global_transform = places[i]
 
 
 ## Only for the pose of the arms: the prop itself goes where the host says.
@@ -270,6 +272,12 @@ func _hear_room(tick: int, props: PackedFloat32Array, players: Dictionary) -> vo
 func _hear_slip(grab: int) -> void:
 	if grab == _last_grab:
 		_get_grabber(_player).release()
+
+
+## A prop hit the player of this PC.
+@rpc("authority", "call_remote", "reliable")
+func _hear_knock() -> void:
+	_get_fall(_player).fall()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -310,10 +318,46 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 	player.look_rotation = Vector3(lerpf(from[1].x, to[1].x, weight), turn, 0.0)
 	player.velocity = from[2].lerp(to[2], weight)
 	_set_flags(player, from[3])
+	var pose: PackedFloat32Array = from[5]
+	if pose.is_empty():
+		_get_fall(player).show_standing()
+	else:
+		# Getting up, there is no next pose to go to.
+		var next: PackedFloat32Array = to[5] if not to[5].is_empty() else pose
+		_get_fall(player).show_fallen(_read_places(pose, next, weight))
+
+
+func _write_places(places: Array[Transform3D]) -> PackedFloat32Array:
+	var numbers := PackedFloat32Array()
+	for place in places:
+		var at := place.origin
+		var turn := place.basis.get_rotation_quaternion()
+		numbers.append_array([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w])
+	return numbers
+
+
+## The places between two messages.
+func _read_places(
+	from: PackedFloat32Array, to: PackedFloat32Array, weight: float
+) -> Array[Transform3D]:
+	var places: Array[Transform3D] = []
+	for i in range(0, from.size(), NUMBERS_PER_PLACE):
+		places.append(_read_place(from, i).interpolate_with(_read_place(to, i), weight))
+	return places
+
+
+func _read_place(numbers: PackedFloat32Array, i: int) -> Transform3D:
+	var turn := Quaternion(numbers[i + 3], numbers[i + 4], numbers[i + 5], numbers[i + 6])
+	var at := Vector3(numbers[i], numbers[i + 1], numbers[i + 2])
+	return Transform3D(Basis(turn.normalized()), at)
 
 
 func _get_grabber(player: Player) -> Grabber:
 	return player.get_node("%Grabber")
+
+
+func _get_fall(player: Player) -> PlayerFall:
+	return player.get_node("Fall")
 
 
 func _add_remote(id: int) -> Player:
@@ -324,7 +368,11 @@ func _add_remote(id: int) -> Player:
 	(remote.get_node("Head/Camera") as Camera3D).current = false
 	owner.add_child(remote)
 	remotes[id] = remote
-	_player.has_company = true
+	_player.others = remotes.values()
+	if multiplayer.is_server():
+		_get_fall(remote).knocked.connect(
+			func() -> void: _send(id, _hear_knock.rpc_id.bind(id), true)
+		)
 	return remote
 
 
@@ -332,4 +380,4 @@ func _remove_remote(id: int) -> void:
 	_get_grabber(remotes[id]).release()
 	remotes[id].queue_free()
 	remotes.erase(id)
-	_player.has_company = not remotes.is_empty()
+	_player.others = remotes.values()

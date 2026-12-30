@@ -81,3 +81,8 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | U5-A | A escolha do visual fica num PR separado, depois do menu. |
 | U6-A | Quem tem outra versão do jogo não entra, e recebe um aviso. |
 | U7-A | O menu do `Esc` mostra o IP ao anfitrião, para os amigos que não acharem a sala na lista. |
+| W1-A | O tombo em rede e os esbarrões vêm antes da escolha do visual. |
+| W2-A | Só esbarrão forte derruba: correr ou pular em cima de alguém. Encostar andando só empurra. |
+| W3-A | O amigo caído pode ser agarrado e arrastado, como um objeto. Ele se solta ao levantar com `F`. |
+| W4-A | Um amigo em pé não pode ser agarrado. |
+| W5-A | São dois PRs: primeiro o tombo e os esbarrões, depois agarrar o amigo caído. |
