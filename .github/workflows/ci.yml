@@ -1,4 +1,4 @@
-# Verificação de todo PR e da main (S4-A): formatação → lint → testes.
+# Verificação de todo PR e da main (S4-A): formatação → lint → testes → exportação de teste do .exe.
 name: CI
 
 on:
@@ -45,33 +45,22 @@ jobs:
       - name: Lint
         run: gdlint game tests
 
-      - name: Cache do Godot
-        id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Preparar o Godot
+        uses: ./.github/actions/setup-godot
         with:
-          path: ~/godot-cache
-          key: godot-${{ env.GODOT_VERSION }}-stable-linux-v1
-
-      # Vem do GitHub oficial do Godot, e a soma SHA-512 confirma que o arquivo está inteiro.
-      - name: Baixar e conferir o Godot
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          set -euo pipefail
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
-          mkdir -p ~/godot-cache
-          cd ~/godot-cache
-          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
-          curl -fsSL -o "$name.zip" "$base/$name.zip"
-          grep -E " ${name}\.zip\$" SHA512-SUMS.txt | sha512sum --check
-          unzip -q "$name.zip"
-          mv "$name" godot
-          chmod +x godot
-          rm "$name.zip" SHA512-SUMS.txt
+          version: ${{ env.GODOT_VERSION }}
 
       - name: Importar o projeto
-        run: ~/godot-cache/godot --headless --path . --import
+        run: godot --headless --path . --import
 
       # Com --fixed-fps, o jogo roda tão rápido quanto o computador aguenta, sem mudar a física.
       - name: Testes (GUT)
-        run: ~/godot-cache/godot --headless --fixed-fps 60 --path . -s res://addons/gut/gut_cmdln.gd
+        run: godot --headless --fixed-fps 60 --path . -s res://addons/gut/gut_cmdln.gd
+
+      - name: Exportação de teste do .exe
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/friendslop.exe
+          test -s build/friendslop.exe
+          ls -lh build

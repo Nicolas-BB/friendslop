@@ -62,7 +62,10 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 
 | Código | Decisão |
 |---|---|
-| G1-A | Repositório privado `friendslop`, na conta `Nicolas-BB`. |
+| G1-A | Repositório `friendslop`, na conta `Nicolas-BB`. Começou privado e ficou público em 2026-12-30. |
+| Y1-A | O repositório foi aberto com o histórico como estava. Os commits novos usam o e-mail anônimo do GitHub. |
+| Y2-A | Ao publicar uma release, o GitHub gera o `.exe` e o coloca na página dela, como no Referência Apocalíptica. |
+| Y3-B | O agente publica a release, sempre depois do OK do usuário. |
 | G2-A | O jogo continua a partir do protótipo. |
 | G3-B | A lista de tarefas fica em [afazeres.md](afazeres.md), e não no Linear. |
 | R1-A | O anfitrião decide onde os objetos estão. |
