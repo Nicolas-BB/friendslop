@@ -80,3 +80,4 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | U4-A | O jogo lembra o nome e o último IP digitado. |
 | U5-A | A escolha do visual fica num PR separado, depois do menu. |
 | U6-A | Quem tem outra versão do jogo não entra, e recebe um aviso. |
+| U7-A | O menu do `Esc` mostra o IP ao anfitrião, para os amigos que não acharem a sala na lista. |

@@ -49,6 +49,30 @@ func test_escape_in_the_computer_only_leaves_the_computer() -> void:
 	assert_false(menu.visible)
 
 
+func test_only_the_host_sees_the_address() -> void:
+	menu.open()
+	assert_false(menu._address.visible)
+	menu.close()
+	var address := PauseMenu.find_address(IP.get_local_interfaces())
+	Session.is_hosting = true
+	menu.open()
+	Session.is_hosting = false
+	assert_eq(menu._address.visible, not address.is_empty())
+	assert_eq(menu._address.text, "Seu IP: %s" % address)
+
+
+func test_picks_the_address_of_the_home_network() -> void:
+	var interfaces: Array[Dictionary] = [
+		{"friendly": "Loopback", "addresses": ["127.0.0.1", "::1"]},
+		{"friendly": "vEthernet (Default Switch)", "addresses": ["192.168.99.1"]},
+		{"friendly": "Local", "addresses": ["169.254.9.71"]},
+		{"friendly": "VPN", "addresses": ["10.8.0.2"]},
+		{"friendly": "Wi-Fi", "addresses": ["fe80::1", "192.168.1.20"]},
+	]
+	assert_eq(PauseMenu.find_address(interfaces), "192.168.1.20")
+	assert_eq(PauseMenu.find_address(interfaces.slice(0, 3)), "")
+
+
 func test_the_list_shows_only_while_the_key_is_held() -> void:
 	(room.get_node("RoomSync") as RoomSync).names.assign({1: "Ana", 2: "Bia"})
 	Input.action_press("show_players")
