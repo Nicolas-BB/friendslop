@@ -101,7 +101,8 @@ func test_light_props_stay_in_the_hands_while_moving_and_fly_when_thrown(
 	prop_name: String = use_parameters(["SodaCan", "Ball"])
 ) -> void:
 	var prop := get_prop(prop_name)
-	await pick_up(prop, Vector3(3.0, 0.0, 1.0))
+	# The way back is a curve of more than 4 m to the east, which ends before the doors.
+	await pick_up(prop, Vector3(0.0, 0.0, 3.0))
 	player.look_rotation = Vector3.ZERO
 	await ticks(120)
 	var closest := INF

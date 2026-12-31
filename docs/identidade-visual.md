@@ -99,5 +99,6 @@ Trocar o trecho entre colchetes pela descrição do objeto.
 ## No projeto
 
 - As peças são feitas só com o Godot (J2-B). Para caixas de cantos redondos, usar a `RoundedBoxMesh`, em `game/shapes/`.
+- As salas são feitas com blocos (`Block`, em `game/shapes/`), que já trazem o rodapé, na cena `game/agency/agency.tscn`. Cada sala tem a sua cor (AG7-A).
 - O logo da agência é o "RD" do Referência Apocalíptica: completo em lugares grandes e só as letras em objetos pequenos (H2-A).
 - Os textos dentro do jogo ficam em português.

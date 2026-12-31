@@ -33,15 +33,20 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	for prop in _speeds:
-		_speeds[prop] = prop.linear_velocity
+		_speeds[prop] = _get_velocity(prop)
 		_waits[prop] -= delta
+
+
+## A door only turns, so what counts is its tip.
+func _get_velocity(prop: RigidBody3D) -> Vector3:
+	return prop.get_tip_velocity() if prop is Door else prop.linear_velocity
 
 
 ## The other props that take part in the hit get their own call.
 func _on_hit(_other: Node, prop: RigidBody3D) -> void:
 	if not multiplayer.is_server() or _waits[prop] > 0.0:
 		return
-	var change := prop.linear_velocity.distance_to(_speeds[prop])
+	var change := _get_velocity(prop).distance_to(_speeds[prop])
 	if change < QUIET_HIT:
 		return
 	_waits[prop] = MIN_WAIT

@@ -43,7 +43,8 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Corpo do boneco, com moletom e tênis arredondados (I5-A)
 - [x] Mesa do PC, com quase tudo solto (J3-A, PC2 a PC4)
 - [x] Tela de edição (J3-A, PC5-A, TE1 a TE3)
-- [ ] Sala da agência (J3-A)
+- [x] Salas da agência: paredes, cores, luz e portas com física (J3-A, AG5-A a AG7-A)
+- [ ] Móveis e objetos da agência (AG8-B)
 
 ## Depois do multiplayer
 

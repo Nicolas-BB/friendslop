@@ -15,6 +15,10 @@ Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**
 
 Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na própria tela. Quando alguém aperta **"Assistir ao comercial"**, ele abre para a sala inteira.
 
+### Portas
+
+As portas da agência abrem quando você anda contra elas e fecham sozinhas. Para **bater a porta**, segure-a e arremesse: quem estiver logo atrás cai.
+
 ### Sua voz nos trechos
 
 Enquanto a filmadora grava, **o seu microfone grava junto**, e um **ícone vermelho** aparece no canto da tela. A **boca do boneco** mexe com a sua voz. A voz vai só para quem está na sala, dentro do trecho, e some quando a sala fecha. Para desligar: **Esc** → **"Minha voz nos trechos"**. Não é conversa ao vivo.

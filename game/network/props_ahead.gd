@@ -2,7 +2,7 @@ class_name PropsAhead
 extends RefCounted
 ## Shows the props on the PCs that are not the host. All of them are copies placed where the
 ## host said, a little late, except the one in the hands of the player of this PC: that one
-## is moved right here, or it would come after the hands.
+## is moved right here, or it would come after the hands. So are the doors this player pushes.
 ##
 ## The host still decides where it really is (R1-A). After the prop is let go, it goes on by
 ## itself until it calms down, and then slides to the place the host tells.
@@ -47,6 +47,11 @@ func show(
 			prop.global_transform = _slide(i, places[i], delta)
 
 
+## The player of this PC pushes a door: it opens right here, as if it was let go now.
+func touch(door: Door) -> void:
+	_set_free(_props.find(door), door)
+
+
 func _set_free(i: int, prop: RigidBody3D) -> void:
 	if not _free.has(i):
 		prop.freeze = false
@@ -59,7 +64,10 @@ func _set_free(i: int, prop: RigidBody3D) -> void:
 func _is_over(prop: RigidBody3D, time: float, host_still_holds: bool) -> bool:
 	if host_still_holds:
 		return time > MAX_WAIT
-	return time > FREE_TIME or prop.linear_velocity.length() < CALM_SPEED
+	var velocity := prop.linear_velocity
+	if prop is Door:
+		velocity = prop.get_tip_velocity()
+	return time > FREE_TIME or velocity.length() < CALM_SPEED
 
 
 func _give_back(i: int, prop: RigidBody3D, place: Transform3D) -> void:

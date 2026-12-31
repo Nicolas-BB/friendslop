@@ -10,6 +10,8 @@ extends CharacterBody3D
 ## Esc, with no other screen open to close.
 signal menu_asked
 signal outfit_changed
+## About to push a door, which on the PCs that are not the host is only a copy until then.
+signal door_touched(door: Door)
 
 const WALK_SPEED := 4.5
 ## While holding a fallen friend, who would slip from the hands of who walks faster.
@@ -153,9 +155,7 @@ func _physics_process(delta: float) -> void:
 	# move_and_slide() removes the speed lost in the contacts, and the push needs it.
 	push_velocity = velocity
 	move_and_slide()
-	# On the other PCs the props are only copies, and the host does the pushing.
-	if multiplayer.is_server():
-		_push_props()
+	_push_props()
 
 
 func _look(motion: Vector2) -> void:
@@ -178,10 +178,27 @@ func _push(touched: Object, normal: Vector3, at: Vector3) -> void:
 	var push_direction := -normal
 	push_direction.y = 0.0
 	push_direction = push_direction.normalized()
+	if prop is Door:
+		_push_door(prop, push_direction, at)
+		return
+	# On the other PCs the props are only copies, and the host does the pushing.
+	if not multiplayer.is_server():
+		return
 	var missing_speed := (push_velocity - prop.linear_velocity).dot(push_direction)
 	if missing_speed > 0.0:
 		var impulse := minf(missing_speed * prop.mass, MAX_PUSH_IMPULSE)
 		prop.apply_impulse(push_direction * impulse, at - prop.global_position)
+
+
+## The doors open at once on every PC, or who is not the host would bump into them.
+func _push_door(door: Door, direction: Vector3, at: Vector3) -> void:
+	var speed := push_velocity.dot(direction)
+	if speed > 0.0:
+		door_touched.emit(door)
+		door.push(at, direction, speed)
+		# It gives way, so it takes no speed from who walks.
+		velocity.x = push_velocity.x
+		velocity.z = push_velocity.z
 
 
 ## Turns off what only the player of this PC uses: the keys, the screens and the hands of

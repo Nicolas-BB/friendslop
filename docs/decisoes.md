@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4 e as EF, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF e as AG, de 2026-12-31.
 
 ## Base do jogo
 
@@ -164,6 +164,20 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | TE2-A | O vídeo tem um botão de tocar e pausar e uma barra de tempo clicável. |
 | TE3-A | A moldura do monitor ocupa quase a janela toda, com o pedido do cliente num post-it. |
 | TE4-A | A versão 0.6.0 sai depois da tela de edição. |
+
+## Sala da agência
+
+| Código | Decisão |
+|---|---|
+| AG1-A | A sala da agência vem antes da missão com o carro e das roupas. |
+| AG2-B | A agência é maior, com mais de uma sala. |
+| AG3-A | Os objetos soltos de hoje (caixas, bola, lata) ficam na agência até a missão existir. |
+| AG4-A | Os móveis grandes são fixos, e as coisas pequenas são soltas. |
+| AG5-A | São 3 salas: o estúdio, a oeste, com o PC e o guarda-roupa; o descanso, a nordeste; e a garagem, a sudeste, com a vaga do carro (L5). |
+| AG6-B | As passagens têm portas com física, que abrem quando empurradas. Dá para bater a porta em alguém. |
+| AG7-A | Uma cor por sala: estúdio lilás claro, descanso creme com madeira, garagem cinza com faixa amarela. |
+| AG8-B | Mobília completa. Fixos: sofá, mesa de centro, balcão com geladeira, estante, tapetes, placa com o logo "RD", quadro branco no estúdio, máquina de refrigerante e pebolim. Soltos: 2 almofadas, 2 canecas, 1 planta e pufes. |
+| AG9-A | São dois PRs: primeiro paredes, cores, luz e portas; depois os móveis e os objetos. |
 
 ## Som
 
