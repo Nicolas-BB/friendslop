@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS e as PI, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS e as PI, de 2026-12-31.
 
 ## Base do jogo
 
@@ -128,6 +128,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | L6-A | O guarda-roupa abre uma tela com o boneco girando e as opções. |
 | L7-A | O primeiro visual é sorteado. Depois, o jogo lembra a última escolha. |
 | L8 | São 6 tons de pele. |
+| L9 | Na tela do guarda-roupa, o boneco fica parado, e clicar e arrastar gira ele. Vale no lugar do giro automático da L6-A. |
 | PX1-B | Os cosméticos vêm antes da missão com o carro. |
 | CS1-A | Dá para trocar cabelo, chapéu, óculos, parte de cima, parte de baixo e calçado. |
 | CS2-A | Cerca de 4 peças por parte no começo, com "nenhum" em cabelo, chapéu e óculos. |

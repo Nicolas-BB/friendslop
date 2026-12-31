@@ -121,6 +121,7 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_default_cursor_shape = 6
 
 [node name="Screen" type="SubViewportContainer" parent="Window"]
 layout_mode = 1
