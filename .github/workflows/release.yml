@@ -101,8 +101,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --path . --export-release "Windows Desktop" build/friendslop.exe
-          test -s build/friendslop.exe
+          godot --headless --path . --export-release "Windows Desktop" build/PostIt.exe
+          test -s build/PostIt.exe
           ls -lh build
 
       - name: Anexar o .exe na release
@@ -110,7 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" build/friendslop.exe --repo "$REPO" --clobber
+        run: gh release upload "$TAG" build/PostIt.exe --repo "$REPO" --clobber
 
       - name: Completar as notas com o "como jogar"
         env:

@@ -61,6 +61,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --path . --export-release "Windows Desktop" build/friendslop.exe
-          test -s build/friendslop.exe
+          godot --headless --path . --export-release "Windows Desktop" build/PostIt.exe
+          test -s build/PostIt.exe
           ls -lh build

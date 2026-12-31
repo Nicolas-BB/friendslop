@@ -1,6 +1,6 @@
 # friendslop — instruções para agentes
 
-Jogo cooperativo em que funcionários atrapalhados de uma agência filmam o caos de uma missão e montam um comercial para o cliente. O jogo se chama **PostIt** (ME1-B); `friendslop` é o nome do projeto e do repositório. Godot 4.8, GDScript, renderizador Compatibility, física Jolt.
+Jogo cooperativo em que funcionários atrapalhados de uma agência filmam o caos de uma missão e montam um comercial para o cliente. O jogo se chama **PostIt** (ME1-B); `friendslop` é o nome do repositório e da pasta onde o jogo guarda as configurações (TC4-A). Godot 4.8, GDScript, renderizador Compatibility, física Jolt.
 Repo: `Nicolas-BB/friendslop` (público; remote `git@github-mine:Nicolas-BB/friendslop.git`). Os commits usam o e-mail anônimo do GitHub (Y1-A): conferir com `git config user.email` antes do primeiro commit num clone novo.
 
 ## Fontes da verdade
