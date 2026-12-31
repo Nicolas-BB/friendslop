@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/jacket_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/varsity_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.937, 0.894, 0.816, 1)
+
+[sub_resource type="SphereMesh" id="button_mesh"]
+material = SubResource("cream")
+radius = 0.011
+height = 0.022
+radial_segments = 12
+rings = 6
+
+[sub_resource type="TorusMesh" id="stripe_mesh"]
+material = SubResource("cream")
+inner_radius = 0.08
+outer_radius = 0.109
+rings = 32
+ring_segments = 8
+
+[node name="JacketVarsity" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+material_override = SubResource("cloth")
+
+[node name="ButtonA" type="MeshInstance3D" parent="."]
+position = Vector3(0.057, 0.28, -0.175)
+mesh = SubResource("button_mesh")
+
+[node name="ButtonB" type="MeshInstance3D" parent="."]
+position = Vector3(0.057, 0.19, -0.188)
+mesh = SubResource("button_mesh")
+
+[node name="ButtonC" type="MeshInstance3D" parent="."]
+position = Vector3(0.057, 0.1, -0.2)
+mesh = SubResource("button_mesh")
+
+[node name="MainSleeve" parent="Sleeve" index="0"]
+material_override = SubResource("cream")
+metadata/own_color = true
+
+[node name="Stripe" type="MeshInstance3D" parent="Sleeve"]
+position = Vector3(0, -0.195, 0)
+scale = Vector3(1, 0.6, 1)
+mesh = SubResource("stripe_mesh")

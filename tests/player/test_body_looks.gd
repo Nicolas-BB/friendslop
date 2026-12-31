@@ -56,6 +56,17 @@ func test_every_top_has_the_color_of_the_player_and_its_print() -> void:
 		assert_eq(cloth.detail_albedo != null, i > 0, "only the first is plain: %d" % i)
 
 
+func test_the_bags_go_around_a_thick_jacket() -> void:
+	var with_bag := Outfit.new(5, 4).change(&"back", 1)
+	var depths: Array[float] = []
+	# The hoodie and the puffer jacket.
+	for i: int in [0, 18]:
+		player.wear(with_bag.change(&"top", i))
+		depths.append((player.get_node("Body/Torso/Worn/BackBackpack") as Node3D).scale.z)
+	assert_eq(depths[0], 1.0)
+	assert_gt(depths[1], 1.0)
+
+
 func test_the_outfit_does_not_paint_the_shorts() -> void:
 	player.wear(Outfit.new(5, 4))
 	for mesh: MeshInstance3D in _get_meshes("Body"):

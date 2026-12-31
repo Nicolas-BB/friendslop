@@ -104,6 +104,14 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/tops/tee_flames.tscn"),
 		preload("res://game/player/cosmetics/tops/tee_soccer.tscn"),
 		preload("res://game/player/cosmetics/tops/tee_x_face.tscn"),
+		preload("res://game/player/cosmetics/tops/jacket_varsity.tscn"),
+		preload("res://game/player/cosmetics/tops/jacket_puffer.tscn"),
+		preload("res://game/player/cosmetics/tops/jacket_pockets.tscn"),
+		preload("res://game/player/cosmetics/tops/jacket_leather.tscn"),
+		preload("res://game/player/cosmetics/tops/vest_tactical.tscn"),
+		preload("res://game/player/cosmetics/tops/shirt_plaid.tscn"),
+		preload("res://game/player/cosmetics/tops/shirt_palms.tscn"),
+		preload("res://game/player/cosmetics/tops/coat_lab.tscn"),
 	],
 }
 const PALETTES: Dictionary[StringName, Array] = {
@@ -152,6 +160,8 @@ const POCKET_SHADE := 0.15
 const PIECE_MAIN := "Main"
 ## A top made from another marks with this the parts that keep a fixed color.
 const OWN_COLOR := &"own_color"
+## A thick top says with this how much deeper the bags and the chains get, to go around it.
+const THICKNESS := &"thickness"
 ## The part of a top that goes on each arm, made around the shoulder.
 const SLEEVE := "Sleeve"
 const ARMS: Array[String] = ["Torso/LeftArm", "Torso/RightArm"]
@@ -248,6 +258,9 @@ func dress(body: Node3D) -> void:
 			for arm in ARMS:
 				_replace_worn(body.get_node(arm)).add_child(sleeve.duplicate())
 			sleeve.free()
+			# The top is the last of the pieces, so the others are already there.
+			for other: Node3D in on_torso.get_children():
+				other.scale.z = piece.get_meta(THICKNESS, 1.0)
 		(on_torso if piece.has_meta(ON_TORSO) else on_head).add_child(piece)
 	paint(body)
 

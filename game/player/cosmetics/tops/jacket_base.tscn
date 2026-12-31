@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/tops/top_body.tres" id="body"]
+
+[sub_resource type="PrimitiveMesh" id="edge_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.032, 0.37, 0.026)
+radius = 0.011
+
+[sub_resource type="TorusMesh" id="collar_mesh"]
+inner_radius = 0.09
+outer_radius = 0.185
+rings = 40
+ring_segments = 14
+
+[sub_resource type="PrimitiveMesh" id="sleeve_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.2, 0.26, 0.2)
+radius = 0.08
+taper = 0.2
+segments = 4
+wraps_drawing = true
+
+[sub_resource type="TorusMesh" id="cuff_mesh"]
+inner_radius = 0.06
+outer_radius = 0.105
+rings = 32
+ring_segments = 10
+
+[node name="JacketBase" type="Node3D"]
+metadata/on_torso = true
+
+[node name="MainBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = ExtResource("body")
+
+[node name="MainEdgeA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.056, 0.185, -0.176)
+rotation_degrees = Vector3(8, 0, -2)
+mesh = SubResource("edge_mesh")
+
+[node name="MainEdgeB" type="MeshInstance3D" parent="."]
+position = Vector3(0.056, 0.185, -0.176)
+rotation_degrees = Vector3(8, 0, 2)
+mesh = SubResource("edge_mesh")
+
+[node name="MainCollar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0.01)
+rotation_degrees = Vector3(-8, 0, 0)
+mesh = SubResource("collar_mesh")
+
+[node name="Sleeve" type="Node3D" parent="."]
+
+[node name="MainSleeve" type="MeshInstance3D" parent="Sleeve"]
+position = Vector3(0, -0.09, 0)
+mesh = SubResource("sleeve_mesh")
+
+[node name="MainCuff" type="MeshInstance3D" parent="Sleeve"]
+position = Vector3(0, -0.195, 0)
+mesh = SubResource("cuff_mesh")
