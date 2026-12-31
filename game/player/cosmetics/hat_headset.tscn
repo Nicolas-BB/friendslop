@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="band_mesh"]
+script = ExtResource("arc")
+radius = 0.445
+angle = 176.0
+thickness = 0.035
+width = 0.08
+
+[sub_resource type="SphereMesh" id="cup_mesh"]
+radius = 0.12
+height = 0.24
+radial_segments = 32
+rings = 16
+
+[sub_resource type="TorusMesh" id="pad_mesh"]
+material = ExtResource("charcoal")
+inner_radius = 0.05
+outer_radius = 0.12
+rings = 32
+ring_segments = 12
+
+[sub_resource type="PrimitiveMesh" id="boom_mesh"]
+script = ExtResource("arc")
+material = ExtResource("charcoal")
+radius = 0.43
+angle = 66.0
+thickness = 0.022
+width = 0.022
+sides = 10
+
+[sub_resource type="CapsuleMesh" id="tip_mesh"]
+material = ExtResource("charcoal")
+radius = 0.036
+height = 0.11
+radial_segments = 16
+rings = 6
+
+[node name="HatHeadset" type="Node3D"]
+
+[node name="MainBand" type="MeshInstance3D" parent="."]
+mesh = SubResource("band_mesh")
+
+[node name="MainCupA" type="MeshInstance3D" parent="."]
+position = Vector3(0.415, 0, 0)
+scale = Vector3(0.5, 1, 1)
+mesh = SubResource("cup_mesh")
+
+[node name="MainCupB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.415, 0, 0)
+scale = Vector3(0.5, 1, 1)
+mesh = SubResource("cup_mesh")
+
+[node name="PadA" type="MeshInstance3D" parent="."]
+position = Vector3(0.37, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pad_mesh")
+
+[node name="PadB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pad_mesh")
+
+[node name="Microphone" type="Node3D" parent="."]
+rotation_degrees = Vector3(-22, 0, 0)
+
+[node name="Boom" type="MeshInstance3D" parent="Microphone"]
+transform = Transform3D(0.643, 0.766, 0, 0, 0, 1, 0.766, -0.643, 0, 0, 0, 0)
+mesh = SubResource("boom_mesh")
+
+[node name="Tip" type="MeshInstance3D" parent="Microphone"]
+position = Vector3(0.12, 0, -0.415)
+rotation_degrees = Vector3(0, -16, 90)
+mesh = SubResource("tip_mesh")

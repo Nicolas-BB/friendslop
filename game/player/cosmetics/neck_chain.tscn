@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/repeat_ring_mesh.gd" id="repeat"]
+[ext_resource type="Material" path="res://game/player/cosmetics/gold.tres" id="gold"]
+
+[sub_resource type="TorusMesh" id="link"]
+inner_radius = 0.018
+outer_radius = 0.046
+rings = 14
+ring_segments = 8
+
+[sub_resource type="PrimitiveMesh" id="chain_mesh"]
+script = ExtResource("repeat")
+material = ExtResource("gold")
+piece = SubResource("link")
+count = 22
+radius = 0.245
+roll_step = 90.0
+piece_scale = Vector3(1.4, 1, 1)
+
+[node name="NeckChain" type="Node3D"]
+metadata/on_torso = true
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0)
+rotation_degrees = Vector3(-35, 0, 0)
+mesh = SubResource("chain_mesh")

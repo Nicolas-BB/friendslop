@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/snow_lens.svg" id="lens"]
+
+[sub_resource type="StandardMaterial3D" id="lens_a"]
+albedo_texture = ExtResource("lens")
+roughness = 0.2
+uv1_scale = Vector3(0.5, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="lens_b"]
+albedo_texture = ExtResource("lens")
+roughness = 0.2
+uv1_scale = Vector3(0.5, 1, 1)
+uv1_offset = Vector3(0.5, 0, 0)
+
+[sub_resource type="PrimitiveMesh" id="frame_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.36, 0.27, 0.13)
+radius = 0.06
+segments = 5
+
+[sub_resource type="PrimitiveMesh" id="lens_a_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lens_a")
+size = Vector3(0.29, 0.195, 0.05)
+radius = 0.024
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="lens_b_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lens_b")
+size = Vector3(0.29, 0.195, 0.05)
+radius = 0.024
+segments = 4
+
+[sub_resource type="TorusMesh" id="strap_mesh"]
+material = ExtResource("charcoal")
+inner_radius = 0.325
+outer_radius = 0.375
+rings = 48
+ring_segments = 10
+
+[node name="GlassesSnow" type="Node3D"]
+
+[node name="SideA" type="Node3D" parent="."]
+position = Vector3(0.145, 0.055, -0.335)
+rotation_degrees = Vector3(0, -18, -5)
+
+[node name="MainFrame" type="MeshInstance3D" parent="SideA"]
+mesh = SubResource("frame_mesh")
+
+[node name="Lens" type="MeshInstance3D" parent="SideA"]
+position = Vector3(-0.012, 0, -0.05)
+mesh = SubResource("lens_a_mesh")
+
+[node name="SideB" type="Node3D" parent="."]
+position = Vector3(-0.145, 0.055, -0.335)
+rotation_degrees = Vector3(0, 18, 5)
+
+[node name="MainFrame" type="MeshInstance3D" parent="SideB"]
+mesh = SubResource("frame_mesh")
+
+[node name="Lens" type="MeshInstance3D" parent="SideB"]
+position = Vector3(0.012, 0, -0.05)
+mesh = SubResource("lens_b_mesh")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0.05)
+scale = Vector3(1, 2.4, 1)
+mesh = SubResource("strap_mesh")

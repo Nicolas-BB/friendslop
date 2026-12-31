@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/cap_opening.svg" id="opening"]
+
+[sub_resource type="StandardMaterial3D" id="opening"]
+transparency = 1
+albedo_texture = ExtResource("opening")
+roughness = 0.9
+
+[sub_resource type="PrimitiveMesh" id="crown_mesh"]
+script = ExtResource("dome")
+radius = 0.395
+thickness = 0.04
+angle = 62.0
+
+[sub_resource type="PrimitiveMesh" id="opening_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("opening")
+radius = 0.4
+size = Vector2(0.27, 0.18)
+
+[sub_resource type="SphereMesh" id="bill_mesh"]
+radius = 0.27
+height = 0.54
+radial_segments = 40
+rings = 20
+
+[sub_resource type="SphereMesh" id="button_mesh"]
+radius = 0.03
+height = 0.04
+radial_segments = 16
+rings = 8
+
+[node name="HatCapBack" type="Node3D"]
+rotation_degrees = Vector3(18, 0, 0)
+
+[node name="Crown" type="Node3D" parent="."]
+scale = Vector3(1, 1.32, 1)
+
+[node name="MainCrown" type="MeshInstance3D" parent="Crown"]
+mesh = SubResource("crown_mesh")
+
+[node name="Opening" type="MeshInstance3D" parent="Crown"]
+rotation_degrees = Vector3(42, 0, 0)
+mesh = SubResource("opening_mesh")
+
+[node name="MainBill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.21, 0.45)
+rotation_degrees = Vector3(6, 0, 0)
+scale = Vector3(1.05, 0.09, 1)
+mesh = SubResource("bill_mesh")
+
+[node name="MainButton" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.525, 0)
+mesh = SubResource("button_mesh")

@@ -108,23 +108,35 @@ func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 	assert_false((screen._options[&"color"].get_child(0) as Button).button_pressed)
 
 
-func test_picks_hair_hat_and_glasses_each_with_its_color() -> void:
+func test_picks_every_piece_with_its_own_color() -> void:
 	await _stand_at_wardrobe()
 	await key(KEY_E)
 	assert_false(screen._options[&"hat_color"].visible, "no color without a hat")
 	await _click_option(&"hair", 2)
 	await _click_option(&"hair_color", 7)
-	await _click_option(&"hat", 1)
+	await _click_option(&"hat", 3)
 	await _click_option(&"hat_color", 8)
 	await _click_option(&"glasses", 3)
 	await _click_option(&"glasses_color", 9)
+	await _click_option(&"back", 5)
+	await _click_option(&"back_color", 4)
 	var worn := "Body/Torso/HeadBall/Worn/"
 	assert_eq(_get_color(worn + "HairCurly/MainCap"), Outfit.HAIR_COLORS[7])
-	assert_eq(_get_color(worn + "HatBeanie/MainCrown"), Outfit.COLORS[8])
-	assert_eq(_get_color(worn + "GlassesDiving/MainFrame"), Outfit.COLORS[9])
+	assert_eq(_get_color(worn + "HatBeanie/Base/MainCrown"), Outfit.COLORS[8])
+	assert_eq(_get_color(worn + "GlassesPixel/MainFrame"), Outfit.COLORS[9])
+	assert_eq(_get_color("Body/Torso/Worn/BackSling/Bag/MainBag"), Outfit.COLORS[4])
 	assert_eq(PlayerSettings.new(PATH).outfit.to_bytes(), player.outfit.to_bytes())
 	await _click_option(&"hat", 0)
 	assert_null(player.get_node_or_null(worn + "HatBeanie"))
+
+
+func test_the_gold_chain_has_no_color_to_pick() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	await _click_option(&"neck", 2)
+	assert_true(screen._options[&"neck_color"].visible)
+	await _click_option(&"neck", Outfit.GOLD_CHAIN)
+	assert_false(screen._options[&"neck_color"].visible)
 
 
 func test_the_window_has_every_option() -> void:

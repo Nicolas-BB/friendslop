@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="bag_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.38, 0.46, 0.2)
+radius = 0.085
+taper = 0.08
+segments = 5
+
+[sub_resource type="PrimitiveMesh" id="handle_mesh"]
+script = ExtResource("arc")
+material = ExtResource("charcoal")
+radius = 0.055
+angle = 200.0
+thickness = 0.026
+width = 0.04
+strips = 14
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.06, 0.36, 0.03)
+radius = 0.013
+
+[node name="BackpackBase" type="Node3D"]
+
+[node name="MainBag" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.17, 0.3)
+mesh = SubResource("bag_mesh")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0.31)
+mesh = SubResource("handle_mesh")
+
+[node name="StrapA" type="MeshInstance3D" parent="."]
+position = Vector3(0.115, 0.22, -0.168)
+rotation_degrees = Vector3(8, 0, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="StrapB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.115, 0.22, -0.168)
+rotation_degrees = Vector3(8, 0, 0)
+mesh = SubResource("strap_mesh")

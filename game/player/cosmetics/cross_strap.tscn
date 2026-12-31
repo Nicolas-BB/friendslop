@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("arc")
+material = ExtResource("charcoal")
+radius = 0.255
+angle = 360.0
+thickness = 0.026
+width = 0.06
+strips = 48
+
+[node name="CrossStrap" type="Node3D"]
+position = Vector3(0, 0.2, 0)
+rotation_degrees = Vector3(0, 0, 42)
+scale = Vector3(1, 1, 0.78)
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("strap_mesh")

@@ -21,7 +21,17 @@ const EDGE_STRIPS := 6
 	set(value):
 		angle = value
 		request_update()
-@export_range(8, 96) var sides := 40:
+## How many ribs go down the sides, like in a knitted hat, and how far out each one goes, as
+## a part of the radius. Each rib needs at least 4 of the sides to look round.
+@export_range(0, 48) var ribs := 0:
+	set(value):
+		ribs = value
+		request_update()
+@export_range(0.0, 0.1) var rib_depth := 0.015:
+	set(value):
+		rib_depth = value
+		request_update()
+@export_range(8, 192) var sides := 40:
 	set(value):
 		sides = value
 		request_update()
@@ -54,8 +64,13 @@ func _create_mesh_array() -> Array:
 		for column in sides + 1:
 			var turn := TAU * column / sides
 			var around := Vector3(sin(turn), 0.0, cos(turn))
-			vertices.append(around * outline[row].x + Vector3.UP * outline[row].y)
-			normals.append(around * directions[row].x + Vector3.UP * directions[row].y)
+			var out := 1.0 + rib_depth * cos(ribs * turn) if ribs > 0 else 1.0
+			vertices.append(around * outline[row].x * out + Vector3.UP * outline[row].y)
+			var normal := around * directions[row].x + Vector3.UP * directions[row].y
+			var along := Vector3(cos(turn), 0.0, -sin(turn))
+			# The side of a rib leans along the circle.
+			normal += along * directions[row].x * rib_depth * ribs * sin(ribs * turn)
+			normals.append(normal.normalized())
 			uvs.append(Vector2(float(column) / sides, float(row) / (outline.size() - 1)))
 	var count := sides + 1
 	for row in outline.size() - 1:

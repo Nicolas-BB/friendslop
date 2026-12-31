@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/hat_headphones.tscn" id="headphones"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.92, 0.5, 1)
+
+[sub_resource type="PrismMesh" id="ear_mesh"]
+size = Vector3(0.2, 0.2, 0.07)
+
+[sub_resource type="PrismMesh" id="inside_mesh"]
+material = SubResource("glow")
+size = Vector3(0.12, 0.12, 0.08)
+
+[node name="HatHeadphonesCat" type="Node3D"]
+
+[node name="Headphones" parent="." instance=ExtResource("headphones")]
+
+[node name="MainEarA" type="MeshInstance3D" parent="."]
+position = Vector3(0.27, 0.48, 0)
+rotation_degrees = Vector3(0, 0, -26)
+mesh = SubResource("ear_mesh")
+
+[node name="MainEarB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.27, 0.48, 0)
+rotation_degrees = Vector3(0, 0, 26)
+mesh = SubResource("ear_mesh")
+
+[node name="InsideA" type="MeshInstance3D" parent="."]
+position = Vector3(0.265, 0.47, 0)
+rotation_degrees = Vector3(0, 0, -26)
+mesh = SubResource("inside_mesh")
+
+[node name="InsideB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.265, 0.47, 0)
+rotation_degrees = Vector3(0, 0, 26)
+mesh = SubResource("inside_mesh")

@@ -192,9 +192,11 @@ theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 30
 text = "Guarda-roupa"
 
-[node name="Tabs" type="HBoxContainer" parent="Window/Panel/Choices"]
+[node name="Tabs" type="GridContainer" parent="Window/Panel/Choices"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
+columns = 5
 
 [node name="Line" type="ColorRect" parent="Window/Panel/Choices"]
 custom_minimum_size = Vector2(0, 3)

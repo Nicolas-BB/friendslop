@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <path d="M40 170V130A110 100 0 0 1 260 130V170Z" fill="#17151a"/>
+  <rect x="22" y="142" width="256" height="50" rx="20" fill="#4a4650"/>
+  <g fill="#17151a">
+    <circle cx="85" cy="167" r="9"/>
+    <circle cx="128" cy="167" r="9"/>
+    <circle cx="172" cy="167" r="9"/>
+    <circle cx="215" cy="167" r="9"/>
+  </g>
+</svg>
