@@ -24,11 +24,6 @@ const END_CARD_TIME := 3.5
 const PREVIEW_AREA: Array[float] = [0.4275, 0.06, 0.9325, 0.565]
 const FULL_AREA: Array[float] = [0.0, 0.0, 1.0, 1.0]
 const NO_SCENE := -1
-## The size of the game window that the sizes of the texts were chosen for.
-const DESIGN_SIZE := Vector2(1152.0, 648.0)
-## Notes on each control with the sizes it has in that window.
-const FONT_META := &"design_font_size"
-const SIZE_META := &"design_minimum_size"
 
 var mode := Mode.CLOSED
 var _computer: EditingComputer
@@ -108,7 +103,6 @@ func _ready() -> void:
 	_track.effect_moved.connect(_move_effect)
 	_erase_button.pressed.connect(func() -> void: _computer.erase_effect(_selected))
 	_dub_button.pressed.connect(_toggle_dub)
-	_window.resized.connect(_fit_texts)
 	for i in _scene_slots.get_child_count():
 		var slot: SceneSlot = _scene_slots.get_child(i)
 		slot.pressed.connect(_look_at_scene.bind(i))
@@ -198,7 +192,6 @@ func _show_window(computer: EditingComputer) -> void:
 	get_viewport().disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_fit_texts()
 
 
 func close() -> void:
@@ -615,22 +608,6 @@ func _make_clip_cards() -> void:
 		card.setup(clips[i], title, _thumbnails[clips[i]].get_texture())
 		card.pressed.connect(_look_at_clip.bind(clips[i]))
 		_clip_cards.add_child(card)
-	_fit_texts()
-
-
-## The places follow the size of the window by themselves, but not the texts.
-func _fit_texts() -> void:
-	var ratio := _window.size / DESIGN_SIZE
-	var factor := minf(ratio.x, ratio.y)
-	for control: Control in _window.find_children("*", "Control", true, false):
-		if not control.has_meta(SIZE_META):
-			control.set_meta(SIZE_META, control.custom_minimum_size)
-			if control.has_theme_font_size_override("font_size"):
-				control.set_meta(FONT_META, control.get_theme_font_size("font_size"))
-		control.custom_minimum_size = control.get_meta(SIZE_META) * factor
-		if control.has_meta(FONT_META):
-			var font_size := maxi(roundi(control.get_meta(FONT_META) * factor), 1)
-			control.add_theme_font_size_override("font_size", font_size)
 
 
 func _update_texts() -> void:

@@ -58,9 +58,9 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Partes de baixo com bolsos, cintos e tiras (PI1-A, PB1-A a PB3-A)
 - [x] Tênis da referência, com a própria cor (CS3-A, CA1-A a CA5-A)
 - [x] Botas, chinelo, xadrez sem cadarço, tamanco e tênis de corrida (CA5-A, CA6-A)
-- [ ] Menus no estilo novo: tema, menu inicial, menu do `Esc` e lista de jogadores (UI1-A a UI5-A)
+- [x] Menus no estilo novo: tema, menu inicial, menu do `Esc` e lista de jogadores (UI1-A a UI5-A, ME1-B a ME6-A)
+- [ ] Tela de carregamento ao abrir o jogo e ao entrar na sala (UI7, ME7-A)
 - [ ] Guarda-roupa, edição e trechos no estilo novo (UI2-A, UI6-A)
-- [ ] Tela de carregamento onde o jogo parece travado (UI7)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
 ## Ideias para depois
@@ -70,4 +70,4 @@ Nada daqui está decidido.
 - Nota do cliente
 - Salvar os trechos no disco
 - Escolher o começo e o fim de um trecho na montagem
-- Nome definitivo do jogo e do produto
+- Nome definitivo do produto

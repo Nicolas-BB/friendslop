@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/menu/lobby_view.gd" id="script"]
+[ext_resource type="PackedScene" path="res://game/agency/agency.tscn" id="agency"]
+[ext_resource type="PackedScene" path="res://game/agency/door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://game/camcorder/camcorder.tscn" id="camcorder"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.16, 0.17, 0.42, 1)
+sky_horizon_color = Color(0.86, 0.5, 0.62, 1)
+sky_curve = 0.2
+ground_bottom_color = Color(0.3, 0.24, 0.38, 1)
+ground_horizon_color = Color(0.86, 0.5, 0.62, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.62, 0.9, 1)
+ambient_light_energy = 0.3
+reflected_light_source = 1
+
+[node name="LobbyView" type="Node3D"]
+script = ExtResource("script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Agency" parent="." instance=ExtResource("agency")]
+
+[node name="LoungeDoorA" parent="." instance=ExtResource("door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.2, 1.12, -3.455)
+
+[node name="LoungeDoorB" parent="." instance=ExtResource("door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.2, 1.12, -2.545)
+
+[node name="GarageDoorA" parent="." instance=ExtResource("door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.2, 1.12, 2.545)
+
+[node name="GarageDoorB" parent="." instance=ExtResource("door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.2, 1.12, 3.455)
+
+[node name="Stage" type="Node3D" parent="."]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -2.2, 0, -1.4)
+
+[node name="Camera" type="Camera3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+current = true
+fov = 40.0
+
+[node name="KeyLight" type="OmniLight3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.3, -1.2)
+light_color = Color(1, 0.86, 0.74, 1)
+light_energy = 1.1
+light_specular = 0.2
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="Places" type="Node3D" parent="Stage"]
+
+[node name="Player" type="Marker3D" parent="Stage/Places"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.78, 0, -3.95)
+
+[node name="FriendA" type="Marker3D" parent="Stage/Places"]
+transform = Transform3D(-0.966, 0, 0.259, 0, 1, 0, -0.259, 0, -0.966, 0, 0, -4.3)
+
+[node name="FriendB" type="Marker3D" parent="Stage/Places"]
+transform = Transform3D(-0.94, 0, -0.342, 0, 1, 0, 0.342, 0, -0.94, 1.32, -0.27, -3.75)
+
+[node name="FriendC" type="Marker3D" parent="Stage/Places"]
+transform = Transform3D(-0.906, 0, -0.423, 0, 1, 0, 0.423, 0, -0.906, 2.08, 0, -4.5)
+
+[node name="Camcorder" parent="Stage" instance=ExtResource("camcorder")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 2.72, 1.11, -4.55)
+freeze = true
+script = null
+
+[node name="ClosedLegs" parent="Stage/Camcorder"]
+visible = false
+
+[node name="OpenLegs" parent="Stage/Camcorder"]
+visible = true
+
+[node name="Recorder" parent="Stage/Camcorder"]
+script = null
+
+[editable path="Stage/Camcorder"]

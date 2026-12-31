@@ -2,9 +2,11 @@ class_name WardrobeScreen
 extends CanvasLayer
 ## The window of the [Wardrobe] (L6-A): the body of the player, which turns when they drag the
 ## mouse (L9), and a tab for each part of the looks (CS1-A). Each click is worn at once, so the
-## others see it too.
+## others see it too. In the main menu there is no player yet, and it changes only what the game
+## remembers (ME4-A).
 
-const BODY := preload("res://game/player/body.tscn")
+signal closed
+
 ## In radians for each pixel of the drag.
 const TURN_SPEED := 0.01
 const SWATCH_SIZE := Vector2(35.0, 40.0)
@@ -171,8 +173,9 @@ var _piece_colors: Dictionary[StringName, Control] = {}
 @onready var _tabs: GridContainer = $Window/Panel/Choices/Tabs
 @onready var _pages: Control = $Window/Panel/Choices/Pages
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
-@onready var _player: Player = owner
-@onready var _grabber: Grabber = owner.get_node("%Grabber")
+## Both are null in the main menu.
+@onready var _player := owner as Player
+@onready var _grabber: Grabber = owner.get_node_or_null("%Grabber")
 
 
 func _ready() -> void:
@@ -196,7 +199,7 @@ func _process(_delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Someone knocked the player down.
-	if is_open() and not _player.is_standing():
+	if is_open() and _player != null and not _player.is_standing():
 		close()
 
 
@@ -221,11 +224,14 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	_doll = _make_doll()
+	_doll = Doll.make()
+	# Starts facing the camera.
+	_doll.rotation.y = PI
 	_viewport.add_child(_doll)
 	_show_outfit()
-	# The window takes the mouse, so the player would never let go.
-	_grabber.release()
+	if _grabber != null:
+		# The window takes the mouse, so the player would never let go.
+		_grabber.release()
 	_window.visible = true
 	get_viewport().disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -238,7 +244,9 @@ func close() -> void:
 	_window.visible = false
 	get_viewport().disable_3d = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if _player != null:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	closed.emit()
 
 
 ## The front of the body follows the mouse. The panel keeps the clicks on it, so a drag that
@@ -251,37 +259,31 @@ func _turn_doll(event: InputEvent) -> void:
 
 ## The choice stays for the next time the game opens (L7-A).
 func _wear(choice: StringName, value: int) -> void:
-	_player.wear(_player.outfit.change(choice, value))
-	_show_outfit()
-	Session.settings.outfit = _player.outfit
+	var outfit := _get_outfit().change(choice, value)
+	if _player != null:
+		_player.wear(outfit)
+	Session.settings.outfit = outfit
 	Session.settings.save()
+	_show_outfit()
+
+
+func _get_outfit() -> Outfit:
+	return _player.outfit if _player != null else Session.settings.outfit
 
 
 func _show_outfit() -> void:
-	_player.outfit.dress(_doll)
+	var outfit := _get_outfit()
+	outfit.dress(_doll)
 	for choice in _options:
-		var chosen: int = _player.outfit.get(choice)
+		var chosen: int = outfit.get(choice)
 		(_options[choice].get_child(chosen) as Button).button_pressed = true
 	for piece in _piece_colors:
-		_piece_colors[piece].visible = _player.outfit.has_color(piece)
+		_piece_colors[piece].visible = outfit.has_color(piece)
 
 
 func _open_tab(tab: int) -> void:
 	for i in _pages.get_child_count():
 		(_pages.get_child(i) as Control).visible = i == tab
-
-
-## The body with nothing that makes it move, and out of what the camcorders record.
-func _make_doll() -> Node3D:
-	var doll: Node3D = BODY.instantiate()
-	doll.set_script(null)
-	doll.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	doll.remove_from_group(Clip.RECORDED_GROUP)
-	for part in doll.find_children("*"):
-		part.remove_from_group(Clip.RECORDED_GROUP)
-	# Starts facing the camera.
-	doll.rotation.y = PI
-	return doll
 
 
 func _make_page(tab: Dictionary) -> Control:
@@ -375,6 +377,6 @@ func _make_button(size: Vector2, color: Color, chosen: Color, group: ButtonGroup
 ## True with the wardrobe in the middle of the screen. With the camcorder in the hands, the
 ## same key records.
 func _is_aiming() -> bool:
-	if not _player.can_act() or _grabber.held is Camcorder:
+	if _player == null or not _player.can_act() or _grabber.held is Camcorder:
 		return false
 	return _grabber.get_collider() is Wardrobe

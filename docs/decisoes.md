@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA e as UI, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI e as ME, de 2026-12-31.
 
 ## Base do jogo
 
@@ -172,6 +172,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | UI5-A | A letra continua a mesma. |
 | UI6-A | O guarda-roupa ganha painel escuro, e o cenário lilás continua atrás do boneco. |
 | UI7 | Onde o jogo parecer travado, entra uma tela de carregamento. |
+| ME1-B | O jogo se chama "PostIt", mesmo com o risco de "Post-it" ser marca da 3M. |
+| ME2-A | "RD" continua como o logo da agência. As duas barras da imagem de referência não são usadas. |
+| ME3-A | "Jogar" abre a tela que se chamava "Multiplayer", com "Criar sala" e a lista de salas. Muda os textos da S1-A e da U1-A. |
+| ME4-A | "Personalizar" abre a mesma tela do guarda-roupa, sem precisar de uma sala. |
+| ME5-A | "Opções" tem o volume, a voz nos trechos e a tela cheia. |
+| ME6-A | No menu inicial aparecem quatro bonecos: o do jogador, com a roupa escolhida, e três sorteados. As poses são simples, porque as mãos não têm dedos. |
+| ME7-A | A tela de carregamento aparece ao abrir o jogo e ao entrar na sala, com o logo e uma barra verde, e some assim que tudo carrega. |
 
 ## Identidade visual
 

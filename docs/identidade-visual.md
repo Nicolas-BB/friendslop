@@ -108,4 +108,7 @@ Trocar o trecho entre colchetes pela descrição do objeto.
 - Os calçados ficam em `game/player/cosmetics/shoes/`, uma cena por pé, com a origem no chão e a ponta em +Z. Os dois pés são iguais, com o desenho dos dois lados. Os tênis herdam de `sneaker_base.tscn` (cano baixo), de `high_top_base.tscn` (cano alto) ou de `high_top_panel_base.tscn` (cano alto com lateral branca), e as botas, de `boot_base.tscn`.
 - Nenhuma peça pode ter partes escondidas (`visible = false`): o replay copiaria e mostraria essas partes.
 - O logo da agência é o "RD" do Referência Apocalíptica: completo em lugares grandes e só as letras em objetos pequenos (H2-A).
+- As cores e as formas dos menus ficam num arquivo só, `game/menu/theme.tres`: fundo quase preto, painéis grafite de cantos redondos com borda fina, texto claro e verde na ação principal. Uma tela nova usa esse tema e escolhe o tipo do botão: `MainButton` (verde, um por tela), o comum (grafite) ou `BackButton` (só o contorno verde). Os ícones ficam em `game/menu/icons/`.
+- O logo do jogo é o "PostIt" (`game/menu/logo.svg`), que aparece nos menus. O "RD" é o da agência, dentro do mundo do jogo (ME2-A).
+- As telas são desenhadas para uma janela de 1152 × 648 e crescem ou diminuem junto com ela.
 - Os textos dentro do jogo ficam em português.

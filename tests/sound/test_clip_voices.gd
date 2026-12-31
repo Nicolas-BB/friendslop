@@ -203,9 +203,9 @@ func test_the_menu_turns_the_voice_off_and_remembers() -> void:
 	var path := "user://test_voice.cfg"
 	Session.settings = PlayerSettings.new(path)
 	menu.open()
-	assert_true(menu._voice.button_pressed, "on at first")
+	assert_true(menu._options._voice.button_pressed, "on at first")
 	await ticks(2)
-	await click(menu._voice)
+	await click(menu._options._voice)
 	assert_false(Session.settings.uses_microphone)
 	assert_false(PlayerSettings.new(path).uses_microphone)
 	menu.close()

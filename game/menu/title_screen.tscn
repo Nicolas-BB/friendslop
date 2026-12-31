@@ -1,158 +1,267 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/menu/title_screen.gd" id="script"]
 [ext_resource type="Script" path="res://game/network/room_finder.gd" id="finder_script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/menu/lobby_view.tscn" id="lobby_view"]
+[ext_resource type="PackedScene" path="res://game/menu/options_box.tscn" id="options_box"]
+[ext_resource type="PackedScene" path="res://game/agency/wardrobe_screen.tscn" id="wardrobe_screen"]
+[ext_resource type="Texture2D" path="res://game/menu/logo.svg" id="logo"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/options.svg" id="options"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/wardrobe.svg" id="wardrobe"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/quit.svg" id="quit"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/back.svg" id="back"]
+
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.3, 0.58)
+colors = PackedColorArray(0.04, 0.04, 0.06, 0.97, 0.04, 0.04, 0.06, 0.88, 0.04, 0.04, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade")
+width = 256
+height = 4
+
+[sub_resource type="FontVariation" id="slogan_font"]
+variation_embolden = 0.5
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="LobbyView" parent="." instance=ExtResource("lobby_view")]
+
+[node name="Shade" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.13, 0.12, 0.17, 1)
+texture = SubResource("shade_texture")
+expand_mode = 1
 
-[node name="Title" type="Label" parent="."]
+[node name="Start" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchor_right = 1.0
-offset_top = 28.0
-offset_bottom = 108.0
-theme_override_font_sizes/font_size = 56
-theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
-text = "friendslop"
-horizontal_alignment = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 64.0
+offset_right = 384.0
+grow_vertical = 2
+theme_override_constants/separation = 12
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Logo" type="TextureRect" parent="Start"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slogan" type="HBoxContainer" parent="Start"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="White" type="Label" parent="Start/Slogan"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("slogan_font")
+theme_override_font_sizes/font_size = 20
+text = "Crie. Poste."
+
+[node name="Green" type="Label" parent="Start/Slogan"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.05, 0.8, 0.55, 1)
+theme_override_fonts/font = SubResource("slogan_font")
+theme_override_font_sizes/font_size = 20
+text = "Conquiste."
+
+[node name="Gap" type="Control" parent="Start"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Play" type="Button" parent="Start"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MainButton"
+theme_override_constants/h_separation = 44
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 28
+text = "Jogar"
+icon = ExtResource("play")
+alignment = 0
+
+[node name="Options" type="Button" parent="Start"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/h_separation = 44
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 21
+text = "Opções"
+icon = ExtResource("options")
+alignment = 0
+
+[node name="Wardrobe" type="Button" parent="Start"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/h_separation = 44
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 21
+text = "Personalizar"
+icon = ExtResource("wardrobe")
+alignment = 0
+
+[node name="Quit" type="Button" parent="Start"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/h_separation = 44
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 21
+text = "Sair"
+icon = ExtResource("quit")
+alignment = 0
+
+[node name="Rooms" type="PanelContainer" parent="."]
+visible = false
 layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 108.0
-offset_bottom = -56.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 48.0
+offset_right = 528.0
+grow_vertical = 2
 
-[node name="Start" type="VBoxContainer" parent="Center"]
+[node name="Page" type="VBoxContainer" parent="Rooms"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Rooms/Page"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Jogar"
+
+[node name="Name" type="HBoxContainer" parent="Rooms/Page"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Multiplayer" type="Button" parent="Center/Start"]
-custom_minimum_size = Vector2(320, 60)
+[node name="Label" type="Label" parent="Rooms/Page/Name"]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 24
-text = "Multiplayer"
-
-[node name="Quit" type="Button" parent="Center/Start"]
-custom_minimum_size = Vector2(320, 60)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 24
-text = "Sair"
-
-[node name="Rooms" type="VBoxContainer" parent="Center"]
-visible = false
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Name" type="HBoxContainer" parent="Center/Rooms"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Center/Rooms/Name"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Seu nome"
 
-[node name="Field" type="LineEdit" parent="Center/Rooms/Name"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Field" type="LineEdit" parent="Rooms/Page/Name"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
 
-[node name="Create" type="Button" parent="Center/Rooms"]
-custom_minimum_size = Vector2(0, 50)
+[node name="Create" type="Button" parent="Rooms/Page"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MainButton"
+theme_override_font_sizes/font_size = 22
 text = "Criar sala"
 
-[node name="ListTitle" type="Label" parent="Center/Rooms"]
+[node name="ListTitle" type="Label" parent="Rooms/Page"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Salas na sua rede"
 
-[node name="Searching" type="Label" parent="Center/Rooms"]
+[node name="Searching" type="Label" parent="Rooms/Page"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.78, 1)
+theme_type_variation = &"MutedLabel"
 text = "Procurando salas abertas…"
 
-[node name="Scroll" type="ScrollContainer" parent="Center/Rooms"]
-custom_minimum_size = Vector2(0, 132)
+[node name="Scroll" type="ScrollContainer" parent="Rooms/Page"]
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Center/Rooms/Scroll"]
+[node name="List" type="VBoxContainer" parent="Rooms/Page/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="Address" type="HBoxContainer" parent="Center/Rooms"]
+[node name="Address" type="HBoxContainer" parent="Rooms/Page"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="Label" type="Label" parent="Center/Rooms/Address"]
+[node name="Label" type="Label" parent="Rooms/Page/Address"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Entrar pelo IP"
 
-[node name="Field" type="LineEdit" parent="Center/Rooms/Address"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Field" type="LineEdit" parent="Rooms/Page/Address"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
 placeholder_text = "192.168.0.10"
 
-[node name="Join" type="Button" parent="Center/Rooms/Address"]
-custom_minimum_size = Vector2(110, 40)
+[node name="Join" type="Button" parent="Rooms/Page/Address"]
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 18
 text = "Entrar"
 
-[node name="Back" type="Button" parent="Center/Rooms"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Status" type="Label" parent="Rooms/Page"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.35, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Rooms/Page"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"BackButton"
+theme_override_constants/icon_max_width = 20
 text = "Voltar"
+icon = ExtResource("back")
 
-[node name="Status" type="Label" parent="."]
+[node name="OptionsPage" type="PanelContainer" parent="."]
+visible = false
 layout_mode = 1
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
-theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 48.0
+offset_right = 468.0
+grow_vertical = 2
+
+[node name="Page" type="VBoxContainer" parent="OptionsPage"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="OptionsPage/Page"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Opções"
+
+[node name="Box" parent="OptionsPage/Page" instance=ExtResource("options_box")]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="OptionsPage/Page"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"BackButton"
+theme_override_constants/icon_max_width = 20
+text = "Voltar"
+icon = ExtResource("back")
 
 [node name="Version" type="Label" parent="."]
 layout_mode = 1
-anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -90.0
+offset_left = 22.0
 offset_top = -36.0
-offset_right = -12.0
-offset_bottom = -10.0
-theme_override_colors/font_color = Color(0.5, 0.5, 0.58, 1)
-horizontal_alignment = 2
+offset_right = 122.0
+offset_bottom = -12.0
+theme_type_variation = &"MutedLabel"
 
 [node name="RoomFinder" type="Node" parent="."]
 script = ExtResource("finder_script")
+
+[node name="WardrobeScreen" parent="." instance=ExtResource("wardrobe_screen")]

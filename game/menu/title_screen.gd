@@ -1,31 +1,41 @@
 class_name TitleScreen
 extends Control
-## The first screen of the game (U1-A): Multiplayer, with the rooms to create or join, and
-## Quit.
+## The first screen of the game: Play, with the rooms to create or join (ME3-A), the options
+## (ME5-A), the wardrobe (ME4-A) and Quit.
 
-@onready var _start: Control = $Center/Start
-@onready var _rooms_page: Control = $Center/Rooms
-@onready var _multiplayer_button: Button = $Center/Start/Multiplayer
-@onready var _name_field: LineEdit = $Center/Rooms/Name/Field
-@onready var _create_button: Button = $Center/Rooms/Create
-@onready var _searching: Label = $Center/Rooms/Searching
-@onready var _list: VBoxContainer = $Center/Rooms/Scroll/List
-@onready var _address_field: LineEdit = $Center/Rooms/Address/Field
-@onready var _join_button: Button = $Center/Rooms/Address/Join
-@onready var _back_button: Button = $Center/Rooms/Back
-@onready var _status: Label = $Status
+@onready var _start: Control = $Start
+@onready var _rooms_page: Control = $Rooms
+@onready var _options_page: Control = $OptionsPage
+@onready var _play_button: Button = $Start/Play
+@onready var _options_button: Button = $Start/Options
+@onready var _wardrobe_button: Button = $Start/Wardrobe
+@onready var _name_field: LineEdit = $Rooms/Page/Name/Field
+@onready var _create_button: Button = $Rooms/Page/Create
+@onready var _searching: Label = $Rooms/Page/Searching
+@onready var _list: VBoxContainer = $Rooms/Page/Scroll/List
+@onready var _address_field: LineEdit = $Rooms/Page/Address/Field
+@onready var _join_button: Button = $Rooms/Page/Address/Join
+@onready var _back_button: Button = $Rooms/Page/Back
+@onready var _status: Label = $Rooms/Page/Status
+@onready var _options: OptionsBox = $OptionsPage/Page/Box
+@onready var _lobby: LobbyView = $LobbyView
+@onready var _wardrobe: WardrobeScreen = $WardrobeScreen
 @onready var _finder: RoomFinder = $RoomFinder
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	$Version.text = Session.get_version()
+	$Version.text = "v" + Session.get_version()
 	_name_field.max_length = PlayerSettings.MAX_NAME_LENGTH
 	_name_field.placeholder_text = PlayerSettings.DEFAULT_NAME
 	_name_field.text = Session.settings.player_name
 	_address_field.text = Session.settings.last_address
-	_multiplayer_button.pressed.connect(show_rooms)
-	$Center/Start/Quit.pressed.connect(get_tree().quit)
+	_play_button.pressed.connect(show_rooms)
+	_options_button.pressed.connect(show_options)
+	_wardrobe_button.pressed.connect(_wardrobe.open)
+	$Start/Quit.pressed.connect(get_tree().quit)
+	$OptionsPage/Page/Back.pressed.connect(show_start)
+	_wardrobe.closed.connect(func() -> void: _lobby.dress_player(Session.settings.outfit))
 	_create_button.pressed.connect(_create)
 	_join_button.pressed.connect(_join_typed)
 	_address_field.text_submitted.connect(func(_text: String) -> void: _join_typed())
@@ -41,22 +51,31 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _rooms_page.visible and not _back_button.disabled:
+	# While it joins a room, there is no way back.
+	if event.is_action_pressed("ui_cancel") and not _back_button.disabled:
 		show_start()
 
 
 func show_start() -> void:
-	_start.visible = true
-	_rooms_page.visible = false
+	_show_page(_start)
 	_status.text = ""
 	_finder.stop()
 
 
 func show_rooms() -> void:
-	_start.visible = false
-	_rooms_page.visible = true
+	_show_page(_rooms_page)
 	_finder.start()
 	_show_list()
+
+
+func show_options() -> void:
+	_show_page(_options_page)
+	_options.refresh()
+
+
+func _show_page(page: Control) -> void:
+	for other: Control in [_start, _rooms_page, _options_page]:
+		other.visible = other == page
 
 
 func _create() -> void:
