@@ -3,7 +3,15 @@ extends RoomTest
 ## (AG4-A, AG8-B).
 
 const LOOSE: Array[String] = [
-	"CushionA", "CushionB", "TableMug", "TablePlant", "CounterMug", "PoufA", "PoufB"
+	"CushionA",
+	"CushionB",
+	"TableMug",
+	"TablePlant",
+	"CounterMug",
+	"PoufA",
+	"PoufB",
+	"ConeA",
+	"ConeB",
 ]
 
 
@@ -59,4 +67,4 @@ func test_the_clip_shows_the_furniture() -> void:
 	var logos := stage.find_children("*", "Sprite3D", true, false).filter(
 		func(sprite: Sprite3D) -> bool: return sprite.texture.resource_path.ends_with("/logo.svg")
 	)
-	assert_eq(logos.size(), 3, "on the wall, on the desk and on the rug")
+	assert_eq(logos.size(), 4, "on the wall, on the desk, on the rug and in the garage")

@@ -46,7 +46,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Salas da agência: paredes, cores, luz e portas com física (J3-A, AG5-A a AG7-A)
 - [x] Saguão alto, com mezanino, escada, janelas para a cidade e as cores novas (MP1-A a MP3-A)
 - [x] Marca, móveis e objetos do saguão e do descanso (MP4-A, MP5-A, AG8-B)
-- [ ] Descanso e garagem no mesmo estilo, com a garagem maior, o portão aberto e o carro (MP3-A, GA1-A a GA3-A)
+- [x] Descanso e garagem no mesmo estilo, com a garagem maior, o portão aberto e o carro (MP3-A, GA1-A a GA3-A)
 
 ## Depois do multiplayer
 
