@@ -10,9 +10,11 @@ config_version=5
 
 [application]
 
-config/name="friendslop"
+config/name="PostIt"
 config/version="0.15.0"
 run/main_scene="res://game/menu/start.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/friendslop"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.04, 0.04, 0.06, 1)
 boot_splash/stretch_mode=4

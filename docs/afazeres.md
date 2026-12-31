@@ -64,7 +64,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Cabelos lisos, cacheados e ondulados da referência (CB1-A a CB8-A)
 - [x] Os outros 9 cabelos da referência (CB3-A)
 - [x] Tela de carregamento ao abrir o jogo e ao entrar na sala (UI7, ME7-A, TC1-A a TC3-A)
-- [ ] Janela e `.exe` com o nome "PostIt" (TC4-A)
+- [x] Janela e `.exe` com o nome "PostIt" (TC4-A)
 - [ ] Edição e trechos no estilo novo (UI2-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
