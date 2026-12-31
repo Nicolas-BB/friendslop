@@ -195,6 +195,10 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | TP6-A | A roupa só vale depois de "Salvar personagem". "Voltar" e `Esc` desfazem, e os colegas só veem a roupa salva. |
 | TP7-A | A roda do mouse aproxima o boneco, e arrastar gira. |
 | TP8-A | O nome da peça aparece ao parar o mouse no cartão. |
+| TC1-A | O fundo da tela de carregamento é uma foto tirada do próprio jogo, guardada como PNG: o carro, quatro bonecos e a fachada da agência. |
+| TC2-A | A tela de carregamento fica no mínimo 1,5 segundo, para não piscar. Muda a ME7-A, em que ela sumia assim que tudo carregava. |
+| TC3-A | Aparece uma dica por vez, sorteada entre seis. |
+| TC4-A | A janela e o `.exe` passam a se chamar "PostIt", num PR próprio. O repositório continua "friendslop", e a pasta das configurações não muda. |
 
 ## Identidade visual
 

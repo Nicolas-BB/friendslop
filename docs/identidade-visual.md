@@ -114,5 +114,6 @@ Trocar o trecho entre colchetes pela descrição do objeto.
 - O logo da agência é o "RD" do Referência Apocalíptica: completo em lugares grandes e só as letras em objetos pequenos (H2-A).
 - As cores e as formas dos menus ficam num arquivo só, `game/menu/theme.tres`: fundo quase preto, painéis grafite de cantos redondos com borda fina, texto claro e verde na ação principal. Uma tela nova usa esse tema e escolhe o tipo do botão: `MainButton` (verde, um por tela), o comum (grafite), `BackButton` (só o contorno verde), `ChoiceButton` (aba, que fica verde quando é a escolhida) ou `CardButton` (cartão com foto, que ganha a borda verde). Os ícones ficam em `game/menu/icons/`.
 - O logo do jogo é o "PostIt" (`game/menu/logo.svg`), que aparece nos menus. O "RD" é o da agência, dentro do mundo do jogo (ME2-A).
+- A foto da tela de carregamento é tirada pela cena `tools/loading_picture.tscn`, que não vai no `.exe`. Se o carro ou os bonecos mudarem, rodar `<godot> --path . res://tools/loading_picture.tscn` e importar o projeto. As dicas ficam em `game/menu/loading_screen.gd`.
 - As telas são desenhadas para uma janela de 1152 × 648 e crescem ou diminuem junto com ela.
 - Os textos dentro do jogo ficam em português.
