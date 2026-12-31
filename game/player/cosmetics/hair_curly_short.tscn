@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/curls_mesh.gd" id="curls"]
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.36
+thickness = 0.04
+angle = 80.0
+
+[sub_resource type="PrimitiveMesh" id="loose_mesh"]
+script = ExtResource("curls")
+head_radius = 0.365
+curl_radius = 0.075
+count = 120
+angle = 83.0
+lean = 40.0
+
+[sub_resource type="PrimitiveMesh" id="tucked_mesh"]
+script = ExtResource("curls")
+head_radius = 0.34
+curl_radius = 0.072
+count = 120
+angle = 86.0
+lean = 40.0
+highest = -0.05
+
+[node name="HairCurlyShort" type="Node3D"]
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="MainCurls" type="MeshInstance3D" parent="Loose"]
+mesh = SubResource("loose_mesh")
+
+[node name="Tucked" type="Node3D" parent="."]
+
+[node name="MainCurls" type="MeshInstance3D" parent="Tucked"]
+mesh = SubResource("tucked_mesh")

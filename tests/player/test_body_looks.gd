@@ -127,13 +127,30 @@ func test_every_piece_can_be_worn_and_is_in_the_layer_of_the_body() -> void:
 
 
 func test_a_hat_tucks_the_hair_in_and_the_headphones_do_not() -> void:
-	var hair := "Body/Torso/HeadBall/Worn/HairCurly/"
+	var hair := "Body/Torso/HeadBall/Worn/HairCurlyShort/"
 	var curly := Outfit.new(0, 1).change(&"hair", 2)
 	# With each hat: does the loose part of the hair show?
 	for case: Array in [[0, true], [1, false], [4, false], [5, true], [8, true]]:
 		player.wear(curly.change(&"hat", case[0]))
 		assert_eq(player.has_node(hair + Outfit.LOOSE_HAIR), case[1], "hat %d" % case[0])
 		assert_eq(player.has_node(hair + Outfit.TUCKED_HAIR), not case[1], "hat %d" % case[0])
+
+
+## The hat hides the top of the hair, and what falls to the sides and the back stays (CB5-A).
+func test_a_long_hair_still_falls_under_a_hat() -> void:
+	const CAP := 1
+	for hair: int in [4, 5, 6, 7, 9, 10]:
+		var looks := Outfit.new(0, 1).change(&"hair", hair)
+		var ends: Array[float] = []
+		var tops: Array[float] = []
+		for hat: int in [0, CAP]:
+			player.wear(looks.change(&"hat", hat))
+			var worn: Node3D = player.get_node("Body/Torso/HeadBall/Worn").get_child(0)
+			var locks: MeshInstance3D = worn.find_child("MainLocks", true, false)
+			ends.append(locks.get_aabb().position.y)
+			tops.append(locks.get_aabb().end.y)
+		assert_almost_eq(ends[1], ends[0], 0.05, "hair %d" % hair)
+		assert_lt(tops[1], tops[0] - 0.1, "hair %d" % hair)
 
 
 ## The highest point of the hat that the player wears, above the middle of the head.
