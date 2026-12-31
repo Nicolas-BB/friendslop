@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_cord_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/square_face.svg" id="print"]
+
+[node name="ShortsFace" instance=ExtResource("base")]
+
+[node name="Print" type="Sprite3D" parent="LeftLeg" index="1"]
+position = Vector3(0, -0.125, -0.127)
+rotation_degrees = Vector3(2, 180, 0)
+pixel_size = 0.00055
+shaded = true
+texture_filter = 0
+texture = ExtResource("print")

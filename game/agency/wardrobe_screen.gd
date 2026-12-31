@@ -69,7 +69,7 @@ const TABS: Array[Dictionary] = [
 		["Nenhum", "Mochila", "Mochila rosto", "Mochila estrela", "Sacola", "Bolsa", "Skate"],
 	},
 	{
-		"title": "Roupa",
+		"title": "Cima",
 		"piece": &"top",
 		"color": &"color",
 		"names":
@@ -99,6 +99,27 @@ const TABS: Array[Dictionary] = [
 			"Xadrez",
 			"Palmeiras",
 			"Jaleco",
+		],
+	},
+	{
+		"title": "Baixo",
+		"piece": &"bottom",
+		"color": &"bottom_color",
+		"names":
+		[
+			"Lisa",
+			"Logo RD",
+			"Listras RD",
+			"Diagonal",
+			"Número 23",
+			"Estrela",
+			"Rosto",
+			"Balão",
+			"Coroa e friso",
+			"Xadrez",
+			"Palmeiras",
+			"Punho coroa",
+			"Punho raio",
 		],
 	},
 	{"title": "Pele", "color": &"skin"},

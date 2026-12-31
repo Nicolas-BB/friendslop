@@ -3,7 +3,7 @@ extends RoomTest
 
 const BODY_LAYER := 2
 const HANDS_LAYER := 4
-const ALWAYS_BLACK: Array[String] = ["Shorts", "ShortsLeg"]
+const BOTTOM_PARTS: Array[String] = ["Body/Worn", "Body/LeftLeg/Worn", "Body/RightLeg/Worn"]
 
 
 func _get_meshes(path: String) -> Array[Node]:
@@ -67,18 +67,33 @@ func test_the_bags_go_around_a_thick_jacket() -> void:
 	assert_gt(depths[1], 1.0)
 
 
-func test_the_outfit_does_not_paint_the_shorts() -> void:
+func test_every_bottom_has_its_own_color_in_the_waist_and_in_both_legs() -> void:
+	for i in Outfit.count(&"bottom"):
+		player.wear(Outfit.new(5, 4).change(&"bottom", i).change(&"bottom_color", 2))
+		for part in BOTTOM_PARTS:
+			var painted := 0
+			for mesh: MeshInstance3D in _get_meshes(part):
+				if str(mesh.name).begins_with(Outfit.PIECE_MAIN):
+					var cloth := mesh.material_override as StandardMaterial3D
+					assert_eq(cloth.albedo_color, Outfit.COLORS[2], "%s %d" % [part, i])
+					painted += 1
+			assert_gt(painted, 0, "%s %d" % [part, i])
+		assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainHood"), Outfit.COLORS[5])
+
+
+func test_the_bottom_is_black_until_the_player_picks_a_color() -> void:
 	player.wear(Outfit.new(5, 4))
-	for mesh: MeshInstance3D in _get_meshes("Body"):
-		if str(mesh.name) in ALWAYS_BLACK:
-			assert_null(mesh.material_override, str(mesh.get_path()))
+	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[8])
 
 
 func test_every_piece_can_be_worn_and_is_in_the_layer_of_the_body() -> void:
+	var places: Dictionary[StringName, Array] = {&"bottom": BOTTOM_PARTS}
 	for kind in Outfit.PIECES:
 		for i in range(1, Outfit.count(kind)):
 			player.wear(Outfit.new(0, 1).change(kind, i))
-			var meshes := _get_meshes("Body/Torso/HeadBall/Worn") + _get_meshes("Body/Torso/Worn")
+			var meshes: Array[Node] = []
+			for place: String in places.get(kind, ["Body/Torso/HeadBall/Worn", "Body/Torso/Worn"]):
+				meshes += _get_meshes(place)
 			assert_gt(meshes.size(), 0, "%s %d" % [kind, i])
 			for mesh: MeshInstance3D in meshes:
 				assert_eq(mesh.layers, BODY_LAYER, str(mesh.get_path()))

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_cord_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/diagonal_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[node name="ShortsDiagonal" instance=ExtResource("base")]
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("cloth")

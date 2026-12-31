@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_cord_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PrimitiveMesh" id="cuff_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.18, 0.06, 0.215)
+radius = 0.026
+
+[node name="JoggerBase" instance=ExtResource("base")]
+
+[node name="MainCuff" type="MeshInstance3D" parent="LeftLeg" index="1"]
+position = Vector3(0, -0.215, 0)
+mesh = SubResource("cuff_mesh")
+
+[node name="MainCuff" type="MeshInstance3D" parent="RightLeg" index="1"]
+position = Vector3(0, -0.215, 0)
+mesh = SubResource("cuff_mesh")

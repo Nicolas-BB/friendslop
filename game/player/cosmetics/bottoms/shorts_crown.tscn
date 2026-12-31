@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/piping_print.svg" id="piping"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/crown_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="left_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("piping")
+
+[sub_resource type="StandardMaterial3D" id="right_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("piping")
+uv1_scale = Vector3(-1, 1, 1)
+uv1_offset = Vector3(1, 0, 0)
+
+[node name="ShortsCrown" instance=ExtResource("base")]
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("left_cloth")
+
+[node name="Print" type="Sprite3D" parent="LeftLeg" index="1"]
+position = Vector3(0.008, -0.105, -0.127)
+rotation_degrees = Vector3(2, 180, 0)
+pixel_size = 0.0003
+shaded = true
+texture = ExtResource("print")
+
+[node name="MainLeg" parent="RightLeg" index="0"]
+material_override = SubResource("right_cloth")
