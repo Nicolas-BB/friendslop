@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		hold_position = global_transform * (ONE_HAND_POINT if uses_one_hand() else TWO_HANDS_POINT)
 		# Standing, to show the product well.
 		_aim_held(Basis(Vector3.UP, _player.look_rotation.y))
-	elif held.mass * held.get_gravity().length() < MAX_FORCE:
+	elif not held is Door and held.mass * held.get_gravity().length() < MAX_FORCE:
 		# A crate stays turned as it was grabbed, and is pulled by the middle, to where the
 		# grabbed point is in front of the player. Hanging from it, the crate would never stop
 		# swinging.
@@ -141,6 +141,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var point_velocity := held.linear_velocity + held.angular_velocity.cross(arm)
+	if held is Door:
+		point_velocity = held.get_velocity_at(held.global_position + arm)
 	var target_velocity := _player.velocity
 	if is_drinking():
 		# The mouth also moves when the head turns, not only when the player walks.
@@ -236,6 +238,7 @@ func throw_to(direction: Vector3) -> void:
 	if held == null:
 		return
 	var prop := held
+	var point := prop.to_global(grab_point)
 	var body := get_held_body()
 	_open_hands(false)
 	if body != null:
@@ -245,6 +248,10 @@ func throw_to(direction: Vector3) -> void:
 		let_go.emit(direction)
 		return
 	# On the other PCs this only moves what this player sees: the host throws the real one.
+	if prop is Door:
+		prop.slam(point, direction)
+		let_go.emit(direction)
+		return
 	var impulse := minf(prop.mass * THROW_SPEED, MAX_THROW_IMPULSE)
 	prop.apply_central_impulse(direction * impulse)
 	let_go.emit(direction)

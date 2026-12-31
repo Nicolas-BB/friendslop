@@ -305,9 +305,13 @@ func _on_prop_near(body: Node3D) -> void:
 	var closest := _player.global_position
 	closest.y = clampf(prop.global_position.y, closest.y, closest.y + 1.5)
 	var hit_speed := prop.linear_velocity.dot((closest - prop.global_position).normalized())
+	var is_strong := hit_speed * prop.mass >= HIT_MIN_MOMENTUM
+	if prop is Door:
+		hit_speed = prop.get_speed_towards(closest)
+		is_strong = hit_speed >= Door.KNOCK_SPEED
 	if hit_speed < HIT_MIN_SPEED:
 		return
-	if hit_speed * prop.mass < HIT_MIN_MOMENTUM:
+	if not is_strong:
 		startled.emit()
 	elif not _player.is_local:
 		knocked.emit()

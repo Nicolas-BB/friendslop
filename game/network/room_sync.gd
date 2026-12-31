@@ -90,6 +90,7 @@ func enter() -> void:
 	for prop: RigidBody3D in _props:
 		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		prop.freeze = true
+	_player.door_touched.connect(_ahead.touch)
 	_hear_hello.rpc_id(HOST_ID, player_name, _player.outfit.color, _player.outfit.skin)
 
 
