@@ -4,6 +4,7 @@ extends RoomTest
 const BODY_LAYER := 2
 const HANDS_LAYER := 4
 const BOTTOM_PARTS: Array[String] = ["Body/Worn", "Body/LeftLeg/Worn", "Body/RightLeg/Worn"]
+const SHOE_PLACES: Array[String] = ["Body/LeftLeg/Foot/Worn", "Body/RightLeg/Foot/Worn"]
 
 
 func _get_meshes(path: String) -> Array[Node]:
@@ -25,8 +26,7 @@ func test_every_piece_is_in_its_layer() -> void:
 
 func test_the_outfit_paints_the_clothes_and_the_skin() -> void:
 	player.wear(Outfit.new(5, 4))
-	for path: String in ["Body/Torso/Worn/TopHoodie/MainHood", "Body/RightLeg/Shoe/Ankle/Shoe"]:
-		assert_eq(_get_color(path), Outfit.COLORS[5], path)
+	assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainHood"), Outfit.COLORS[5])
 	for path: String in ["Body/Torso/LeftArm/Hand", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
 	assert_lt(_get_color("Body/Torso/Worn/TopHoodie/Pocket").v, Outfit.COLORS[5].v)
@@ -92,8 +92,29 @@ func test_the_bottom_is_black_until_the_player_picks_a_color() -> void:
 	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[8])
 
 
+func test_every_shoe_has_its_own_color_in_both_feet() -> void:
+	for i in Outfit.count(&"shoes"):
+		player.wear(Outfit.new(5, 4).change(&"shoes", i).change(&"shoes_color", 2))
+		for foot in SHOE_PLACES:
+			assert_eq(player.get_node(foot).get_child_count(), 1, "%s %d" % [foot, i])
+			var shoe := player.get_node(foot).get_child(0)
+			var cloth: Material = (shoe.get_node("MainShoe") as MeshInstance3D).material_override
+			assert_eq((cloth as StandardMaterial3D).albedo_color, Outfit.COLORS[2], str(i))
+		assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainHood"), Outfit.COLORS[5])
+
+
+## The replay copies what is hidden too, so it would show up there.
+func test_no_piece_has_hidden_parts() -> void:
+	for kind in Outfit.PIECES:
+		for i in Outfit.count(kind):
+			player.wear(Outfit.new(0, 1).change(kind, i))
+			for worn in player.get_node("Body").find_children("Worn", "Node3D", true, false):
+				for part: Node3D in worn.find_children("*", "Node3D", true, false):
+					assert_true(part.visible, "%s %d: %s" % [kind, i, part.name])
+
+
 func test_every_piece_can_be_worn_and_is_in_the_layer_of_the_body() -> void:
-	var places: Dictionary[StringName, Array] = {&"bottom": BOTTOM_PARTS}
+	var places: Dictionary[StringName, Array] = {&"bottom": BOTTOM_PARTS, &"shoes": SHOE_PLACES}
 	for kind in Outfit.PIECES:
 		for i in range(1, Outfit.count(kind)):
 			player.wear(Outfit.new(0, 1).change(kind, i))
@@ -117,7 +138,9 @@ func test_a_hat_tucks_the_hair_in_and_the_headphones_do_not() -> void:
 
 func test_the_shoes_stand_on_the_floor() -> void:
 	var body: Node3D = player.get_node("Body")
-	for leg: String in ["LeftLeg", "RightLeg"]:
-		var sole: MeshInstance3D = body.get_node(leg + "/Shoe/Sole")
-		var box := body.global_transform.affine_inverse() * sole.global_transform * sole.get_aabb()
-		assert_almost_eq(box.position.y, 0.0, 0.02, leg)
+	for i in Outfit.count(&"shoes"):
+		player.wear(Outfit.new(0, 1).change(&"shoes", i))
+		for foot in SHOE_PLACES:
+			var sole: MeshInstance3D = player.get_node(foot).get_child(0).get_node("Sole")
+			var in_body := body.global_transform.affine_inverse() * sole.global_transform
+			assert_almost_eq((in_body * sole.get_aabb()).position.y, 0.0, 0.02, "%s %d" % [foot, i])

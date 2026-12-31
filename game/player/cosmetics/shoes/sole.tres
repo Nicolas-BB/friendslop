@@ -1,0 +1,10 @@
+[gd_resource type="PrimitiveMesh" format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/player/cosmetics/shoes/rubber.tres" id="rubber"]
+
+[resource]
+script = ExtResource("rounded_box")
+material = ExtResource("rubber")
+size = Vector3(0.125, 0.045, 0.27)
+radius = 0.022

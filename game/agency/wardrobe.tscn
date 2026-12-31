@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/agency/wardrobe.gd" id="wardrobe_script"]
 [ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
 [ext_resource type="PackedScene" path="res://game/agency/hanging_hoodie.tscn" id="hoodie"]
-[ext_resource type="PackedScene" path="res://game/agency/shoe.tscn" id="shoe"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/shoe_plain.tscn" id="shoe"]
 [ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="logo_letters"]
 
 [sub_resource type="StandardMaterial3D" id="graphite"]

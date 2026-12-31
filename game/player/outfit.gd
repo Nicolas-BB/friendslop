@@ -138,6 +138,22 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/bottoms/cargo_straps.tscn"),
 		preload("res://game/player/cosmetics/bottoms/cargo_tactical.tscn"),
 	],
+	&"shoes":
+	[
+		preload("res://game/player/cosmetics/shoes/shoe_plain.tscn"),
+		preload("res://game/player/cosmetics/shoes/high_top_bolt.tscn"),
+		preload("res://game/player/cosmetics/shoes/high_top_star.tscn"),
+		preload("res://game/player/cosmetics/shoes/high_top_zigzag.tscn"),
+		preload("res://game/player/cosmetics/shoes/high_top_chat.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_stripes.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_crown.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_logo.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_bolt.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_monster.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_face.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_flames.tscn"),
+		preload("res://game/player/cosmetics/shoes/sneaker_x_face.tscn"),
+	],
 }
 const PALETTES: Dictionary[StringName, Array] = {
 	&"color": COLORS,
@@ -148,6 +164,7 @@ const PALETTES: Dictionary[StringName, Array] = {
 	&"neck_color": COLORS,
 	&"back_color": COLORS,
 	&"bottom_color": COLORS,
+	&"shoes_color": COLORS,
 }
 ## Every choice there is, in the order that goes through the network and in the clips. Each one
 ## is a variable below.
@@ -167,6 +184,8 @@ const CHOICES: Array[StringName] = [
 	&"top",
 	&"bottom",
 	&"bottom_color",
+	&"shoes",
+	&"shoes_color",
 ]
 ## Everyone starts with none of these, to have the face and the clothes in sight.
 const ACCESSORIES: Array[StringName] = [&"hat", &"glasses", &"neck", &"back"]
@@ -179,7 +198,7 @@ const LOOSE_HAIR := "Loose"
 const TUCKED_HAIR := "Tucked"
 ## The meshes that take each color, in the body, in the hands of the first person and in the
 ## clothes that hang in the wardrobe. The top is a piece, so it has its own rule below.
-const CLOTHES_MESHES: Array[String] = ["Hoodie", "Hood", "Sleeve", "Shoe"]
+const CLOTHES_MESHES: Array[String] = ["Hoodie", "Hood", "Sleeve"]
 const SKIN_MESHES: Array[String] = ["Ball", "Hand", "Leg", "Arm"]
 ## Darker than the rest of the clothes, or it would not show.
 const POCKET_MESH := "Pocket"
@@ -196,6 +215,8 @@ const ARMS: Array[String] = ["Torso/LeftArm", "Torso/RightArm"]
 const HANDS: Array[String] = ["LeftHand", "RightHand"]
 ## The same names in the body and in a bottom, which has a part made around each hip.
 const LEGS: Array[String] = ["LeftLeg", "RightLeg"]
+## Where each shoe goes. The two are the same, with the drawing on both sides.
+const FEET: Array[String] = ["LeftLeg/Foot", "RightLeg/Foot"]
 ## From the hand of the first person to the shoulder, in the size that looks right so close.
 const HAND_TO_SHOULDER := Vector3(0.0, -0.162, 0.281)
 const HAND_SLEEVE_TURN := deg_to_rad(120.0)
@@ -204,10 +225,10 @@ const TORSO := "Torso"
 const HEAD := "Torso/HeadBall"
 const HEAD_BALL := "Torso/HeadBall/Ball"
 ## What holds the pieces: one in the head, one in the torso, one in the body itself, for the
-## waist, and one in each arm and leg.
+## waist, and one in each arm, leg and foot.
 const WORN := "Worn"
 ## The scenes with this mark are made around the origin of the torso, the bottoms around the
-## one of the body, and the others around the middle of the head.
+## one of the body, the shoes on the floor, and the others around the middle of the head.
 const ON_TORSO := &"on_torso"
 
 ## The places in the lists above.
@@ -227,6 +248,8 @@ var top := 0
 var bottom := 0
 ## Black, like before there was a choice.
 var bottom_color := 8
+var shoes := 0
+var shoes_color := 0
 
 
 ## What comes from other PCs or from the settings may be wrong, so it always becomes valid.
@@ -284,9 +307,14 @@ func dress(body: Node3D) -> void:
 	for kind in PIECES:
 		if PIECES[kind][get(kind)] == null:
 			continue
+		if kind == &"shoes":
+			for foot in FEET:
+				var shoe := _make_piece(kind)
+				_set_layers(shoe, ball.layers)
+				_replace_worn(body.get_node(foot)).add_child(shoe)
+			continue
 		var piece := _make_piece(kind)
-		for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
-			part.layers = ball.layers
+		_set_layers(piece, ball.layers)
 		if kind == &"bottom":
 			for leg in LEGS:
 				_replace_worn(body.get_node(leg)).add_child(_take_part(piece, leg))
@@ -338,6 +366,32 @@ func paint(root: Node) -> void:
 			mesh.material_override = pocket
 
 
+## Paints the parts of [param piece] that take the color of the player.
+static func paint_piece(piece: Node3D, albedo: Color) -> void:
+	var material := _make_material(albedo)
+	for mesh: MeshInstance3D in piece.find_children(PIECE_MAIN + "*", "MeshInstance3D"):
+		if mesh.has_meta(OWN_COLOR):
+			continue
+		# A cloth has a drawing, so it only changes the color of that one.
+		var cloth := mesh.get_active_material(0) as StandardMaterial3D
+		if cloth == null:
+			mesh.material_override = material
+		else:
+			mesh.material_override = cloth.duplicate()
+			mesh.material_override.albedo_color = albedo
+
+
+static func _make_material(albedo: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = albedo
+	return material
+
+
+func _set_layers(piece: Node3D, layers: int) -> void:
+	for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
+		part.layers = layers
+
+
 func _choose(choice: StringName, value: int) -> void:
 	set(choice, clampi(value, 0, count(choice) - 1))
 
@@ -363,7 +417,6 @@ func _take_part(piece: Node3D, part_name: String) -> Node3D:
 
 
 func _make_piece(kind: StringName) -> Node3D:
-	# The shoes still share the color of the top.
 	var color_choice := &"color" if kind == &"top" else StringName(kind + "_color")
 	var albedo: Color = PALETTES[color_choice][get(color_choice)]
 	var piece: Node3D = PIECES[kind][get(kind)].instantiate()
@@ -373,21 +426,5 @@ func _make_piece(kind: StringName) -> Node3D:
 		# The replay copies what is hidden too, so it cannot stay there.
 		piece.remove_child(hidden)
 		hidden.free()
-	var material := _make_material(albedo)
-	for mesh: MeshInstance3D in piece.find_children(PIECE_MAIN + "*", "MeshInstance3D"):
-		if mesh.has_meta(OWN_COLOR):
-			continue
-		# A cloth has a drawing, so it only changes the color of that one.
-		var cloth := mesh.get_active_material(0) as StandardMaterial3D
-		if cloth == null:
-			mesh.material_override = material
-		else:
-			mesh.material_override = cloth.duplicate()
-			mesh.material_override.albedo_color = albedo
+	paint_piece(piece, albedo)
 	return piece
-
-
-func _make_material(albedo: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = albedo
-	return material

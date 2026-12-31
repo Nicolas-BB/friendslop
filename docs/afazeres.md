@@ -56,7 +56,8 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Jaquetas e as outras roupas de cima da referência (PS1-A)
 - [x] Bermudas estampadas da referência, com a própria cor (PI1-A a PI6-A)
 - [x] Partes de baixo com bolsos, cintos e tiras (PI1-A, PB1-A a PB3-A)
-- [ ] Calçados, com a própria cor (CS1-A, CS3-A, PI7-A)
+- [x] Tênis da referência, com a própria cor (CS3-A, CA1-A a CA5-A)
+- [ ] Botas, chinelo, xadrez sem cadarço, tamanco e tênis de corrida (CA5-A, CA6-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
 ## Ideias para depois

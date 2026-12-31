@@ -9,10 +9,8 @@ const SHOE_COLORS: Array[int] = [0, 4, 6]
 
 
 func _ready() -> void:
-	_paint_each($Hoodies, HOODIE_COLORS)
-	_paint_each($Shoes, SHOE_COLORS)
-
-
-func _paint_each(parent: Node, colors: Array[int]) -> void:
-	for i in colors.size():
-		Outfit.new(colors[i], 0).paint(parent.get_child(i))
+	for i in HOODIE_COLORS.size():
+		Outfit.new(HOODIE_COLORS[i], 0).paint($Hoodies.get_child(i))
+	for i in SHOE_COLORS.size():
+		for shoe in $Shoes.get_child(i).get_children():
+			Outfit.paint_piece(shoe, Outfit.COLORS[SHOE_COLORS[i]])

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/sneaker_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PrimitiveMesh" id="shaft_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.112, 0.13, 0.13)
+radius = 0.035
+
+[sub_resource type="PrimitiveMesh" id="collar_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.126, 0.036, 0.146)
+radius = 0.017
+
+[node name="HighTopBase" instance=ExtResource("base")]
+
+[node name="MainShaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.145, -0.052)
+mesh = SubResource("shaft_mesh")
+
+[node name="MainCollar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.138, -0.052)
+mesh = SubResource("collar_mesh")
