@@ -54,9 +54,8 @@ func load_clip(clip: Clip, room: Node3D) -> void:
 			_scenery.append(copy)
 	var bodies: Dictionary[StringName, Node3D] = {}
 	for player_name in clip.outfits:
-		var outfit := clip.outfits[player_name]
 		bodies[player_name] = BODY.instantiate()
-		Outfit.new(outfit.x, outfit.y).paint(bodies[player_name])
+		Outfit.from_bytes(clip.outfits[player_name]).dress(bodies[player_name])
 	for key in clip.tracks:
 		var source: Node3D
 		if not bodies.has(key.get_name(0)):

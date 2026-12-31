@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+albedo_color = Color(0.09, 0.08, 0.12, 1)
+roughness = 0.25
+
+[sub_resource type="PrimitiveMesh" id="frame_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.27, 0.19, 0.05)
+radius = 0.024
+
+[sub_resource type="PrimitiveMesh" id="lens_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("lens")
+size = Vector3(0.22, 0.14, 0.05)
+radius = 0.024
+
+[sub_resource type="PrimitiveMesh" id="bridge_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.08, 0.04, 0.04)
+radius = 0.015
+
+[sub_resource type="PrimitiveMesh" id="hinge_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.03, 0.04, 0.19)
+radius = 0.012
+
+[sub_resource type="PrimitiveMesh" id="arm_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.03, 0.04, 0.24)
+radius = 0.012
+
+[node name="GlassesDark" type="Node3D"]
+
+[node name="MainFrameA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951, 0, -0.309, 0, 1, 0, 0.309, 0, 0.951, 0.145, 0.045, -0.36)
+mesh = SubResource("frame_mesh")
+
+[node name="MainFrameB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951, 0, 0.309, 0, 1, 0, -0.309, 0, 0.951, -0.145, 0.045, -0.36)
+mesh = SubResource("frame_mesh")
+
+[node name="LensA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951, 0, -0.309, 0, 1, 0, 0.309, 0, 0.951, 0.149, 0.045, -0.372)
+mesh = SubResource("lens_mesh")
+
+[node name="LensB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951, 0, 0.309, 0, 1, 0, -0.309, 0, 0.951, -0.149, 0.045, -0.372)
+mesh = SubResource("lens_mesh")
+
+[node name="MainBridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.395)
+mesh = SubResource("bridge_mesh")
+
+[node name="MainHingeA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.809, 0, 0.588, 0, 1, 0, -0.588, 0, 0.809, 0.302, 0.08, -0.25)
+mesh = SubResource("hinge_mesh")
+
+[node name="MainHingeB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.809, 0, -0.588, 0, 1, 0, 0.588, 0, 0.809, -0.302, 0.08, -0.25)
+mesh = SubResource("hinge_mesh")
+
+[node name="MainArmA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.08, -0.07)
+mesh = SubResource("arm_mesh")
+
+[node name="MainArmB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.352, 0.08, -0.07)
+mesh = SubResource("arm_mesh")

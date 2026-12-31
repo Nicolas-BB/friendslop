@@ -32,6 +32,14 @@ func _stand_at_wardrobe() -> void:
 	await ticks(3)
 
 
+## Clicks the tab where this choice is, and then the option.
+func _click_option(choice: StringName, value: int) -> void:
+	for i in WardrobeScreen.TABS.size():
+		if choice in WardrobeScreen.TABS[i].values():
+			await click(screen._tabs.get_child(i))
+	await click(screen._options[choice].get_child(value))
+
+
 func _get_color(mesh_path: String) -> Color:
 	var mesh: MeshInstance3D = player.get_node(mesh_path)
 	return (mesh.material_override as StandardMaterial3D).albedo_color
@@ -88,24 +96,58 @@ func test_opens_and_closes_with_the_keys_and_the_button() -> void:
 func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 	await _stand_at_wardrobe()
 	await key(KEY_E)
-	await click(screen._colors.get_child(5))
-	await click(screen._skins.get_child(4))
+	await _click_option(&"color", 5)
+	await _click_option(&"skin", 4)
 	assert_eq([player.outfit.color, player.outfit.skin], [5, 4])
 	for path: String in ["Body/Torso/Hoodie", "Body/LeftLeg/Shoe/Shoe"]:
 		assert_eq(_get_color(path), Outfit.COLORS[5], path)
 	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Sleeve"), Outfit.COLORS[5])
 	for path: String in ["Body/Torso/HeadBall/Ball", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
-	assert_true((screen._colors.get_child(5) as Button).button_pressed)
-	assert_false((screen._colors.get_child(0) as Button).button_pressed)
+	assert_true((screen._options[&"color"].get_child(5) as Button).button_pressed)
+	assert_false((screen._options[&"color"].get_child(0) as Button).button_pressed)
+
+
+func test_picks_hair_hat_and_glasses_each_with_its_color() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	assert_false(screen._options[&"hat_color"].visible, "no color without a hat")
+	await _click_option(&"hair", 2)
+	await _click_option(&"hair_color", 7)
+	await _click_option(&"hat", 1)
+	await _click_option(&"hat_color", 8)
+	await _click_option(&"glasses", 3)
+	await _click_option(&"glasses_color", 9)
+	var worn := "Body/Torso/HeadBall/Worn/"
+	assert_eq(_get_color(worn + "HairCurly/MainCap"), Outfit.HAIR_COLORS[7])
+	assert_eq(_get_color(worn + "HatBeanie/MainCrown"), Outfit.COLORS[8])
+	assert_eq(_get_color(worn + "GlassesDiving/MainFrame"), Outfit.COLORS[9])
+	assert_eq(PlayerSettings.new(PATH).outfit.to_bytes(), player.outfit.to_bytes())
+	await _click_option(&"hat", 0)
+	assert_null(player.get_node_or_null(worn + "HatBeanie"))
+
+
+func test_the_window_has_every_option() -> void:
+	for choice in Outfit.CHOICES:
+		assert_eq(screen._options[choice].get_child_count(), Outfit.count(choice), choice)
 
 
 func test_remembers_the_outfit() -> void:
 	await _stand_at_wardrobe()
 	await key(KEY_E)
-	await click(screen._colors.get_child(3))
+	await _click_option(&"color", 3)
 	var again := PlayerSettings.new(PATH).outfit
 	assert_eq([again.color, again.skin], [3, 1])
+
+
+## Who already played keeps the colors, and gets the hair at random.
+func test_reads_the_outfit_of_an_older_version() -> void:
+	var file := ConfigFile.new()
+	file.set_value(PlayerSettings.OUTFIT_SECTION, "color", 4)
+	file.set_value(PlayerSettings.OUTFIT_SECTION, "skin", 2)
+	file.save(PATH)
+	var outfit := PlayerSettings.new(PATH).outfit
+	assert_eq([outfit.color, outfit.skin, outfit.hat, outfit.glasses], [4, 2, 0, 0])
 
 
 func test_the_camcorder_does_not_record_the_body_in_the_window() -> void:
@@ -134,3 +176,5 @@ func test_leaving_the_room_with_the_window_open_gives_the_3d_back() -> void:
 func test_a_wrong_outfit_becomes_a_valid_one() -> void:
 	var outfit := Outfit.new(99, -5)
 	assert_eq([outfit.color, outfit.skin], [Outfit.COLORS.size() - 1, 0])
+	assert_eq(Outfit.from_bytes([1, 1, 250]).hair, Outfit.count(&"hair") - 1)
+	assert_eq(Outfit.from_bytes([]).to_bytes(), Outfit.new(0, 0).to_bytes())

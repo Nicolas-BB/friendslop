@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+transparency = 1
+albedo_color = Color(0.45, 0.8, 1, 0.32)
+roughness = 0.2
+
+[sub_resource type="TorusMesh" id="frame_mesh"]
+inner_radius = 0.125
+outer_radius = 0.175
+rings = 48
+ring_segments = 12
+
+[sub_resource type="PrimitiveMesh" id="lens_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("lens")
+radius = 0.375
+size = Vector2(0.44, 0.25)
+
+[sub_resource type="TorusMesh" id="strap_mesh"]
+material = ExtResource("charcoal")
+inner_radius = 0.325
+outer_radius = 0.375
+rings = 48
+ring_segments = 10
+
+[sub_resource type="CapsuleMesh" id="tube_mesh"]
+radius = 0.03
+height = 0.62
+radial_segments = 14
+rings = 4
+
+[node name="GlassesDiving" type="Node3D"]
+
+[node name="MainFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.7, 0, 0, 0, 0, 1, 0, -1.6, 0, 0, 0.04, -0.33)
+mesh = SubResource("frame_mesh")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.993, -0.12, 0, 0.12, 0.993, 0, 0, 0)
+mesh = SubResource("lens_mesh")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 0.04, 0.05)
+mesh = SubResource("strap_mesh")
+
+[node name="MainTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, 0.2, 0.02)
+mesh = SubResource("tube_mesh")

@@ -137,9 +137,9 @@ msaa_3d = 2
 render_target_update_mode = 0
 
 [node name="Camera" type="Camera3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 0.99, 0.139, 0, -0.139, 0.99, 0, 1.28, 4.4)
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.139, 0, -0.139, 0.99, 0, 1.6, 5)
 environment = SubResource("environment")
-h_offset = 0.85
+h_offset = 1.0
 current = true
 fov = 28.0
 
@@ -192,31 +192,18 @@ theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 30
 text = "Guarda-roupa"
 
-[node name="ColorsTitle" type="Label" parent="Window/Panel/Choices"]
+[node name="Tabs" type="HBoxContainer" parent="Window/Panel/Choices"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.3, 0.42, 1)
-theme_override_fonts/font = SubResource("bold_font")
-theme_override_font_sizes/font_size = 18
-text = "Cor da roupa"
+theme_override_constants/separation = 5
 
-[node name="Colors" type="GridContainer" parent="Window/Panel/Choices"]
+[node name="Line" type="ColorRect" parent="Window/Panel/Choices"]
+custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 12
-columns = 4
+color = Color(0.76, 0.71, 0.8, 1)
 
-[node name="SkinsTitle" type="Label" parent="Window/Panel/Choices"]
+[node name="Pages" type="Control" parent="Window/Panel/Choices"]
+custom_minimum_size = Vector2(400, 212)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.3, 0.42, 1)
-theme_override_fonts/font = SubResource("bold_font")
-theme_override_font_sizes/font_size = 18
-text = "Tom de pele"
-
-[node name="Skins" type="GridContainer" parent="Window/Panel/Choices"]
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 12
-columns = 6
 
 [node name="Done" type="Button" parent="Window/Panel/Choices"]
 custom_minimum_size = Vector2(0, 52)

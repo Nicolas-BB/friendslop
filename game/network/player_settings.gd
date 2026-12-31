@@ -28,8 +28,9 @@ func _init(path := PATH) -> void:
 	if file.load(path) == OK:
 		player_name = str(file.get_value(SECTION, "player_name", ""))
 		last_address = str(file.get_value(SECTION, "last_address", ""))
-		var color := int(file.get_value(OUTFIT_SECTION, "color", outfit.color))
-		outfit = Outfit.new(color, int(file.get_value(OUTFIT_SECTION, "skin", outfit.skin)))
+		for choice in Outfit.CHOICES:
+			var value := int(file.get_value(OUTFIT_SECTION, choice, outfit.get(choice)))
+			outfit = outfit.change(choice, value)
 		volume = clampf(float(file.get_value(SOUND_SECTION, "volume", volume)), 0.0, 1.0)
 		uses_microphone = bool(file.get_value(SOUND_SECTION, "uses_microphone", true))
 
@@ -38,8 +39,8 @@ func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value(SECTION, "player_name", player_name)
 	file.set_value(SECTION, "last_address", last_address)
-	file.set_value(OUTFIT_SECTION, "color", outfit.color)
-	file.set_value(OUTFIT_SECTION, "skin", outfit.skin)
+	for choice in Outfit.CHOICES:
+		file.set_value(OUTFIT_SECTION, choice, outfit.get(choice))
 	file.set_value(SOUND_SECTION, "volume", volume)
 	file.set_value(SOUND_SECTION, "uses_microphone", uses_microphone)
 	file.save(_path)

@@ -54,8 +54,8 @@ var sounds: Array[SoundNote] = []
 var voices: Dictionary[int, Voice] = {}
 ## One [Track] per recorded node, by its [method get_key].
 var tracks: Dictionary[NodePath, Track] = {}
-## The color and the skin of each player, by the first name in the keys of their tracks.
-var outfits: Dictionary[StringName, Vector2i] = {}
+## The bytes of the [Outfit] of each player, by the first name in the keys of their tracks.
+var outfits: Dictionary[StringName, PackedByteArray] = {}
 ## While recording: the track of each node, by its instance id.
 var _open_tracks: Dictionary[int, Track] = {}
 
@@ -181,7 +181,7 @@ func _start_track(node: Node3D, room: Node3D) -> Track:
 	tracks[key] = track
 	var player := _find_player(node)
 	if player != null:
-		outfits[key.get_name(0)] = Vector2i(player.outfit.color, player.outfit.skin)
+		outfits[key.get_name(0)] = player.outfit.to_bytes()
 	return track
 
 
