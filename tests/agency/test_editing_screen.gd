@@ -86,6 +86,12 @@ func test_with_no_clips_it_opens_but_does_not_play() -> void:
 	assert_eq(screen.mode, CLOSED)
 	assert_true(player.can_act())
 	assert_false(get_tree().root.disable_3d)
+	await ticks(3)
+	await key(KEY_E)
+	assert_eq(screen.mode, EDITING)
+	await click(screen._back_button)
+	assert_eq(screen.mode, CLOSED, "the button does the same as Esc")
+	assert_true(player.can_act())
 
 
 func test_shows_a_hint_when_aiming_at_the_computer() -> void:
@@ -265,8 +271,7 @@ func test_the_texts_follow_the_size_of_the_window(
 	var ratio := window.y / float(SCREEN_SIZE.y)
 	assert_almost_eq(get_tree().root.get_final_transform().get_scale().y, ratio, 0.01)
 	var note: Control = screen.get_node("Window/Note")
-	var help: Control = screen.get_node("Window/Help")
-	assert_lt(note.get_global_rect().end.y, help.get_global_rect().position.y)
+	assert_lt(note.get_global_rect().end.y, screen._back_button.get_global_rect().position.y)
 	for slot: SceneSlot in screen._scene_slots.get_children():
 		var texts: Control = slot.get_node("Row/Texts")
 		assert_lte(texts.get_combined_minimum_size().y, slot.size.y, slot.name)

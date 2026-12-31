@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://game/player/camera_operator.gd" id="operator_script"]
 [ext_resource type="Script" path="res://game/player/desk_work.gd" id="desk_script"]
 [ext_resource type="Script" path="res://game/player/camera_status.gd" id="status_script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://game/camcorder/clip_viewer.tscn" id="clip_viewer"]
 [ext_resource type="PackedScene" path="res://game/agency/editing_screen.tscn" id="editing_screen"]
 [ext_resource type="PackedScene" path="res://game/agency/wardrobe_screen.tscn" id="wardrobe_screen"]
@@ -120,14 +121,16 @@ script = ExtResource("desk_script")
 
 [node name="CameraStatus" type="Label" parent="Interface"]
 visible = false
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 24.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 20.0
 offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
+grow_horizontal = 2
+theme = ExtResource("theme")
+theme_type_variation = &"HintLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
 script = ExtResource("status_script")
 
 [node name="Crosshair" type="ColorRect" parent="Interface"]

@@ -56,7 +56,7 @@ var _goes_back := false
 var _thumbnails: Dictionary[Clip, ClipThumbnail] = {}
 var _voice: VoiceSync
 
-@onready var _hint: Label = $Hint
+@onready var _hint: Control = $Hint
 @onready var _window: Control = $Window
 @onready var _briefing: Label = $Window/Note/Texts/Briefing
 @onready var _status: Label = $Window/Status
@@ -76,6 +76,7 @@ var _voice: VoiceSync
 @onready var _dub_button: Button = $Window/Dub
 @onready var _effects: EffectsPlayer = $Effects
 @onready var _play_button: Button = $Window/Play
+@onready var _back_button: Button = $Window/Back
 @onready var _end_card: Control = $Window/EndCard
 @onready var _player: Player = owner
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
@@ -90,6 +91,7 @@ func _ready() -> void:
 	$Window/EndCard/Client.text = EditingComputer.CLIENT
 	_briefing.text = _get_briefing_text()
 	_play_button.pressed.connect(play)
+	_back_button.pressed.connect(close)
 	_pause_button.pressed.connect(_toggle_pause)
 	_bar.drag_started.connect(_hold_time.bind(true))
 	_bar.drag_ended.connect(func(_changed: bool) -> void: _hold_time(false))

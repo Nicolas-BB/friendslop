@@ -10,7 +10,7 @@ signal moment_chosen(time: float)
 ## The mouse took the line or let it go.
 signal held(is_held: bool)
 
-const LINE_COLOR := Color(0.62, 0.58, 0.7)
+const LINE_COLOR := Color(0.62, 0.62, 0.69)
 const HEAD_COLOR := Color(1.0, 0.85, 0.4)
 const HEAD_WIDTH := 3.0
 ## Parts of the height of the ruler.

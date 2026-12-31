@@ -207,7 +207,7 @@ func test_the_computer_opens_with_company() -> void:
 	var direction := (target - guest_player.head.global_position).normalized()
 	guest_player.look_rotation = Vector3(asin(direction.y), atan2(-direction.x, -direction.z), 0.0)
 	await play(5)
-	assert_true((guest_screen.get_node("Hint") as Label).visible)
+	assert_true((guest_screen.get_node("Hint") as Control).visible)
 	var use := InputEventAction.new()
 	use.action = "use_computer"
 	use.pressed = true

@@ -7,10 +7,10 @@ extends Control
 signal effect_selected(effect: RecordedEffect)
 signal effect_moved(effect: RecordedEffect, time: float)
 
-const BACK_COLOR := Color(0.16, 0.14, 0.2)
-const BLOCK_COLOR := Color(0.86, 0.33, 0.46)
+const BACK_COLOR := Color(0.055, 0.055, 0.07)
+const BLOCK_COLOR := Color(0.78, 0.27, 0.4)
 const WAVE_COLOR := Color(1.0, 0.86, 0.88)
-const HINT_COLOR := Color(0.6, 0.56, 0.68)
+const HINT_COLOR := Color(0.62, 0.62, 0.69)
 const RADIUS := 6
 const HINT := "Os efeitos que vocês gravarem aparecem aqui"
 ## Blocks at the same moment go one below the other, up to this many. More than that overlap.

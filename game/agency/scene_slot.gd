@@ -8,9 +8,9 @@ signal clip_dropped(clip: Clip)
 const RADIUS := 12
 const LINE_WIDTH := 3.0
 const DASH := 9.0
-const EMPTY_COLOR := Color(0.16, 0.14, 0.2)
-const EMPTY_LINE := Color(0.55, 0.5, 0.65)
-const SELECTED_LINE := Color.WHITE
+const EMPTY_COLOR := Color(0.055, 0.055, 0.07)
+const EMPTY_LINE := Color(0.36, 0.36, 0.43)
+const SELECTED_LINE := Color(0.05, 0.8, 0.55)
 ## Narrower than this, in heights of the slot, only the texts fit, with no picture.
 const PICTURE_ROOM := 2.8
 
