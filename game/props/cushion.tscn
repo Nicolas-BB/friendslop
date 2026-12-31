@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.38, 0.38, 0.14)
+
+[sub_resource type="PhysicsMaterial" id="soft"]
+friction = 0.9
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.36, 0.7, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="PrimitiveMesh" id="mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.4, 0.4, 0.16)
+radius = 0.08
+
+[node name="Cushion" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.5
+physics_material_override = SubResource("soft")
+angular_damp = 1.0
+metadata/sound = "BUMP"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

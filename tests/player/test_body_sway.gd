@@ -10,7 +10,8 @@ var high: Vector3
 func before_each() -> void:
 	super()
 	torso = body.get_node("Torso")
-	put_player(Vector3(4.0, 0.0, 5.0))
+	# The longest stretch with no furniture on the way.
+	put_player(Vector3(2.9, 0.0, 4.6))
 	await ticks(180)
 
 

@@ -101,5 +101,6 @@ Trocar o trecho entre colchetes pela descrição do objeto.
 - As peças são feitas só com o Godot (J2-B). Para caixas de cantos redondos, usar a `RoundedBoxMesh`, em `game/shapes/`.
 - As salas são feitas com blocos (`Block`, em `game/shapes/`), que já trazem o rodapé, nas cenas `game/agency/agency.tscn` e `lobby.tscn`. Janelas, grades e escadas têm peças próprias na mesma pasta dos blocos.
 - As cores da agência são bege nas paredes, grafite nas estruturas, madeira clara nos detalhes e verde nas plantas e na marca, com luz quente de fim de tarde (MP3-A).
+- Os móveis ficam em `game/agency/furniture/`, com os materiais que eles dividem, e o lugar de cada um está na cena `game/agency/furnishing.tscn`. O que é solto fica em `Props`, na `main.tscn`.
 - O logo da agência é o "RD" do Referência Apocalíptica: completo em lugares grandes e só as letras em objetos pequenos (H2-A).
 - Os textos dentro do jogo ficam em português.

@@ -29,6 +29,8 @@
 [ext_resource type="PackedScene" path="res://game/menu/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="PackedScene" path="res://game/agency/agency.tscn" id="agency"]
 [ext_resource type="PackedScene" path="res://game/agency/door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://game/props/cushion.tscn" id="cushion"]
+[ext_resource type="PackedScene" path="res://game/props/pouf.tscn" id="pouf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.44, 0.82, 1)
@@ -128,6 +130,27 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.2, 1.12, 2.545)
 
 [node name="GarageDoorB" parent="Props" instance=ExtResource("door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.2, 1.12, 3.455)
+
+[node name="CushionA" parent="Props" instance=ExtResource("cushion")]
+transform = Transform3D(0, 0.259, -0.966, 0, 0.966, 0.259, 1, 0, 0, 5.58, 0.69, -0.62)
+
+[node name="CushionB" parent="Props" instance=ExtResource("cushion")]
+transform = Transform3D(0, 0.259, -0.966, 0, 0.966, 0.259, 1, 0, 0, 5.58, 0.69, 0.62)
+
+[node name="TableMug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.38, 0.467, 0.34)
+
+[node name="TablePlant" parent="Props" instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.487, -0.2)
+
+[node name="CounterMug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 1.007, -5.5)
+
+[node name="PoufA" parent="Props" instance=ExtResource("pouf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.21, -1.9)
+
+[node name="PoufB" parent="Props" instance=ExtResource("pouf")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 8.3, 0.21, -4.0)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

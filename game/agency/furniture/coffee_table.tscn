@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+
+[node name="CoffeeTable" type="Node3D"]
+
+[node name="Top" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+script = ExtResource("block")
+size = Vector3(1.2, 0.08, 0.66)
+material = ExtResource("wood")
+radius = 0.04
+
+[node name="LegA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.17, 0)
+script = ExtResource("block")
+size = Vector3(0.1, 0.34, 0.5)
+material = ExtResource("wood")
+radius = 0.03
+
+[node name="LegB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.17, 0)
+script = ExtResource("block")
+size = Vector3(0.1, 0.34, 0.5)
+material = ExtResource("wood")
+radius = 0.03

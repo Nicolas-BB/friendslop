@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Material" path="res://game/agency/furniture/green.tres" id="green"]
+
+[node name="Kitchenette" type="Node3D"]
+
+[node name="Cabinet" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+script = ExtResource("block")
+size = Vector3(2.4, 0.8, 0.58)
+material = ExtResource("charcoal")
+
+[node name="Counter" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.02)
+script = ExtResource("block")
+size = Vector3(2.5, 0.08, 0.66)
+material = ExtResource("wood")
+radius = 0.035
+
+[node name="DoorA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, 0.46, 0.29)
+script = ExtResource("block")
+size = Vector3(0.74, 0.66, 0.04)
+material = ExtResource("green")
+radius = 0.018
+is_solid = false
+
+[node name="DoorB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0.29)
+script = ExtResource("block")
+size = Vector3(0.74, 0.66, 0.04)
+material = ExtResource("green")
+radius = 0.018
+is_solid = false
+
+[node name="DoorC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 0.46, 0.29)
+script = ExtResource("block")
+size = Vector3(0.74, 0.66, 0.04)
+material = ExtResource("green")
+radius = 0.018
+is_solid = false
+
+[node name="CoffeeBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.12, -0.06)
+script = ExtResource("block")
+size = Vector3(0.32, 0.36, 0.3)
+material = ExtResource("charcoal")
+radius = 0.04
+
+[node name="CoffeeFront" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.2, 0.1)
+script = ExtResource("block")
+size = Vector3(0.26, 0.12, 0.05)
+material = ExtResource("white")
+radius = 0.02
+is_solid = false
+
+[node name="ShelfWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.14)
+script = ExtResource("block")
+size = Vector3(2.3, 0.06, 0.28)
+material = ExtResource("wood")
+radius = 0.02
+
+[node name="JarA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.88, -0.14)
+script = ExtResource("block")
+size = Vector3(0.16, 0.2, 0.16)
+material = ExtResource("white")
+radius = 0.04
+
+[node name="JarB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 1.86, -0.14)
+script = ExtResource("block")
+size = Vector3(0.16, 0.16, 0.16)
+material = ExtResource("green")
+radius = 0.04
+
+[node name="Fridge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0.9, 0)
+script = ExtResource("block")
+size = Vector3(0.78, 1.8, 0.66)
+material = ExtResource("white")
+radius = 0.08
+
+[node name="FridgeGap" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 1.22, 0.32)
+script = ExtResource("block")
+size = Vector3(0.74, 0.02, 0.03)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="FridgeHandleA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.42, 0.35)
+script = ExtResource("block")
+size = Vector3(0.05, 0.26, 0.05)
+material = ExtResource("charcoal")
+radius = 0.02
+is_solid = false
+
+[node name="FridgeHandleB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 0.98, 0.35)
+script = ExtResource("block")
+size = Vector3(0.05, 0.3, 0.05)
+material = ExtResource("charcoal")
+radius = 0.02
+is_solid = false

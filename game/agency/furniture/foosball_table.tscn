@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/agency/furniture/foosball_table.gd" id="foosball"]
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Material" path="res://game/agency/furniture/green.tres" id="green"]
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.88, 0.34, 0.26, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.24, 0.45, 0.85, 1)
+roughness = 0.8
+
+[node name="FoosballTable" type="Node3D"]
+script = ExtResource("foosball")
+rod_material = ExtResource("white")
+team_materials = Array[Material]([SubResource("red"), SubResource("blue")])
+
+[node name="Bottom" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
+script = ExtResource("block")
+size = Vector3(1.4, 0.2, 0.8)
+material = ExtResource("wood")
+
+[node name="Field" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
+script = ExtResource("block")
+size = Vector3(1.3, 0.02, 0.7)
+material = ExtResource("green")
+
+[node name="WallA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.4)
+script = ExtResource("block")
+size = Vector3(1.46, 0.36, 0.07)
+material = ExtResource("wood")
+radius = 0.025
+
+[node name="WallB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.4)
+script = ExtResource("block")
+size = Vector3(1.46, 0.36, 0.07)
+material = ExtResource("wood")
+radius = 0.025
+
+[node name="WallC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.75, 0)
+script = ExtResource("block")
+size = Vector3(0.07, 0.36, 0.8)
+material = ExtResource("wood")
+radius = 0.025
+
+[node name="WallD" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.75, 0)
+script = ExtResource("block")
+size = Vector3(0.07, 0.36, 0.8)
+material = ExtResource("wood")
+radius = 0.025
+
+[node name="LegA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.28, 0)
+script = ExtResource("block")
+size = Vector3(0.1, 0.56, 0.66)
+material = ExtResource("charcoal")
+radius = 0.03
+
+[node name="LegB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.28, 0)
+script = ExtResource("block")
+size = Vector3(0.1, 0.56, 0.66)
+material = ExtResource("charcoal")
+radius = 0.03
