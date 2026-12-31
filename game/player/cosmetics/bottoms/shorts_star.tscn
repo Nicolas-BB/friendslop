@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_cord_base.tscn" id="base"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/red_hem_print.svg" id="hem"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/star.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("hem")
+
+[node name="ShortsStar" instance=ExtResource("base")]
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("cloth")
+
+[node name="Print" type="Sprite3D" parent="LeftLeg" index="1"]
+position = Vector3(0, -0.105, -0.127)
+rotation_degrees = Vector3(2, 180, 0)
+pixel_size = 0.00042
+shaded = true
+texture = ExtResource("print")
+
+[node name="MainLeg" parent="RightLeg" index="0"]
+material_override = SubResource("cloth")
+
+[node name="CordA" parent="." index="3"]
+material_override = ExtResource("charcoal")
+
+[node name="CordB" parent="." index="4"]
+material_override = ExtResource("charcoal")

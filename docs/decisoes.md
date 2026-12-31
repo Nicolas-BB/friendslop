@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF e as PS, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS e as PI, de 2026-12-31.
 
 ## Base do jogo
 
@@ -148,6 +148,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | PS4-A | A manga curta mostra o braço, também em primeira pessoa. Moletons e jaquetas têm manga comprida. |
 | PS5-A | O primeiro visual sorteado também sorteia a roupa. |
 | PS6-A | A parte de baixo e os calçados vêm num PR próprio, depois das roupas de cima. Até lá, o tênis tem a cor da roupa. |
+| PI1-A | As partes de baixo da imagem de referência viram 20 modelos, porque alguns só mudam de cor, mais a bermuda lisa. São dois PRs: primeiro as estampadas, depois as que têm bolsos, cintos e tiras. |
+| PI2-A | As marcas viram os mesmos desenhos próprios das roupas de cima: raio, carinha, estrela e balão. |
+| PI3-A | O jogador escolhe a cor do tecido. A estampa, o cinto e as listras têm cor fixa. |
+| PI4-A | O comprimento vai até perto do tênis, como na imagem, também na bermuda lisa. |
+| PI5-A | O primeiro visual sorteado também sorteia a parte de baixo e a cor dela. |
+| PI6-A | A aba "Roupa" passa a se chamar "Cima", e a nova é a "Baixo". |
+| PI7-A | Os calçados vêm num PR próprio, depois das partes de baixo. |
 
 ## Identidade visual
 

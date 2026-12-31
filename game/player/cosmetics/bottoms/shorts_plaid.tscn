@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_cord_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/plaid_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="waist_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(1, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="leg_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(0.75, 0.6, 1)
+
+[node name="ShortsPlaid" instance=ExtResource("base")]
+
+[node name="MainWaist" parent="." index="0"]
+material_override = SubResource("waist_cloth")
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("leg_cloth")
+
+[node name="MainLeg" parent="RightLeg" index="0"]
+material_override = SubResource("leg_cloth")

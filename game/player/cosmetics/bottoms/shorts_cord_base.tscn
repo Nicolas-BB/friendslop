@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.95, 0.9, 0.88, 1)
+
+[sub_resource type="CapsuleMesh" id="cord_mesh"]
+material = SubResource("white")
+radius = 0.01
+height = 0.075
+radial_segments = 8
+rings = 2
+
+[node name="ShortsCordBase" instance=ExtResource("base")]
+
+[node name="CordA" type="MeshInstance3D" parent="." index="3"]
+position = Vector3(-0.022, 0.355, -0.178)
+rotation_degrees = Vector3(0, 0, -8)
+mesh = SubResource("cord_mesh")
+
+[node name="CordB" type="MeshInstance3D" parent="." index="4"]
+position = Vector3(0.022, 0.355, -0.178)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("cord_mesh")

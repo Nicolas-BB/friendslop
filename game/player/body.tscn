@@ -3,20 +3,10 @@
 [ext_resource type="Script" path="res://game/player/body_sway.gd" id="body_script"]
 [ext_resource type="Script" path="res://game/player/face/face.gd" id="face_script"]
 [ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
-[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
 [ext_resource type="PackedScene" path="res://game/agency/shoe.tscn" id="shoe"]
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 albedo_color = Color(0.93, 0.74, 0.6, 1)
-
-[sub_resource type="StandardMaterial3D" id="black"]
-albedo_color = Color(0.13, 0.12, 0.14, 1)
-
-[sub_resource type="PrimitiveMesh" id="shorts_mesh"]
-script = ExtResource("rounded_box")
-material = SubResource("black")
-size = Vector3(0.43, 0.15, 0.35)
-radius = 0.07
 
 [sub_resource type="SphereMesh" id="head_mesh"]
 material = SubResource("skin")
@@ -44,12 +34,6 @@ radius = 0.1
 height = 0.2
 radial_segments = 32
 rings = 16
-
-[sub_resource type="PrimitiveMesh" id="shorts_leg_mesh"]
-script = ExtResource("rounded_box")
-material = SubResource("black")
-size = Vector3(0.205, 0.17, 0.23)
-radius = 0.05
 
 [sub_resource type="CapsuleMesh" id="leg_mesh"]
 material = SubResource("skin")
@@ -117,18 +101,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 layers = 2
 mesh = SubResource("hand_mesh")
 
-[node name="Shorts" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0)
-layers = 2
-mesh = SubResource("shorts_mesh")
-
 [node name="LeftLeg" type="Node3D" parent="." groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.36, 0)
-
-[node name="ShortsLeg" type="MeshInstance3D" parent="LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
-layers = 2
-mesh = SubResource("shorts_leg_mesh")
 
 [node name="Leg" type="MeshInstance3D" parent="LeftLeg"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
@@ -158,11 +132,6 @@ layers = 2
 
 [node name="RightLeg" type="Node3D" parent="." groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.36, 0)
-
-[node name="ShortsLeg" type="MeshInstance3D" parent="RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
-layers = 2
-mesh = SubResource("shorts_leg_mesh")
 
 [node name="Leg" type="MeshInstance3D" parent="RightLeg"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)

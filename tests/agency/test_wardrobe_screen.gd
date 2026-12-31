@@ -153,6 +153,17 @@ func test_picks_a_top_and_reaches_the_ones_below() -> void:
 	assert_eq(PlayerSettings.new(PATH).outfit.top, last)
 
 
+func test_picks_a_bottom_and_its_color() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	await _click_option(&"bottom", 5)
+	await _click_option(&"bottom_color", 3)
+	assert_true(player.has_node("Body/Worn/ShortsStar"))
+	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[3])
+	var again := PlayerSettings.new(PATH).outfit
+	assert_eq([again.bottom, again.bottom_color], [5, 3])
+
+
 func test_the_window_has_every_option() -> void:
 	for choice in Outfit.CHOICES:
 		assert_eq(screen._options[choice].get_child_count(), Outfit.count(choice), choice)

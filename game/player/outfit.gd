@@ -35,7 +35,8 @@ const HAIR_COLORS: Array[Color] = [
 	Color(0.25, 0.45, 0.85),
 	Color(0.93, 0.45, 0.68),
 ]
-## The scenes of each kind of piece. The first is to wear none, except in the top.
+## The scenes of each kind of piece. The first is to wear none, except in the
+## clothes.
 const PIECES: Dictionary[StringName, Array] = {
 	&"hair":
 	[
@@ -113,6 +114,22 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/tops/shirt_palms.tscn"),
 		preload("res://game/player/cosmetics/tops/coat_lab.tscn"),
 	],
+	&"bottom":
+	[
+		preload("res://game/player/cosmetics/bottoms/shorts.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_logo.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_stripes.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_diagonal.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_number.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_star.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_face.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_chat.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_crown.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_plaid.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_palms.tscn"),
+		preload("res://game/player/cosmetics/bottoms/jogger_crown.tscn"),
+		preload("res://game/player/cosmetics/bottoms/jogger_bolt.tscn"),
+	],
 }
 const PALETTES: Dictionary[StringName, Array] = {
 	&"color": COLORS,
@@ -122,6 +139,7 @@ const PALETTES: Dictionary[StringName, Array] = {
 	&"glasses_color": COLORS,
 	&"neck_color": COLORS,
 	&"back_color": COLORS,
+	&"bottom_color": COLORS,
 }
 ## Every choice there is, in the order that goes through the network and in the clips. Each one
 ## is a variable below.
@@ -139,6 +157,8 @@ const CHOICES: Array[StringName] = [
 	&"back",
 	&"back_color",
 	&"top",
+	&"bottom",
+	&"bottom_color",
 ]
 ## Everyone starts with none of these, to have the face and the clothes in sight.
 const ACCESSORIES: Array[StringName] = [&"hat", &"glasses", &"neck", &"back"]
@@ -166,6 +186,8 @@ const THICKNESS := &"thickness"
 const SLEEVE := "Sleeve"
 const ARMS: Array[String] = ["Torso/LeftArm", "Torso/RightArm"]
 const HANDS: Array[String] = ["LeftHand", "RightHand"]
+## The same names in the body and in a bottom, which has a part made around each hip.
+const LEGS: Array[String] = ["LeftLeg", "RightLeg"]
 ## From the hand of the first person to the shoulder, in the size that looks right so close.
 const HAND_TO_SHOULDER := Vector3(0.0, -0.162, 0.281)
 const HAND_SLEEVE_TURN := deg_to_rad(120.0)
@@ -173,10 +195,11 @@ const HAND_SLEEVE_SCALE := 1.2
 const TORSO := "Torso"
 const HEAD := "Torso/HeadBall"
 const HEAD_BALL := "Torso/HeadBall/Ball"
-## What holds the pieces: one in the head, one in the torso, and one in each arm.
+## What holds the pieces: one in the head, one in the torso, one in the body itself, for the
+## waist, and one in each arm and leg.
 const WORN := "Worn"
-## The scenes with this mark are made around the origin of the torso, and the others around
-## the middle of the head.
+## The scenes with this mark are made around the origin of the torso, the bottoms around the
+## one of the body, and the others around the middle of the head.
 const ON_TORSO := &"on_torso"
 
 ## The places in the lists above.
@@ -193,6 +216,9 @@ var neck_color := 0
 var back := 0
 var back_color := 0
 var top := 0
+var bottom := 0
+## Black, like before there was a choice.
+var bottom_color := 8
 
 
 ## What comes from other PCs or from the settings may be wrong, so it always becomes valid.
@@ -253,12 +279,17 @@ func dress(body: Node3D) -> void:
 		var piece := _make_piece(kind)
 		for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
 			part.layers = ball.layers
+		if kind == &"bottom":
+			for leg in LEGS:
+				_replace_worn(body.get_node(leg)).add_child(_take_part(piece, leg))
+			_replace_worn(body).add_child(piece)
+			continue
 		if kind == &"top":
-			var sleeve := _take_sleeve(piece)
+			var sleeve := _take_part(piece, SLEEVE)
 			for arm in ARMS:
 				_replace_worn(body.get_node(arm)).add_child(sleeve.duplicate())
 			sleeve.free()
-			# The top is the last of the pieces, so the others are already there.
+			# The top comes after the bags and the chains, so they are already there.
 			for other: Node3D in on_torso.get_children():
 				other.scale.z = piece.get_meta(THICKNESS, 1.0)
 		(on_torso if piece.has_meta(ON_TORSO) else on_head).add_child(piece)
@@ -268,7 +299,7 @@ func dress(body: Node3D) -> void:
 ## Puts the sleeves of the top on the hands of the first person, [param hands].
 func dress_hands(hands: Node3D) -> void:
 	var piece := _make_piece(&"top")
-	var sleeve := _take_sleeve(piece)
+	var sleeve := _take_part(piece, SLEEVE)
 	piece.free()
 	for path in HANDS:
 		var hand := hands.get_node(path)
@@ -315,12 +346,12 @@ func _replace_worn(part: Node) -> Node3D:
 	return worn
 
 
-## Takes the sleeve out of [param piece], to go on the arms.
-func _take_sleeve(piece: Node3D) -> Node3D:
-	var sleeve: Node3D = piece.get_node(SLEEVE)
-	piece.remove_child(sleeve)
-	sleeve.owner = null
-	return sleeve
+## Takes the sleeve or a leg out of [param piece], to go on that part of the body.
+func _take_part(piece: Node3D, part_name: String) -> Node3D:
+	var part: Node3D = piece.get_node(part_name)
+	piece.remove_child(part)
+	part.owner = null
+	return part
 
 
 func _make_piece(kind: StringName) -> Node3D:

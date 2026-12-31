@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/jogger_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bolt.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.3, 0.72, 0.25, 1)
+
+[node name="JoggerBolt" instance=ExtResource("base")]
+
+[node name="Print" type="Sprite3D" parent="LeftLeg" index="2"]
+position = Vector3(0, -0.12, -0.127)
+rotation_degrees = Vector3(2, 180, 0)
+pixel_size = 0.0005
+shaded = true
+texture = ExtResource("print")
+
+[node name="CordA" parent="." index="3"]
+material_override = SubResource("green")
+
+[node name="CordB" parent="." index="4"]
+material_override = SubResource("green")
