@@ -40,6 +40,26 @@ func test_the_outfit_does_not_paint_the_shorts() -> void:
 			assert_null(mesh.material_override, str(mesh.get_path()))
 
 
+func test_every_piece_can_be_worn_and_is_in_the_layer_of_the_body() -> void:
+	for kind in Outfit.PIECES:
+		for i in range(1, Outfit.count(kind)):
+			player.wear(Outfit.new(0, 1).change(kind, i))
+			var meshes := _get_meshes("Body/Torso/HeadBall/Worn")
+			assert_gt(meshes.size(), 0, "%s %d" % [kind, i])
+			for mesh: MeshInstance3D in meshes:
+				assert_eq(mesh.layers, BODY_LAYER, str(mesh.get_path()))
+
+
+func test_a_hat_tucks_the_hair_in_and_the_party_hat_does_not() -> void:
+	var hair := "Body/Torso/HeadBall/Worn/HairCurly/"
+	var curly := Outfit.new(0, 1).change(&"hair", 2)
+	# With each hat: does the loose part of the hair show?
+	for case: Array in [[0, true], [1, false], [4, true]]:
+		player.wear(curly.change(&"hat", case[0]))
+		assert_eq(player.has_node(hair + Outfit.LOOSE_HAIR), case[1], "hat %d" % case[0])
+		assert_eq(player.has_node(hair + Outfit.TUCKED_HAIR), not case[1], "hat %d" % case[0])
+
+
 func test_the_shoes_stand_on_the_floor() -> void:
 	var body: Node3D = player.get_node("Body")
 	for leg: String in ["LeftLeg", "RightLeg"]:

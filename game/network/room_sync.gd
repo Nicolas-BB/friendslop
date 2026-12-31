@@ -94,7 +94,7 @@ func enter() -> void:
 		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		prop.freeze = true
 	_player.door_touched.connect(_ahead.touch)
-	_hear_hello.rpc_id(HOST_ID, player_name, _player.outfit.color, _player.outfit.skin)
+	_hear_hello.rpc_id(HOST_ID, player_name, _player.outfit.to_bytes())
 
 
 ## The connection is over, and nothing else can be sent.
@@ -178,7 +178,7 @@ func _move_remote_on_host(id: int, delta: float) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hear_hello(new_name: String, color: int, skin: int) -> void:
+func _hear_hello(new_name: String, outfit: PackedByteArray) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or names.has(id) or names.size() >= Session.MAX_PLAYERS:
 		return
@@ -191,7 +191,7 @@ func _hear_hello(new_name: String, color: int, skin: int) -> void:
 	_said[id] = SnapshotBuffer.new()
 	var remote := _add_remote(id)
 	remote.position = SPOTS[spot]
-	remote.wear(Outfit.new(color, skin))
+	remote.wear(Outfit.from_bytes(outfit))
 	_hear_spot.rpc_id(id, spot)
 	_tell_people()
 	joined.emit(id)
@@ -209,18 +209,18 @@ func _send_everything_to(id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hear_outfit(color: int, skin: int) -> void:
+func _hear_outfit(outfit: PackedByteArray) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or not remotes.has(id):
 		return
-	remotes[id].wear(Outfit.new(color, skin))
+	remotes[id].wear(Outfit.from_bytes(outfit))
 	_tell_people()
 
 
 func _tell_people() -> void:
-	var outfits := {HOST_ID: [_player.outfit.color, _player.outfit.skin]}
+	var outfits := {HOST_ID: _player.outfit.to_bytes()}
 	for id in remotes:
-		outfits[id] = [remotes[id].outfit.color, remotes[id].outfit.skin]
+		outfits[id] = remotes[id].outfit.to_bytes()
 	for id in remotes:
 		send(id, _hear_people.rpc_id.bind(id, names.duplicate(), outfits), true)
 
@@ -389,7 +389,7 @@ func _hear_people(new_names: Dictionary, outfits: Dictionary) -> void:
 		if not names.has(id):
 			_remove_remote(id)
 	for id in remotes:
-		remotes[id].wear(Outfit.new(outfits[id][0], outfits[id][1]))
+		remotes[id].wear(Outfit.from_bytes(outfits[id]))
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -415,11 +415,10 @@ func _on_let_go(throw_direction: Vector3) -> void:
 
 
 func _on_outfit_changed() -> void:
-	var outfit := _player.outfit
 	if multiplayer.is_server():
 		_tell_people()
 	else:
-		send(HOST_ID, _hear_outfit.rpc_id.bind(HOST_ID, outfit.color, outfit.skin), true)
+		send(HOST_ID, _hear_outfit.rpc_id.bind(HOST_ID, _player.outfit.to_bytes()), true)
 
 
 func _show_player(player: Player, from: Array, to: Array, weight: float) -> void:

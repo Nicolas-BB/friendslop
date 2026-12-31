@@ -1,34 +1,73 @@
 class_name WardrobeScreen
 extends CanvasLayer
 ## The window of the [Wardrobe] (L6-A): the body of the player turns around while they pick
-## the color of the clothes and the tone of the skin. Each click is worn at once, so the
-## others see it too.
+## the looks, with a tab for each part (CS1-A). Each click is worn at once, so the others see
+## it too.
 
 const BODY := preload("res://game/player/body.tscn")
 ## In radians per second.
 const TURN_SPEED := 0.8
-const SWATCH_SIZE := Vector2(52.0, 52.0)
+const SWATCH_SIZE := Vector2(48.0, 48.0)
 const SWATCH_BORDER := 4
+const SWATCH_COLUMNS := 6
+const PIECE_SIZE := Vector2(128.0, 40.0)
+const PIECE_COLUMNS := 3
+const TAB_SIZE := Vector2(76.0, 38.0)
+const GAP := 8
 ## Marks the choice (H4).
 const CHECK := preload("res://game/agency/check.svg")
 const CHOSEN_COLOR := Color(0.07, 0.56, 0.4)
+const BUTTON_COLOR := Color(0.97, 0.95, 0.98)
+const TEXT_COLOR := Color(0.35, 0.3, 0.42)
+## In the order of the tabs. The names of the pieces are in the order of [constant
+## Outfit.PIECES], and a tab with no pieces has only colors.
+const TABS: Array[Dictionary] = [
+	{
+		"title": "Cabelo",
+		"piece": &"hair",
+		"color": &"hair_color",
+		"names": ["Nenhum", "Curto", "Cacheado", "Coque", "Comprido"],
+	},
+	{
+		"title": "Chapéu",
+		"piece": &"hat",
+		"color": &"hat_color",
+		"names": ["Nenhum", "Gorro", "Boné", "Capacete", "Festa"],
+	},
+	{
+		"title": "Óculos",
+		"piece": &"glasses",
+		"color": &"glasses_color",
+		"names": ["Nenhum", "Redondo", "Escuro", "Mergulho", "Tapa-olho"],
+	},
+	{"title": "Roupa", "color": &"color"},
+	{"title": "Pele", "color": &"skin"},
+]
 
 var _doll: Node3D
+## The buttons of each of the [constant Outfit.CHOICES].
+var _options: Dictionary[StringName, GridContainer] = {}
+## The title and the colors of each kind of piece, which only show with a piece on.
+var _piece_colors: Dictionary[StringName, Control] = {}
 
 @onready var _hint: Label = $Hint
 @onready var _window: Control = $Window
-@onready var _colors: GridContainer = $Window/Panel/Choices/Colors
-@onready var _skins: GridContainer = $Window/Panel/Choices/Skins
+@onready var _tabs: HBoxContainer = $Window/Panel/Choices/Tabs
+@onready var _pages: Control = $Window/Panel/Choices/Pages
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
 @onready var _player: Player = owner
 @onready var _grabber: Grabber = owner.get_node("%Grabber")
 
 
 func _ready() -> void:
-	for i in Outfit.COLORS.size():
-		_add_swatch(_colors, Outfit.COLORS[i], func() -> void: _wear(i, _player.outfit.skin))
-	for i in Outfit.SKINS.size():
-		_add_swatch(_skins, Outfit.SKINS[i], func() -> void: _wear(_player.outfit.color, i))
+	var group := ButtonGroup.new()
+	for i in TABS.size():
+		var tab := _make_text_button(TABS[i]["title"], TAB_SIZE, group)
+		tab.pressed.connect(_open_tab.bind(i))
+		_tabs.add_child(tab)
+		_pages.add_child(_make_page(TABS[i]))
+	(_tabs.get_child(0) as Button).button_pressed = true
+	_open_tab(0)
 	$Window/Panel/Choices/Done.pressed.connect(close)
 	_window.visible = false
 	_hint.visible = false
@@ -88,17 +127,25 @@ func close() -> void:
 
 
 ## The choice stays for the next time the game opens (L7-A).
-func _wear(color: int, skin: int) -> void:
-	_player.wear(Outfit.new(color, skin))
+func _wear(choice: StringName, value: int) -> void:
+	_player.wear(_player.outfit.change(choice, value))
 	_show_outfit()
 	Session.settings.outfit = _player.outfit
 	Session.settings.save()
 
 
 func _show_outfit() -> void:
-	_player.outfit.paint(_doll)
-	(_colors.get_child(_player.outfit.color) as Button).button_pressed = true
-	(_skins.get_child(_player.outfit.skin) as Button).button_pressed = true
+	_player.outfit.dress(_doll)
+	for choice in _options:
+		var chosen: int = _player.outfit.get(choice)
+		(_options[choice].get_child(chosen) as Button).button_pressed = true
+	for piece in _piece_colors:
+		_piece_colors[piece].visible = _player.outfit.get(piece) > 0
+
+
+func _open_tab(tab: int) -> void:
+	for i in _pages.get_child_count():
+		(_pages.get_child(i) as Control).visible = i == tab
 
 
 ## The body with nothing that makes it move, and out of what the camcorders record.
@@ -114,37 +161,85 @@ func _make_doll() -> Node3D:
 	return doll
 
 
-func _add_swatch(to: GridContainer, color: Color, on_pressed: Callable) -> void:
-	var button := Button.new()
-	button.custom_minimum_size = SWATCH_SIZE
-	button.focus_mode = Control.FOCUS_NONE
-	button.toggle_mode = true
-	# Only one of them stays pressed.
-	button.button_group = _get_group(to)
+func _make_page(tab: Dictionary) -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", GAP * 2)
+	if tab.has("piece"):
+		var piece: StringName = tab["piece"]
+		var pieces := _make_options(piece, PIECE_COLUMNS)
+		var names: Array = tab["names"]
+		var group := ButtonGroup.new()
+		for i in names.size():
+			var button := _make_text_button(names[i], PIECE_SIZE, group)
+			button.pressed.connect(_wear.bind(piece, i))
+			pieces.add_child(button)
+		page.add_child(pieces)
+	var color_choice: StringName = tab["color"]
+	var colors := _make_options(color_choice, SWATCH_COLUMNS)
+	var color_group := ButtonGroup.new()
+	var palette := Outfit.PALETTES[color_choice]
+	for i in palette.size():
+		var swatch := _make_swatch(palette[i], color_group)
+		swatch.pressed.connect(_wear.bind(color_choice, i))
+		colors.add_child(swatch)
+	page.add_child(colors)
+	if tab.has("piece"):
+		_piece_colors[tab["piece"]] = colors
+	return page
+
+
+func _make_options(choice: StringName, columns: int) -> GridContainer:
+	var options := GridContainer.new()
+	options.columns = columns
+	options.add_theme_constant_override("h_separation", GAP)
+	options.add_theme_constant_override("v_separation", GAP)
+	_options[choice] = options
+	return options
+
+
+func _make_text_button(text: String, size: Vector2, group: ButtonGroup) -> Button:
+	var button := _make_button(size, BUTTON_COLOR, CHOSEN_COLOR, group)
+	button.text = text
+	button.add_theme_font_size_override("font_size", 17)
+	for state: String in ["font_color", "font_hover_color"]:
+		button.add_theme_color_override(state, TEXT_COLOR)
+	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color.WHITE)
+	return button
+
+
+func _make_swatch(color: Color, group: ButtonGroup) -> Button:
+	var button := _make_button(SWATCH_SIZE, color, color, group)
 	button.icon = CHECK
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	button.add_theme_constant_override("icon_max_width", 20)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		button.add_theme_color_override(
+			"icon_%s_color" % state, Color.WHITE if "pressed" in state else Color.TRANSPARENT
+		)
+	return button
+
+
+## Only one of each [param group] stays pressed.
+func _make_button(size: Vector2, color: Color, chosen: Color, group: ButtonGroup) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = size
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	button.button_group = group
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		var is_chosen := state.contains("pressed")
 		var style := StyleBoxFlat.new()
-		style.bg_color = color.lightened(0.15) if state == "hover" else color
+		style.bg_color = chosen if is_chosen else color
+		if state == "hover":
+			style.bg_color = color.lerp(CHOSEN_COLOR, 0.15)
 		style.border_color = CHOSEN_COLOR
 		style.set_border_width_all(SWATCH_BORDER if is_chosen else 0)
-		style.set_corner_radius_all(14)
+		style.set_corner_radius_all(12)
 		style.set_content_margin_all(0.0)
 		button.add_theme_stylebox_override(state, style)
-		button.add_theme_color_override(
-			"icon_%s_color" % state, Color.WHITE if is_chosen else Color.TRANSPARENT
-		)
-	button.pressed.connect(on_pressed)
-	to.add_child(button)
-
-
-func _get_group(of: GridContainer) -> ButtonGroup:
-	if of.get_child_count() == 0:
-		return ButtonGroup.new()
-	return (of.get_child(0) as Button).button_group
+	return button
 
 
 ## True with the wardrobe in the middle of the screen. With the camcorder in the hands, the

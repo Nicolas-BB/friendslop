@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+
+[sub_resource type="PrimitiveMesh" id="crown_mesh"]
+script = ExtResource("dome")
+radius = 0.42
+thickness = 0.04
+angle = 66.0
+
+[sub_resource type="TorusMesh" id="brim_mesh"]
+inner_radius = 0.35
+outer_radius = 0.46
+rings = 48
+ring_segments = 12
+
+[sub_resource type="SphereMesh" id="bill_mesh"]
+radius = 0.26
+height = 0.52
+radial_segments = 36
+rings = 18
+
+[sub_resource type="PrimitiveMesh" id="ridge_mesh"]
+script = ExtResource("dome")
+radius = 0.445
+thickness = 0.04
+angle = 66.0
+
+[sub_resource type="PrimitiveMesh" id="badge_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("white")
+size = Vector3(0.14, 0.09, 0.04)
+radius = 0.018
+
+[node name="HatHard" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.342, 0, 0.342, 0.94, 0, 0, 0)
+
+[node name="MainCrown" type="MeshInstance3D" parent="."]
+mesh = SubResource("crown_mesh")
+
+[node name="MainBrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("brim_mesh")
+
+[node name="MainBill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.08, 0.1, 0, -0.01, 1, 0, 0.165, -0.32)
+mesh = SubResource("bill_mesh")
+
+[node name="MainRidge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ridge_mesh")
+
+[node name="Badge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.848, -0.53, 0, 0.53, 0.848, 0, 0.265, -0.372)
+mesh = SubResource("badge_mesh")

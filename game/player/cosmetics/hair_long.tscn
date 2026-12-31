@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.37
+thickness = 0.055
+angle = 82.0
+
+[sub_resource type="PrimitiveMesh" id="back_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.68, 0.62, 0.26)
+radius = 0.12
+taper = 0.12
+segments = 5
+
+[sub_resource type="CapsuleMesh" id="lock_mesh"]
+radius = 0.065
+height = 0.44
+radial_segments = 16
+rings = 6
+
+[node name="HairLong" type="Node3D"]
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="MainBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.995, 0.105, 0, -0.105, 0.995, 0, -0.19, 0.24)
+mesh = SubResource("back_mesh")
+
+[node name="MainLockA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, -0.32, -0.18, 0.05)
+mesh = SubResource("lock_mesh")
+
+[node name="MainLockB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0.32, -0.18, 0.05)
+mesh = SubResource("lock_mesh")

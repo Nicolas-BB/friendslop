@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP e as GA, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1 e as CS, de 2026-12-31.
 
 ## Base do jogo
 
@@ -128,6 +128,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | L6-A | O guarda-roupa abre uma tela com o boneco girando e as opções. |
 | L7-A | O primeiro visual é sorteado. Depois, o jogo lembra a última escolha. |
 | L8 | São 6 tons de pele. |
+| PX1-B | Os cosméticos vêm antes da missão com o carro. |
+| CS1-A | Dá para trocar cabelo, chapéu, óculos, parte de cima, parte de baixo e calçado. |
+| CS2-A | Cerca de 4 peças por parte no começo, com "nenhum" em cabelo, chapéu e óculos. |
+| CS3-A | Cada parte tem a própria cor, entre as 8 da L4 mais preto e branco. O cabelo tem cores próprias. |
+| CS4-A | Todas as peças ficam liberadas desde o início. |
+| CS5-A | O chapéu fica preso na cabeça, mesmo no tombo. |
+| CS6-A | São dois PRs: primeiro a tela com abas, o cabelo, o chapéu e os óculos, e depois as roupas e os calçados. |
 
 ## Identidade visual
 
@@ -185,6 +192,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | MP5-A | O balcão da recepção fica vazio: qualquer jogador pode ficar atrás dele. |
 | MP6-A | As salas do primeiro PR entram como base, e o visual muda nos seguintes. |
 | AG10-A | A versão 0.13.0 sai depois da marca e dos móveis, sem esperar a garagem. |
+| AG11-A | A versão 0.14.0 sai logo depois da garagem. |
 | GA1-A | A garagem cresce para cerca de 10 × 9 m, com o teto mais alto, como na imagem de referência do usuário. |
 | GA2-A | O portão da garagem fica aberto, com a cidade ao fundo e uma barreira invisível. |
 | GA3-A | O carro verde já fica parado na plataforma. A viagem vem com a missão (L5). |
