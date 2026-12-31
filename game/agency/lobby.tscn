@@ -1,0 +1,460 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Script" path="res://game/shapes/window_wall.gd" id="window_wall"]
+[ext_resource type="Script" path="res://game/shapes/railing.gd" id="railing"]
+[ext_resource type="Script" path="res://game/shapes/stairs.gd" id="stairs"]
+[ext_resource type="Script" path="res://game/agency/skyline.gd" id="skyline"]
+[ext_resource type="Texture2D" path="res://game/agency/floor_tiles.svg" id="tiles"]
+[ext_resource type="Texture2D" path="res://game/agency/planks.svg" id="planks"]
+[ext_resource type="Texture2D" path="res://game/agency/building_windows.svg" id="building_windows"]
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.76, 0.69, 0.65, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="charcoal"]
+albedo_color = Color(0.17, 0.16, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="ceiling"]
+albedo_color = Color(0.24, 0.21, 0.23, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.78, 0.49, 0.28, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.86, 0.84, 0.84, 1)
+albedo_texture = ExtResource("tiles")
+roughness = 0.8
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="plank_floor"]
+albedo_texture = ExtResource("planks")
+roughness = 0.9
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.82, 1, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="light"]
+shading_mode = 0
+albedo_color = Color(1, 0.94, 0.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="buildings"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("building_windows")
+
+[sub_resource type="StandardMaterial3D" id="trees"]
+albedo_color = Color(0.5, 0.85, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="pavement"]
+albedo_color = Color(0.62, 0.55, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="pavement_mesh"]
+material = SubResource("pavement")
+size = Vector2(260, 260)
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("charcoal")
+inner_radius = 0.72
+outer_radius = 1.0
+rings = 48
+ring_segments = 12
+
+[sub_resource type="TorusMesh" id="ring_light_mesh"]
+material = SubResource("light")
+inner_radius = 0.77
+outer_radius = 0.95
+rings = 48
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="cable_mesh"]
+material = SubResource("charcoal")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 1.9
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="spot_mesh"]
+material = SubResource("light")
+top_radius = 0.13
+bottom_radius = 0.11
+height = 0.04
+radial_segments = 20
+rings = 1
+
+[node name="Lobby" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.5, 0)
+script = ExtResource("block")
+size = Vector3(12.7, 1, 13)
+material = SubResource("floor")
+
+[node name="Ceiling" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 6.75, 0)
+script = ExtResource("block")
+size = Vector3(12.9, 0.5, 13)
+material = SubResource("ceiling")
+
+[node name="BeamA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.36, -3)
+script = ExtResource("block")
+size = Vector3(12, 0.28, 0.24)
+material = SubResource("charcoal")
+
+[node name="BeamB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.36, 0)
+script = ExtResource("block")
+size = Vector3(12, 0.28, 0.24)
+material = SubResource("charcoal")
+
+[node name="BeamC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.36, 3)
+script = ExtResource("block")
+size = Vector3(12, 0.28, 0.24)
+material = SubResource("charcoal")
+
+[node name="North" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 3.25, -6.25)
+script = ExtResource("block")
+size = Vector3(12.7, 6.5, 0.5)
+material = SubResource("wall")
+skirting = SubResource("charcoal")
+
+[node name="ColumnA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.25, -5.93)
+script = ExtResource("block")
+size = Vector3(0.5, 6.5, 0.14)
+material = SubResource("charcoal")
+
+[node name="ColumnB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 3.25, -5.93)
+script = ExtResource("block")
+size = Vector3(0.5, 6.5, 0.14)
+material = SubResource("charcoal")
+
+[node name="WestLow" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 1.9, 0)
+script = ExtResource("block")
+size = Vector3(0.5, 3.8, 12)
+material = SubResource("wall")
+skirting = SubResource("charcoal")
+
+[node name="WestTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 6.3, 0)
+script = ExtResource("block")
+size = Vector3(0.5, 0.4, 12)
+material = SubResource("wall")
+
+[node name="WestPierA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 4.95, -5.7)
+script = ExtResource("block")
+size = Vector3(0.5, 2.3, 0.6)
+material = SubResource("wall")
+
+[node name="WestPierB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 4.95, 5.7)
+script = ExtResource("block")
+size = Vector3(0.5, 2.3, 0.6)
+material = SubResource("wall")
+
+[node name="WestWindow" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.12, 4.95, 0)
+script = ExtResource("window_wall")
+size = Vector2(10.8, 2.3)
+columns = 6
+rows = 1
+frame = SubResource("charcoal")
+glass = SubResource("glass")
+
+[node name="SouthLow" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.2, 6.25)
+script = ExtResource("block")
+size = Vector3(12.7, 0.4, 0.5)
+material = SubResource("charcoal")
+
+[node name="SouthTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 6.3, 6.25)
+script = ExtResource("block")
+size = Vector3(12.7, 0.4, 0.5)
+material = SubResource("wall")
+
+[node name="SouthPierA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.05, 3.25, 6.25)
+script = ExtResource("block")
+size = Vector3(0.9, 5.7, 0.5)
+material = SubResource("wall")
+
+[node name="SouthPierB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 3.25, 6.25)
+script = ExtResource("block")
+size = Vector3(0.6, 5.7, 0.5)
+material = SubResource("wall")
+
+[node name="SouthWindow" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 6.12)
+script = ExtResource("window_wall")
+size = Vector2(11.2, 5.7)
+columns = 6
+rows = 2
+frame = SubResource("charcoal")
+glass = SubResource("glass")
+
+[node name="EastA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 2, -5)
+script = ExtResource("block")
+size = Vector3(0.2, 4, 2)
+material = SubResource("wall")
+skirting = SubResource("charcoal")
+
+[node name="EastB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 2, 0)
+script = ExtResource("block")
+size = Vector3(0.2, 4, 4)
+material = SubResource("wall")
+skirting = SubResource("charcoal")
+
+[node name="EastC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 2, 5)
+script = ExtResource("block")
+size = Vector3(0.2, 4, 2)
+material = SubResource("wall")
+skirting = SubResource("charcoal")
+
+[node name="AboveDoorA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 3.2, -3)
+script = ExtResource("block")
+size = Vector3(0.2, 1.6, 2)
+material = SubResource("wall")
+
+[node name="AboveDoorB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 3.2, 3)
+script = ExtResource("block")
+size = Vector3(0.2, 1.6, 2)
+material = SubResource("wall")
+
+[node name="EastBand" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 4.35, 0)
+script = ExtResource("block")
+size = Vector3(0.4, 0.7, 12)
+material = SubResource("wall")
+
+[node name="EastTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 6.3, 0)
+script = ExtResource("block")
+size = Vector3(0.4, 0.4, 12)
+material = SubResource("wall")
+
+[node name="EastPierA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 5.4, -5.7)
+script = ExtResource("block")
+size = Vector3(0.4, 1.4, 0.6)
+material = SubResource("wall")
+
+[node name="EastPierB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 5.4, 5.7)
+script = ExtResource("block")
+size = Vector3(0.4, 1.4, 0.6)
+material = SubResource("wall")
+
+[node name="EastWindow" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.12, 5.4, 0)
+script = ExtResource("window_wall")
+size = Vector2(10.8, 1.4)
+columns = 6
+rows = 1
+frame = SubResource("charcoal")
+glass = SubResource("glass")
+
+[node name="Gallery" type="Node3D" parent="."]
+
+[node name="West" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.875, -2.7)
+script = ExtResource("block")
+size = Vector3(2.4, 0.25, 6.6)
+material = SubResource("plank_floor")
+
+[node name="North" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.875, -5.2)
+script = ExtResource("block")
+size = Vector3(7.2, 0.25, 1.6)
+material = SubResource("plank_floor")
+
+[node name="East" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.875, -3.3)
+script = ExtResource("block")
+size = Vector3(2.4, 0.25, 5.4)
+material = SubResource("plank_floor")
+
+[node name="EdgeWest" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.85, -1.9)
+script = ExtResource("block")
+size = Vector3(0.14, 0.38, 5.14)
+material = SubResource("wood")
+
+[node name="EdgeNorth" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -4.4)
+script = ExtResource("block")
+size = Vector3(7.06, 0.38, 0.14)
+material = SubResource("wood")
+
+[node name="EdgeEast" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.85, -2.5)
+script = ExtResource("block")
+size = Vector3(0.14, 0.38, 3.94)
+material = SubResource("wood")
+
+[node name="EdgeEastEnd" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.835, 2.85, -0.6)
+script = ExtResource("block")
+size = Vector3(2.33, 0.38, 0.14)
+material = SubResource("wood")
+
+[node name="EdgeWestEnd" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.135, 2.85, 0.6)
+script = ExtResource("block")
+size = Vector3(0.93, 0.38, 0.14)
+material = SubResource("wood")
+
+[node name="RailWest" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.62, 3.02, -4.42)
+script = ExtResource("railing")
+length = 5.0
+material = SubResource("charcoal")
+
+[node name="RailNorth" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.62, 3.02, -4.42)
+script = ExtResource("railing")
+length = 7.24
+material = SubResource("charcoal")
+
+[node name="RailEast" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.62, 3.02, -4.42)
+script = ExtResource("railing")
+length = 3.8
+material = SubResource("charcoal")
+
+[node name="RailEastEnd" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.62, 3.02, -0.62)
+script = ExtResource("railing")
+length = 2.34
+material = SubResource("charcoal")
+
+[node name="RailWestEnd" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.56, 3.02, 0.58)
+script = ExtResource("railing")
+length = 0.94
+material = SubResource("charcoal")
+
+[node name="Stairs" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0, 4.8)
+script = ExtResource("stairs")
+tread = SubResource("wood")
+body = SubResource("charcoal")
+
+[node name="RailStairs" type="StaticBody3D" parent="Gallery"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.56, 0.15, 4.7)
+script = ExtResource("railing")
+length = 4.12
+climb = 2.87
+material = SubResource("charcoal")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(0.8480, 0.2809, -0.4495, 0, 0.8480, 0.5300, 0.5300, -0.4495, 0.7191, 0, 8, 0)
+light_color = Color(1, 0.68, 0.45, 1)
+light_energy = 0.45
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 32.0
+
+[node name="LampA" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.35, -1.2)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 0.65
+shadow_enabled = true
+omni_range = 12.0
+
+[node name="LampB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.35, 2.2)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 0.65
+shadow_enabled = true
+omni_range = 12.0
+
+[node name="RingA" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, -1.4, 4.68, -1.2)
+mesh = SubResource("ring_mesh")
+
+[node name="RingLightA" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.5, -1.2)
+mesh = SubResource("ring_light_mesh")
+
+[node name="CableA" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.26, 5.65, -1.2)
+mesh = SubResource("cable_mesh")
+
+[node name="CableB" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54, 5.65, -1.2)
+mesh = SubResource("cable_mesh")
+
+[node name="RingB" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 1.8, 4.68, 2.2)
+mesh = SubResource("ring_mesh")
+
+[node name="RingLightB" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.5, 2.2)
+mesh = SubResource("ring_light_mesh")
+
+[node name="CableC" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 5.65, 2.2)
+mesh = SubResource("cable_mesh")
+
+[node name="CableD" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.66, 5.65, 2.2)
+mesh = SubResource("cable_mesh")
+
+[node name="ComputerSpot" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.73, -2)
+mesh = SubResource("spot_mesh")
+
+[node name="ComputerLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.3, -2)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="WardrobeSpot" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.73, -5)
+mesh = SubResource("spot_mesh")
+
+[node name="WardrobeLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.3, -4.6)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="City" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.2, 0)
+script = ExtResource("skyline")
+building_material = SubResource("buildings")
+tree_material = SubResource("trees")
+
+[node name="Pavement" type="MeshInstance3D" parent="City"]
+cast_shadow = 0
+mesh = SubResource("pavement_mesh")

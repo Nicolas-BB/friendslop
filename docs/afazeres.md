@@ -44,7 +44,9 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Mesa do PC, com quase tudo solto (J3-A, PC2 a PC4)
 - [x] Tela de edição (J3-A, PC5-A, TE1 a TE3)
 - [x] Salas da agência: paredes, cores, luz e portas com física (J3-A, AG5-A a AG7-A)
-- [ ] Móveis e objetos da agência (AG8-B)
+- [x] Saguão alto, com mezanino, escada, janelas para a cidade e as cores novas (MP1-A a MP3-A)
+- [ ] Marca, móveis e objetos do saguão (MP4-A, MP5-A, AG8-B)
+- [ ] Descanso e garagem no mesmo estilo (MP3-A)
 
 ## Depois do multiplayer
 

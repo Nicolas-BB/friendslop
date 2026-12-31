@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF e as AG, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG e as MP, de 2026-12-31.
 
 ## Base do jogo
 
@@ -178,6 +178,12 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | AG7-A | Uma cor por sala: estúdio lilás claro, descanso creme com madeira, garagem cinza com faixa amarela. |
 | AG8-B | Mobília completa. Fixos: sofá, mesa de centro, balcão com geladeira, estante, tapetes, placa com o logo "RD", quadro branco no estúdio, máquina de refrigerante e pebolim. Soltos: 2 almofadas, 2 canecas, 1 planta e pufes. |
 | AG9-A | São dois PRs: primeiro paredes, cores, luz e portas; depois os móveis e os objetos. |
+| MP1-A | O mapa é mais vivo e ambientado, como nas imagens de referência do usuário. O estúdio vira um saguão alto, e o descanso e a garagem continuam atrás das portas. |
+| MP2-A | O saguão tem um mezanino, aonde se chega por uma escada. Cair de lá derruba o boneco. |
+| MP3-A | A agência inteira usa bege, grafite, madeira clara e verde, inclusive o guarda-roupa. Substitui a AG7-A. |
+| MP4-A | O logo "RD" aparece na parede, no balcão, no tapete e na bandeira, com cartazes em português. |
+| MP5-A | O balcão da recepção fica vazio: qualquer jogador pode ficar atrás dele. |
+| MP6-A | As salas do primeiro PR entram como base, e o visual muda nos seguintes. |
 
 ## Som
 
