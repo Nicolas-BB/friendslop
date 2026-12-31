@@ -1,179 +1,252 @@
 class_name WardrobeScreen
 extends CanvasLayer
 ## The window of the [Wardrobe] (L6-A): the body of the player, which turns when they drag the
-## mouse (L9), and a tab for each part of the looks (CS1-A). Each click is worn at once, so the
-## others see it too. In the main menu there is no player yet, and it changes only what the game
-## remembers (ME4-A).
+## mouse (L9), and the pieces in three tabs (TP2-A), each with its picture (TP4-A). The body here
+## changes at once, but the player and the others only see the new looks after Save (TP6-A). In
+## the main menu there is no player yet, and it changes only what the game remembers (ME4-A).
 
 signal closed
 
 ## In radians for each pixel of the drag.
 const TURN_SPEED := 0.01
-const SWATCH_SIZE := Vector2(35.0, 40.0)
-const SWATCH_BORDER := 4
-const SWATCH_EDGE := 2
-const SWATCH_COLUMNS := 10
-const SWATCH_GAP := 5
-const PIECE_SIZE := Vector2(128.0, 40.0)
-const PIECE_COLUMNS := 3
-## With more rows of pieces than this, they scroll. A bit of the next row shows that.
-const MAX_ROWS := 3
-const SCROLL_SIZE := Vector2(412.0, 156.0)
-const TAB_SIZE := Vector2(76.0, 38.0)
-const GAP := 8
-## Marks the choice (H4).
+const SWATCH_SIZE := Vector2(27.0, 27.0)
+const SWATCH_GAP := 6
+const GAP := 6
+const TAB_SIZE := Vector2(0.0, 46.0)
+const ICON_WIDTH := 22
+const SECTION_ICON_SIZE := Vector2(18.0, 18.0)
+const SECTION_FONT_SIZE := 15
+const CHECK_SIZE := 18.0
 const CHECK := preload("res://game/agency/check.svg")
-const CHOSEN_COLOR := Color(0.024, 0.718, 0.478)
+const NONE := preload("res://game/menu/icons/none.svg")
+const SHIRT := preload("res://game/menu/icons/shirt.svg")
+const HAT := preload("res://game/menu/icons/hat.svg")
+const HAIR := preload("res://game/menu/icons/hair.svg")
+const CHOSEN_COLOR := Color(0.05, 0.8, 0.55)
 ## Around the colors that are not chosen, or the black one would vanish in the panel.
 const EDGE_COLOR := Color(0.33, 0.33, 0.4)
-## In the order of the tabs. The names of the pieces are in the order of [constant
-## Outfit.PIECES], and a tab with no pieces has only colors.
+## What the camera looks at when it is close, in meters from the floor.
+const HEAD_HEIGHT := 1.15
+const TORSO_HEIGHT := 0.68
+const LEGS_HEIGHT := 0.3
+## The names of the pieces are in the order of [constant Outfit.PIECES], and show with the mouse
+## over the card (TP8-A).
 const TABS: Array[Dictionary] = [
 	{
-		"title": "Cabelo",
-		"piece": &"hair",
-		"color": &"hair_color",
-		"names": ["Nenhum", "Curto", "Cacheado", "Coque", "Comprido"],
-	},
-	{
-		"title": "Cabeça",
-		"piece": &"hat",
-		"color": &"hat_color",
-		"names":
+		"title": "Visual",
+		"icon": SHIRT,
+		"columns": 7,
+		"card": 69.0,
+		"sections":
 		[
-			"Nenhum",
-			"Boné",
-			"Boné virado",
-			"Gorro",
-			"Gorro estrela",
-			"Fone",
-			"Fone de gato",
-			"Headset",
-			"Coroa",
+			{
+				"title": "Parte de cima",
+				"icon": SHIRT,
+				"piece": &"top",
+				"color": &"color",
+				"color_title": "Cor da parte de cima",
+				"focus": TORSO_HEIGHT,
+				"names":
+				[
+					"Moletom",
+					"Moletom RD",
+					"Moletom rosto",
+					"Moletom estrela",
+					"Moletom coroa",
+					"Moletom game",
+					"Moletom balão",
+					"Moletom alerta",
+					"Raio",
+					"Logo RD",
+					"Número 23",
+					"Coroa",
+					"Raglan",
+					"Monstrinho",
+					"Chamas",
+					"Futebol",
+					"Carinha X",
+					"Jaqueta time",
+					"Acolchoada",
+					"Com bolsos",
+					"Couro",
+					"Colete",
+					"Xadrez",
+					"Palmeiras",
+					"Jaleco",
+				],
+			},
+			{
+				"title": "Parte de baixo",
+				"icon": preload("res://game/menu/icons/pants.svg"),
+				"piece": &"bottom",
+				"color": &"bottom_color",
+				"color_title": "Cor da parte de baixo",
+				"focus": LEGS_HEIGHT,
+				"names":
+				[
+					"Lisa",
+					"Logo RD",
+					"Listras RD",
+					"Diagonal",
+					"Número 23",
+					"Estrela",
+					"Rosto",
+					"Balão",
+					"Coroa e friso",
+					"Xadrez",
+					"Palmeiras",
+					"Punho coroa",
+					"Punho raio",
+					"Cargo",
+					"Camuflada",
+					"Jeans",
+					"Rasgada",
+					"Quadriculada",
+					"Risca de giz",
+					"Tiras verdes",
+					"Tática",
+				],
+			},
+			{
+				"title": "Calçado",
+				"icon": preload("res://game/menu/icons/shoe.svg"),
+				"piece": &"shoes",
+				"color": &"shoes_color",
+				"color_title": "Cor do calçado",
+				"focus": LEGS_HEIGHT,
+				"names":
+				[
+					"Liso",
+					"Alto raio",
+					"Alto estrela",
+					"Alto ziguezague",
+					"Alto balão",
+					"Listras",
+					"Coroa",
+					"Logo RD",
+					"Raio",
+					"Monstrinho",
+					"Rosto",
+					"Chamas",
+					"Carinha X",
+					"Bota fivela",
+					"Bota trabalho",
+					"Chinelo",
+					"Quadriculado",
+					"Tamanco",
+					"Corrida",
+				],
+			},
 		],
 	},
 	{
-		"title": "Óculos",
-		"piece": &"glasses",
-		"color": &"glasses_color",
-		"names": ["Nenhum", "Redondo", "Escuro", "Pixelado", "Neve"],
-	},
-	{
-		"title": "Pescoço",
-		"piece": &"neck",
-		"color": &"neck_color",
-		"names": ["Nenhum", "Corrente", "Plaquinha", "Coleira", "Máscara", "Bandana", "Lenço"],
-	},
-	{
-		"title": "Costas",
-		"piece": &"back",
-		"color": &"back_color",
-		"names":
-		["Nenhum", "Mochila", "Mochila rosto", "Mochila estrela", "Sacola", "Bolsa", "Skate"],
-	},
-	{
-		"title": "Cima",
-		"piece": &"top",
-		"color": &"color",
-		"names":
+		"title": "Acessórios",
+		"icon": HAT,
+		"columns": 7,
+		"card": 67.0,
+		"sections":
 		[
-			"Moletom",
-			"Moletom RD",
-			"Moletom rosto",
-			"Moletom estrela",
-			"Moletom coroa",
-			"Moletom game",
-			"Moletom balão",
-			"Moletom alerta",
-			"Raio",
-			"Logo RD",
-			"Número 23",
-			"Coroa",
-			"Raglan",
-			"Monstrinho",
-			"Chamas",
-			"Futebol",
-			"Carinha X",
-			"Jaqueta time",
-			"Acolchoada",
-			"Com bolsos",
-			"Couro",
-			"Colete",
-			"Xadrez",
-			"Palmeiras",
-			"Jaleco",
+			{
+				"title": "Cabeça",
+				"icon": HAT,
+				"piece": &"hat",
+				"color": &"hat_color",
+				"color_title": "Cor do acessório da cabeça",
+				"focus": HEAD_HEIGHT,
+				"names":
+				[
+					"Nenhum",
+					"Boné",
+					"Boné virado",
+					"Gorro",
+					"Gorro estrela",
+					"Fone",
+					"Fone de gato",
+					"Headset",
+					"Coroa",
+				],
+			},
+			{
+				"title": "Óculos",
+				"icon": preload("res://game/menu/icons/glasses.svg"),
+				"piece": &"glasses",
+				"color": &"glasses_color",
+				"color_title": "Cor dos óculos",
+				"focus": HEAD_HEIGHT,
+				"names": ["Nenhum", "Redondo", "Escuro", "Pixelado", "Neve"],
+			},
+			{
+				"title": "Pescoço",
+				"icon": preload("res://game/menu/icons/necklace.svg"),
+				"piece": &"neck",
+				"color": &"neck_color",
+				"color_title": "Cor do acessório do pescoço",
+				"focus": TORSO_HEIGHT,
+				"names":
+				["Nenhum", "Corrente", "Plaquinha", "Coleira", "Máscara", "Bandana", "Lenço"],
+			},
+			{
+				"title": "Costas",
+				"icon": preload("res://game/menu/icons/backpack.svg"),
+				"piece": &"back",
+				"color": &"back_color",
+				"color_title": "Cor do acessório das costas",
+				"focus": TORSO_HEIGHT,
+				"names":
+				[
+					"Nenhum",
+					"Mochila",
+					"Mochila rosto",
+					"Mochila estrela",
+					"Sacola",
+					"Bolsa",
+					"Skate",
+				],
+			},
 		],
 	},
 	{
-		"title": "Baixo",
-		"piece": &"bottom",
-		"color": &"bottom_color",
-		"names":
+		"title": "Cabelos",
+		"icon": HAIR,
+		"columns": 5,
+		"card": 99.0,
+		"sections":
 		[
-			"Lisa",
-			"Logo RD",
-			"Listras RD",
-			"Diagonal",
-			"Número 23",
-			"Estrela",
-			"Rosto",
-			"Balão",
-			"Coroa e friso",
-			"Xadrez",
-			"Palmeiras",
-			"Punho coroa",
-			"Punho raio",
-			"Cargo",
-			"Camuflada",
-			"Jeans",
-			"Rasgada",
-			"Quadriculada",
-			"Risca de giz",
-			"Tiras verdes",
-			"Tática",
+			{
+				"title": "Cabelo",
+				"icon": HAIR,
+				"piece": &"hair",
+				"color": &"hair_color",
+				"color_title": "Cor do cabelo",
+				"focus": HEAD_HEIGHT,
+				"names": ["Nenhum", "Curto", "Cacheado", "Coque", "Comprido"],
+			},
 		],
 	},
-	{
-		"title": "Calçado",
-		"piece": &"shoes",
-		"color": &"shoes_color",
-		"names":
-		[
-			"Liso",
-			"Alto raio",
-			"Alto estrela",
-			"Alto ziguezague",
-			"Alto balão",
-			"Listras",
-			"Coroa",
-			"Logo RD",
-			"Raio",
-			"Monstrinho",
-			"Rosto",
-			"Chamas",
-			"Carinha X",
-			"Bota fivela",
-			"Bota trabalho",
-			"Chinelo",
-			"Quadriculado",
-			"Tamanco",
-			"Corrida",
-		],
-	},
-	{"title": "Pele", "color": &"skin"},
 ]
 
 var _doll: Node3D
+## What the body here wears, not saved yet.
+var _draft: Outfit
 ## The buttons of each of the [constant Outfit.CHOICES].
-var _options: Dictionary[StringName, GridContainer] = {}
-## The colors of each kind of piece, which only show with something to paint.
-var _piece_colors: Dictionary[StringName, Control] = {}
+var _options: Dictionary[StringName, Container] = {}
+## Of each kind of piece, only while the window is open.
+var _photos: Dictionary[StringName, PiecePhotos] = {}
+## The section of the last piece that the player clicked in each tab: its color shows below
+## (TP3-A).
+var _last_sections: Array[Dictionary] = []
+var _tab := 0
 
 @onready var _hint: Label = $Hint
 @onready var _window: Control = $Window
-@onready var _tabs: GridContainer = $Window/Panel/Choices/Tabs
-@onready var _pages: Control = $Window/Panel/Choices/Pages
+@onready var _tabs: HBoxContainer = $Window/Tabs
+@onready var _pages: PanelContainer = $Window/Pieces
+@onready var _color_title: Label = $Window/Colors/Sides/Piece/Title/Label
+@onready var _no_color: Label = $Window/Colors/Sides/Piece/NoColor
+@onready var _save_button: Button = $Window/Footer/Save
+@onready var _back_button: Button = $Window/Footer/Back
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
+@onready var _room: DressingRoom = $Window/Screen/Viewport/DressingRoom
 ## Both are null in the main menu.
 @onready var _player := owner as Player
 @onready var _grabber: Grabber = owner.get_node_or_null("%Grabber")
@@ -181,15 +254,25 @@ var _piece_colors: Dictionary[StringName, Control] = {}
 
 func _ready() -> void:
 	var group := ButtonGroup.new()
+	$Window/Colors/Sides/Skin.add_child(_make_swatches(&"skin"))
 	for i in TABS.size():
-		var tab := _make_text_button(TABS[i]["title"], TAB_SIZE, group)
+		var tab := _make_button(TAB_SIZE, group, &"ChoiceButton")
+		tab.text = TABS[i]["title"]
+		tab.icon = TABS[i]["icon"]
+		tab.add_theme_constant_override("icon_max_width", ICON_WIDTH)
+		tab.add_theme_constant_override("h_separation", GAP)
 		tab.pressed.connect(_open_tab.bind(i))
 		_tabs.add_child(tab)
 		_pages.add_child(_make_page(TABS[i]))
-	(_tabs.get_child(0) as Button).button_pressed = true
-	_open_tab(0)
-	$Window/Panel/Choices/Done.pressed.connect(close)
-	_window.gui_input.connect(_turn_doll)
+		for section: Dictionary in TABS[i]["sections"]:
+			$Window/Colors/Sides/Piece.add_child(_make_swatches(section["color"]))
+		_last_sections.append(TABS[i]["sections"][0])
+	_save_button.pressed.connect(save)
+	_back_button.pressed.connect(close)
+	_window.gui_input.connect(_move_view)
+	# Over the panels, the wheel only scrolls the pieces.
+	for panel: Control in [_pages, $Window/Colors, $Window/Footer]:
+		panel.mouse_force_pass_scroll_events = false
 	_window.visible = false
 	_hint.visible = false
 
@@ -225,23 +308,41 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_draft = _player.outfit if _player != null else Session.settings.outfit
 	_doll = Doll.make()
 	# Starts facing the camera.
 	_doll.rotation.y = PI
 	_viewport.add_child(_doll)
-	_show_outfit()
+	_room.reset_zoom()
 	if _grabber != null:
 		# The window takes the mouse, so the player would never let go.
 		_grabber.release()
 	_window.visible = true
+	(_tabs.get_child(0) as Button).button_pressed = true
+	_open_tab(0)
 	get_viewport().disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## The choice stays for the next time the game opens (L7-A).
+func save() -> void:
+	if _player != null:
+		_player.wear(_draft)
+	Session.settings.outfit = _draft
+	Session.settings.save()
+	close()
+
+
+## Forgets what was not saved.
 func close() -> void:
 	_doll.queue_free()
 	_doll = null
+	for piece in _photos:
+		for card: Button in _options[piece].get_children():
+			card.icon = null
+		_photos[piece].queue_free()
+	_photos.clear()
 	_window.visible = false
 	get_viewport().disable_3d = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -250,118 +351,172 @@ func close() -> void:
 	closed.emit()
 
 
-## The front of the body follows the mouse. The panel keeps the clicks on it, so a drag that
-## starts there never gets here.
-func _turn_doll(event: InputEvent) -> void:
+## The front of the body follows the mouse, and the wheel brings it closer. The panels keep the
+## clicks on them, so a drag that starts there never gets here.
+func _move_view(event: InputEvent) -> void:
+	if not is_open():
+		return
 	var motion := event as InputEventMouseMotion
-	if is_open() and motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_doll.rotate_y(motion.relative.x * TURN_SPEED)
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed:
+		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_room.zoom_by(1)
+		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_room.zoom_by(-1)
 
 
-## The choice stays for the next time the game opens (L7-A).
-func _wear(choice: StringName, value: int) -> void:
-	var outfit := _get_outfit().change(choice, value)
-	if _player != null:
-		_player.wear(outfit)
-	Session.settings.outfit = outfit
-	Session.settings.save()
-	_show_outfit()
+func _try_on(choice: StringName, value: int) -> void:
+	_draft = _draft.change(choice, value)
+	_show_draft()
 
 
-func _get_outfit() -> Outfit:
-	return _player.outfit if _player != null else Session.settings.outfit
+func _pick_piece(section: Dictionary, value: int) -> void:
+	_last_sections[_tab] = section
+	_try_on(section["piece"], value)
 
 
-func _show_outfit() -> void:
-	var outfit := _get_outfit()
-	outfit.dress(_doll)
+func _show_draft() -> void:
+	_draft.dress(_doll)
 	for choice in _options:
-		var chosen: int = outfit.get(choice)
+		var chosen: int = _draft.get(choice)
 		(_options[choice].get_child(chosen) as Button).button_pressed = true
-	for piece in _piece_colors:
-		_piece_colors[piece].visible = outfit.has_color(piece)
+	for photos: PiecePhotos in _photos.values():
+		photos.show_colors(_draft)
+	var last := _last_sections[_tab]
+	var has_color := _draft.has_color(last["piece"])
+	_room.focus = last["focus"]
+	_color_title.text = last["color_title"]
+	_no_color.visible = not has_color
+	for tab in TABS:
+		for section: Dictionary in tab["sections"]:
+			_options[section["color"]].visible = has_color and section == last
 
 
 func _open_tab(tab: int) -> void:
+	_tab = tab
 	for i in _pages.get_child_count():
 		(_pages.get_child(i) as Control).visible = i == tab
+	_show_draft()
+	for section: Dictionary in TABS[tab]["sections"]:
+		# One kind in each frame, or the game of the host would stop for everyone. The scroll
+		# also only knows its size after the page shows.
+		await get_tree().process_frame
+		if not is_inside_tree() or not is_open() or _tab != tab:
+			return
+		_take_photos(section)
+		var cards := _options[section["piece"]]
+		var chosen: int = _draft.get(section["piece"])
+		(cards.get_parent() as ScrollContainer).ensure_control_visible(cards.get_child(chosen))
+
+
+func _take_photos(section: Dictionary) -> void:
+	var piece: StringName = section["piece"]
+	if _photos.has(piece):
+		return
+	var photos := PiecePhotos.new(piece, section["color"], _draft)
+	_photos[piece] = photos
+	add_child(photos)
+	var cards := _options[piece].get_children()
+	for i in cards.size():
+		var photo := photos.get_photo(i)
+		(cards[i] as Button).icon = photo if photo != null else NONE
 
 
 func _make_page(tab: Dictionary) -> Control:
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", GAP * 2)
-	if tab.has("piece"):
-		var piece: StringName = tab["piece"]
-		var pieces := _make_options(piece, PIECE_COLUMNS, GAP)
-		var names: Array = tab["names"]
-		var group := ButtonGroup.new()
-		for i in names.size():
-			var button := _make_text_button(names[i], PIECE_SIZE, group)
-			button.pressed.connect(_wear.bind(piece, i))
-			pieces.add_child(button)
-		if names.size() > PIECE_COLUMNS * MAX_ROWS:
-			var scroll := ScrollContainer.new()
-			scroll.custom_minimum_size = SCROLL_SIZE
-			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			scroll.add_child(pieces)
-			page.add_child(scroll)
-		else:
-			page.add_child(pieces)
-	var color_choice: StringName = tab["color"]
-	var colors := _make_options(color_choice, SWATCH_COLUMNS, SWATCH_GAP)
-	var color_group := ButtonGroup.new()
-	var palette := Outfit.PALETTES[color_choice]
-	for i in palette.size():
-		var swatch := _make_swatch(palette[i], color_group)
-		swatch.pressed.connect(_wear.bind(color_choice, i))
-		colors.add_child(swatch)
-	page.add_child(colors)
-	if tab.has("piece"):
-		_piece_colors[tab["piece"]] = colors
+	page.add_theme_constant_override("separation", GAP)
+	for section: Dictionary in tab["sections"]:
+		var title := HBoxContainer.new()
+		var icon := TextureRect.new()
+		icon.texture = section["icon"]
+		icon.custom_minimum_size = SECTION_ICON_SIZE
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		title.add_child(icon)
+		var label := Label.new()
+		label.text = section["title"]
+		label.add_theme_font_size_override("font_size", SECTION_FONT_SIZE)
+		title.add_child(label)
+		page.add_child(title)
+		page.add_child(_make_cards(section, tab["columns"], tab["card"]))
 	return page
 
 
-func _make_options(choice: StringName, columns: int, gap: int) -> GridContainer:
-	var options := GridContainer.new()
-	options.columns = columns
-	options.add_theme_constant_override("h_separation", gap)
-	options.add_theme_constant_override("v_separation", gap)
-	_options[choice] = options
-	return options
+## The pieces of a section. The ones that do not fit scroll.
+func _make_cards(section: Dictionary, columns: int, card_size: float) -> ScrollContainer:
+	var cards := GridContainer.new()
+	cards.columns = columns
+	cards.add_theme_constant_override("h_separation", GAP)
+	cards.add_theme_constant_override("v_separation", GAP)
+	var group := ButtonGroup.new()
+	var names: Array = section["names"]
+	for i in names.size():
+		var card := _make_button(Vector2.ONE * card_size, group, &"CardButton")
+		card.tooltip_text = names[i]
+		card.expand_icon = true
+		card.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(_make_check(card))
+		card.pressed.connect(_pick_piece.bind(section, i))
+		cards.add_child(card)
+	_options[section["piece"]] = cards
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(cards)
+	return scroll
 
 
-func _make_text_button(text: String, size: Vector2, group: ButtonGroup) -> Button:
-	var button := _make_button(size, group)
-	button.text = text
-	button.theme_type_variation = &"ChoiceButton"
-	return button
+## The mark in the corner of [param card] while it is the chosen one (H4).
+func _make_check(card: Button) -> TextureRect:
+	var check := TextureRect.new()
+	check.texture = CHECK
+	check.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	check.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	check.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	check.offset_left = -CHECK_SIZE - 3.0
+	check.offset_right = -3.0
+	check.offset_top = 3.0
+	check.offset_bottom = CHECK_SIZE + 3.0
+	check.visible = false
+	card.toggled.connect(func(is_chosen: bool) -> void: check.visible = is_chosen)
+	return check
 
 
+func _make_swatches(choice: StringName) -> Container:
+	var swatches := HBoxContainer.new()
+	swatches.add_theme_constant_override("separation", SWATCH_GAP)
+	var group := ButtonGroup.new()
+	var palette := Outfit.PALETTES[choice]
+	for i in palette.size():
+		var swatch := _make_swatch(palette[i], group)
+		swatch.pressed.connect(_try_on.bind(choice, i))
+		swatches.add_child(swatch)
+	_options[choice] = swatches
+	return swatches
+
+
+## A round button, with a green ring when it is the chosen one.
 func _make_swatch(color: Color, group: ButtonGroup) -> Button:
-	var button := _make_button(SWATCH_SIZE, group)
-	button.icon = CHECK
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.add_theme_constant_override("icon_max_width", 17)
+	var swatch := _make_button(SWATCH_SIZE, group, &"")
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		button.add_theme_color_override(
-			"icon_%s_color" % state, Color.WHITE if "pressed" in state else Color.TRANSPARENT
-		)
 		var is_chosen := "pressed" in state
 		var style := StyleBoxFlat.new()
 		style.bg_color = color
 		style.border_color = EDGE_COLOR if state == "normal" else CHOSEN_COLOR
-		style.set_border_width_all(SWATCH_BORDER if is_chosen else SWATCH_EDGE)
-		style.set_corner_radius_all(12)
+		style.set_border_width_all(4 if is_chosen else 2)
+		style.set_corner_radius_all(int(SWATCH_SIZE.x / 2.0))
 		style.set_content_margin_all(0.0)
-		button.add_theme_stylebox_override(state, style)
-	return button
+		swatch.add_theme_stylebox_override(state, style)
+	return swatch
 
 
 ## Only one of each [param group] stays pressed.
-func _make_button(size: Vector2, group: ButtonGroup) -> Button:
+func _make_button(size: Vector2, group: ButtonGroup, type: StringName) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = size
+	button.theme_type_variation = type
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
 	button.button_group = group

@@ -17,7 +17,7 @@ Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na
 
 ### Roupa e tela cheia
 
-A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência. A **tela cheia** fica em **Opções** e no menu do **Esc**.
+A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência, e só vale depois de **Salvar personagem**. A **tela cheia** fica em **Opções** e no menu do **Esc**.
 
 ### Portas
 
