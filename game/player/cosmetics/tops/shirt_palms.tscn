@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/tee_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/lapels.tscn" id="lapels"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/palms_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[sub_resource type="StandardMaterial3D" id="sleeve_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(0.55, 0.45, 1)
+uv1_offset = Vector3(0.03, 0.18, 0)
+
+[sub_resource type="PrimitiveMesh" id="sleeve_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.205, 0.18, 0.205)
+radius = 0.08
+taper = 0.2
+segments = 4
+wraps_drawing = true
+
+[node name="ShirtPalms" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+material_override = SubResource("cloth")
+
+[node name="Lapels" parent="." instance=ExtResource("lapels")]
+
+[node name="MainSleeve" parent="Sleeve" index="0"]
+mesh = SubResource("sleeve_mesh")
+material_override = SubResource("sleeve_cloth")

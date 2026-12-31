@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/tee_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/tops/top_body.tres" id="body"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/rd_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(10, 2.5, 1)
+uv1_offset = Vector3(-4.5, -0.2, 0)
+texture_repeat = false
+
+[sub_resource type="PrimitiveMesh" id="vest_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.49, 0.32, 0.43)
+radius = 0.1
+taper = 0.2
+segments = 4
+wraps_drawing = true
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("arc")
+radius = 0.163
+angle = 190.0
+thickness = 0.035
+width = 0.07
+strips = 24
+
+[sub_resource type="PrimitiveMesh" id="pouch_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.115, 0.1, 0.055)
+radius = 0.02
+
+[sub_resource type="PrimitiveMesh" id="flap_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.122, 0.036, 0.062)
+radius = 0.014
+
+[node name="VestTactical" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("vest_mesh")
+material_override = SubResource("cloth")
+
+[node name="MainCollar" parent="." index="1"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
+
+[node name="Shirt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = ExtResource("body")
+material_override = ExtResource("charcoal")
+
+[node name="MainStrapA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1, 0.262, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="MainStrapB" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.262, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="MainPouchA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.085, 0.065, -0.21)
+rotation_degrees = Vector3(5, 0, 0)
+mesh = SubResource("pouch_mesh")
+
+[node name="MainPouchB" type="MeshInstance3D" parent="."]
+position = Vector3(0.085, 0.065, -0.21)
+rotation_degrees = Vector3(5, 0, 0)
+mesh = SubResource("pouch_mesh")
+
+[node name="FlapA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.085, 0.105, -0.208)
+rotation_degrees = Vector3(5, 0, 0)
+mesh = SubResource("flap_mesh")
+
+[node name="FlapB" type="MeshInstance3D" parent="."]
+position = Vector3(0.085, 0.105, -0.208)
+rotation_degrees = Vector3(5, 0, 0)
+mesh = SubResource("flap_mesh")
+
+[node name="MainSleeve" parent="Sleeve" index="0"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
+
+[node name="MainCuff" parent="Sleeve" index="1"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true

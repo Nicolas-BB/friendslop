@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PrimitiveMesh" id="lapel_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.085, 0.16, 0.026)
+radius = 0.012
+taper = 0.35
+
+[node name="Lapels" type="Node3D"]
+
+[node name="MainLapelA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.082, 0.315, -0.168)
+rotation_degrees = Vector3(14, 12, -24)
+mesh = SubResource("lapel_mesh")
+
+[node name="MainLapelB" type="MeshInstance3D" parent="."]
+position = Vector3(0.082, 0.315, -0.168)
+rotation_degrees = Vector3(14, -12, 24)
+mesh = SubResource("lapel_mesh")
