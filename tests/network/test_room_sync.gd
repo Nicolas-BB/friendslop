@@ -76,6 +76,23 @@ func test_the_whole_room_fits_in_one_message_with_everyone_fallen() -> void:
 	assert_lt(message.size(), 1300)
 
 
+func test_a_place_arrives_the_same_however_it_is_turned() -> void:
+	var places: Array[Transform3D] = []
+	for x in range(-180, 180, 45):
+		for y in range(-180, 180, 45):
+			for z in range(-180, 180, 30):
+				var turn := Vector3(deg_to_rad(x), deg_to_rad(y), deg_to_rad(z))
+				places.append(Transform3D(Basis.from_euler(turn), Vector3(x, y, z) / 10.0))
+	var bytes := host._write_places(places)
+	var read := host._read_places(bytes, bytes, 0.0)
+	var worst := 0.0
+	for i in places.size():
+		var turned := (read[i].basis * places[i].basis.inverse()).get_rotation_quaternion()
+		worst = maxf(worst, turned.get_angle() if turned.w > 0.0 else TAU - turned.get_angle())
+		assert_almost_eq(read[i].origin, places[i].origin, Vector3.ONE * 0.001)
+	assert_lt(worst, deg_to_rad(0.1))
+
+
 func test_the_guest_carries_and_throws_a_prop() -> void:
 	await connect_both()
 	guest_player.position = Vector3(2.0, 0.0, 0.4)

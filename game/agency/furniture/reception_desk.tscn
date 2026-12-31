@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Texture2D" path="res://game/agency/logo.svg" id="logo"]
+
+[sub_resource type="CylinderMesh" id="cup_mesh"]
+material = ExtResource("charcoal")
+top_radius = 0.05
+bottom_radius = 0.045
+height = 0.12
+radial_segments = 20
+rings = 1
+
+[node name="ReceptionDesk" type="Node3D"]
+
+[node name="Top" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+script = ExtResource("block")
+size = Vector3(3.3, 0.1, 0.8)
+material = ExtResource("wood")
+radius = 0.045
+
+[node name="Left" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.55, 0)
+script = ExtResource("block")
+size = Vector3(0.8, 0.92, 0.74)
+material = ExtResource("wood")
+radius = 0.07
+
+[node name="Right" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.55, 0)
+script = ExtResource("block")
+size = Vector3(0.8, 0.92, 0.74)
+material = ExtResource("wood")
+radius = 0.07
+
+[node name="Front" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.2)
+script = ExtResource("block")
+size = Vector3(1.7, 0.92, 0.3)
+material = ExtResource("charcoal")
+
+[node name="Base" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("block")
+size = Vector3(3.1, 0.1, 0.66)
+material = ExtResource("charcoal")
+
+[node name="Logo" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.356)
+pixel_size = 0.0009
+shaded = true
+texture = ExtResource("logo")
+
+[node name="Screen" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.4, -0.05)
+script = ExtResource("block")
+size = Vector3(0.56, 0.36, 0.05)
+material = ExtResource("charcoal")
+radius = 0.02
+
+[node name="ScreenFoot" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.16, -0.05)
+script = ExtResource("block")
+size = Vector3(0.08, 0.16, 0.05)
+material = ExtResource("charcoal")
+
+[node name="Cup" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.16, 0.1)
+mesh = SubResource("cup_mesh")
+
+[node name="PencilA" type="StaticBody3D" parent="."]
+transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0.93, 1.25, 0.1)
+script = ExtResource("block")
+size = Vector3(0.016, 0.16, 0.016)
+material = ExtResource("wood")
+is_solid = false
+
+[node name="PencilB" type="StaticBody3D" parent="."]
+transform = Transform3D(0.985, 0.174, 0, -0.174, 0.985, 0, 0, 0, 1, 0.97, 1.26, 0.11)
+script = ExtResource("block")
+size = Vector3(0.016, 0.18, 0.016)
+material = ExtResource("white")
+is_solid = false

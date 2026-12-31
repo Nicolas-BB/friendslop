@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Material" path="res://game/agency/furniture/green.tres" id="green"]
+[ext_resource type="FontVariation" path="res://game/agency/furniture/bold_font.tres" id="bold"]
+
+[sub_resource type="StandardMaterial3D" id="cork"]
+albedo_color = Color(0.72, 0.52, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="yellow_note"]
+albedo_color = Color(0.96, 0.8, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="pink_note"]
+albedo_color = Color(0.93, 0.5, 0.62, 1)
+roughness = 1.0
+
+[node name="NoticeBoard" type="Node3D"]
+
+[node name="Frame" type="StaticBody3D" parent="."]
+script = ExtResource("block")
+size = Vector3(2.2, 1.1, 0.05)
+material = ExtResource("wood")
+radius = 0.02
+
+[node name="Cork" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+script = ExtResource("block")
+size = Vector3(2.08, 0.98, 0.05)
+material = SubResource("cork")
+is_solid = false
+
+[node name="Paper" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0, 0.032)
+script = ExtResource("block")
+size = Vector3(1.16, 0.86, 0.008)
+material = ExtResource("white")
+is_solid = false
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0.29, 0.038)
+pixel_size = 0.001
+shaded = true
+modulate = Color(0.17, 0.15, 0.2, 1)
+outline_size = 0
+text = "Metas do time"
+font = ExtResource("bold")
+font_size = 128
+horizontal_alignment = 0
+
+[node name="Goals" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.12, 0.038)
+pixel_size = 0.001
+shaded = true
+modulate = Color(0.17, 0.15, 0.2, 1)
+outline_size = 0
+text = "Crescer juntos
+Fazer acontecer
+Se divertir!"
+font = ExtResource("bold")
+font_size = 88
+line_spacing = 44.0
+horizontal_alignment = 0
+
+[node name="CheckA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.045, 0.036)
+script = ExtResource("block")
+size = Vector3(0.1, 0.1, 0.01)
+material = ExtResource("green")
+is_solid = false
+
+[node name="CheckB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.12, 0.036)
+script = ExtResource("block")
+size = Vector3(0.1, 0.1, 0.01)
+material = ExtResource("green")
+is_solid = false
+
+[node name="CheckC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.285, 0.036)
+script = ExtResource("block")
+size = Vector3(0.1, 0.1, 0.01)
+material = ExtResource("green")
+is_solid = false
+
+[node name="NoteA" type="StaticBody3D" parent="."]
+transform = Transform3D(0.996, -0.087, 0, 0.087, 0.996, 0, 0, 0, 1, 0.45, 0.24, 0.034)
+script = ExtResource("block")
+size = Vector3(0.2, 0.2, 0.008)
+material = SubResource("yellow_note")
+is_solid = false
+
+[node name="NoteB" type="StaticBody3D" parent="."]
+transform = Transform3D(0.996, 0.087, 0, -0.087, 0.996, 0, 0, 0, 1, 0.8, 0.12, 0.034)
+script = ExtResource("block")
+size = Vector3(0.2, 0.2, 0.008)
+material = SubResource("pink_note")
+is_solid = false
+
+[node name="NoteC" type="StaticBody3D" parent="."]
+transform = Transform3D(0.998, 0.06, 0, -0.06, 0.998, 0, 0, 0, 1, 0.52, -0.22, 0.034)
+script = ExtResource("block")
+size = Vector3(0.2, 0.2, 0.008)
+material = ExtResource("green")
+is_solid = false

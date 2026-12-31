@@ -20,11 +20,14 @@ const HOST_ID := 1
 const SPOTS: Array[Vector3] = [
 	Vector3(0.0, 0.0, 3.0), Vector3(1.5, 0.0, 3.0), Vector3(-1.5, 0.0, 3.0), Vector3(3.0, 0.0, 3.0)
 ]
-## How many numbers tell where a prop or a part of a body is: 3 of position and 4 of rotation.
+## How many numbers tell where a prop or a part of a body is: 3 of position and 3 of rotation.
 ## Each one goes in 2 bytes, or a room full of props would not fit in a single message.
-const NUMBERS_PER_PLACE := 7
+const NUMBERS_PER_PLACE := 6
 const BYTES_PER_PLACE := NUMBERS_PER_PLACE * 2
 const MAX_NUMBER := 32767
+## The ones of the rotation leave one bit free, and are never bigger than this.
+const MAX_HALF_NUMBER := 16383
+const MAX_TURN_PART := sqrt(0.5)
 ## Positions go in millimeters, so nothing can be farther than 32 m from the middle.
 const POSITION_SCALE := 1000.0
 const BODY_PARTS := 6
@@ -479,14 +482,32 @@ func _show_held(grabber: Grabber, held: Array) -> void:
 func _write_places(places: Array[Transform3D]) -> PackedByteArray:
 	var bytes := PackedByteArray()
 	bytes.resize(places.size() * BYTES_PER_PLACE)
-	var next := 0
-	for place in places:
-		var at := place.origin * POSITION_SCALE
-		var turn := place.basis.get_rotation_quaternion() * MAX_NUMBER
-		for number: float in [at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]:
-			bytes.encode_s16(next, clampi(roundi(number), -MAX_NUMBER, MAX_NUMBER))
-			next += 2
+	for i in places.size():
+		var start := i * BYTES_PER_PLACE
+		var at := places[i].origin * POSITION_SCALE
+		for axis in 3:
+			var number := clampi(roundi(at[axis]), -MAX_NUMBER, MAX_NUMBER)
+			bytes.encode_s16(start + axis * 2, number)
+		_write_turn(bytes, start + 6, places[i].basis.get_rotation_quaternion())
 	return bytes
+
+
+## The four numbers of a rotation always make a length of 1, so the biggest one is left out
+## and found again from the other three. Which one it was goes in the last bit of two of them.
+func _write_turn(bytes: PackedByteArray, start: int, rotation: Quaternion) -> void:
+	var turn := Vector4(rotation.x, rotation.y, rotation.z, rotation.w)
+	var biggest := 0
+	for i in range(1, 4):
+		if absf(turn[i]) > absf(turn[biggest]):
+			biggest = i
+	# The opposite numbers are the same rotation.
+	if turn[biggest] < 0.0:
+		turn = -turn
+	var hints: Array[int] = [biggest & 1, biggest >> 1, 0]
+	for i in 3:
+		var part := turn[(biggest + 1 + i) % 4] / MAX_TURN_PART
+		var number := clampi(roundi(part * MAX_HALF_NUMBER), -MAX_HALF_NUMBER, MAX_HALF_NUMBER)
+		bytes.encode_s16(start + i * 2, number * 2 + hints[i])
 
 
 ## The places between two messages.
@@ -498,15 +519,24 @@ func _read_places(from: PackedByteArray, to: PackedByteArray, weight: float) -> 
 
 
 func _read_place(bytes: PackedByteArray, start: int) -> Transform3D:
-	var numbers: Array[float] = []
-	for i in NUMBERS_PER_PLACE:
-		numbers.append(bytes.decode_s16(start + i * 2))
-	var at := Vector3(numbers[0], numbers[1], numbers[2]) / POSITION_SCALE
-	var turn := Quaternion(numbers[3], numbers[4], numbers[5], numbers[6])
-	# A message made wrong on purpose could have no rotation at all.
-	if turn.length_squared() < 1.0:
-		turn = Quaternion.IDENTITY
-	return Transform3D(Basis(turn.normalized()), at)
+	var at := Vector3.ZERO
+	for axis in 3:
+		at[axis] = bytes.decode_s16(start + axis * 2) / POSITION_SCALE
+	return Transform3D(Basis(_read_turn(bytes, start + 6)), at)
+
+
+func _read_turn(bytes: PackedByteArray, start: int) -> Quaternion:
+	var biggest := (bytes[start] & 1) | (bytes[start + 2] & 1) << 1
+	var turn := Vector4.ZERO
+	var left := 1.0
+	for i in 3:
+		var part := (bytes.decode_s16(start + i * 2) >> 1) * MAX_TURN_PART / MAX_HALF_NUMBER
+		turn[(biggest + 1 + i) % 4] = part
+		left -= part * part
+	# A message made wrong on purpose could leave nothing for it.
+	turn[biggest] = sqrt(maxf(left, 0.01))
+	turn = turn.normalized()
+	return Quaternion(turn.x, turn.y, turn.z, turn.w)
 
 
 func _get_grabber(player: Player) -> Grabber:

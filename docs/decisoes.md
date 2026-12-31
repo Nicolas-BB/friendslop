@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG e as MP, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP e as GA, de 2026-12-31.
 
 ## Base do jogo
 
@@ -184,6 +184,10 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | MP4-A | O logo "RD" aparece na parede, no balcão, no tapete e na bandeira, com cartazes em português. |
 | MP5-A | O balcão da recepção fica vazio: qualquer jogador pode ficar atrás dele. |
 | MP6-A | As salas do primeiro PR entram como base, e o visual muda nos seguintes. |
+| AG10-A | A versão 0.13.0 sai depois da marca e dos móveis, sem esperar a garagem. |
+| GA1-A | A garagem cresce para cerca de 10 × 9 m, com o teto mais alto, como na imagem de referência do usuário. |
+| GA2-A | O portão da garagem fica aberto, com a cidade ao fundo e uma barreira invisível. |
+| GA3-A | O carro verde já fica parado na plataforma. A viagem vem com a missão (L5). |
 
 ## Som
 

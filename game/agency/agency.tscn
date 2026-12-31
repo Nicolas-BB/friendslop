@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
 [ext_resource type="PackedScene" path="res://game/agency/lobby.tscn" id="lobby"]
+[ext_resource type="PackedScene" path="res://game/agency/furnishing.tscn" id="furnishing"]
 [ext_resource type="Texture2D" path="res://game/agency/planks.svg" id="planks"]
 
 [sub_resource type="StandardMaterial3D" id="ceiling"]
@@ -77,6 +78,8 @@ size = Vector3(6.5, 0.3, 13)
 material = SubResource("ceiling")
 
 [node name="Lobby" parent="." instance=ExtResource("lobby")]
+
+[node name="Furnishing" parent="." instance=ExtResource("furnishing")]
 
 [node name="Lounge" type="Node3D" parent="."]
 

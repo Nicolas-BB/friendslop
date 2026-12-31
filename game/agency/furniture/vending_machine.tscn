@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/green.tres" id="green"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Texture2D" path="res://game/agency/furniture/vending_front.svg" id="front"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_texture = ExtResource("front")
+
+[sub_resource type="QuadMesh" id="front_mesh"]
+material = SubResource("glow")
+size = Vector2(0.6, 1.108)
+
+[node name="VendingMachine" type="Node3D"]
+
+[node name="Cabinet" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+script = ExtResource("block")
+size = Vector3(0.96, 1.92, 0.72)
+material = ExtResource("charcoal")
+radius = 0.05
+
+[node name="Side" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1, 0.355)
+script = ExtResource("block")
+size = Vector3(0.24, 1.8, 0.05)
+material = ExtResource("green")
+radius = 0.02
+is_solid = false
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.27, 0.366)
+mesh = SubResource("front_mesh")
+
+[node name="Slot" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.42, 0.355)
+script = ExtResource("block")
+size = Vector3(0.6, 0.26, 0.04)
+material = ExtResource("white")
+radius = 0.02
+is_solid = false
+
+[node name="Hole" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.42, 0.37)
+script = ExtResource("block")
+size = Vector3(0.5, 0.16, 0.03)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="Buttons" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.15, 0.38)
+script = ExtResource("block")
+size = Vector3(0.12, 0.24, 0.03)
+material = ExtResource("charcoal")
+radius = 0.012
+is_solid = false
+
+[node name="Letters" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.6, 0.384)
+pixel_size = 0.0007
+shaded = true
+texture = ExtResource("letters")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1.2, 0.8)
+light_color = Color(0.7, 0.88, 1, 1)
+light_energy = 0.5
+omni_range = 2.0

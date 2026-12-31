@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/soft_charcoal.tres" id="soft"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+
+[node name="Sofa" type="Node3D"]
+
+[node name="Base" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+script = ExtResource("block")
+size = Vector3(2.2, 0.22, 0.82)
+material = ExtResource("charcoal")
+radius = 0.06
+
+[node name="Foot" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("block")
+size = Vector3(1.9, 0.1, 0.6)
+material = ExtResource("wood")
+
+[node name="SeatA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.39, 0.06)
+script = ExtResource("block")
+size = Vector3(0.89, 0.18, 0.7)
+material = ExtResource("soft")
+radius = 0.07
+
+[node name="SeatB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.39, 0.06)
+script = ExtResource("block")
+size = Vector3(0.89, 0.18, 0.7)
+material = ExtResource("soft")
+radius = 0.07
+
+[node name="Back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -0.31)
+script = ExtResource("block")
+size = Vector3(2.1, 0.56, 0.2)
+material = ExtResource("charcoal")
+radius = 0.09
+
+[node name="ArmA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.4, 0)
+script = ExtResource("block")
+size = Vector3(0.22, 0.42, 0.84)
+material = ExtResource("charcoal")
+radius = 0.09
+
+[node name="ArmB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.4, 0)
+script = ExtResource("block")
+size = Vector3(0.22, 0.42, 0.84)
+material = ExtResource("charcoal")
+radius = 0.09

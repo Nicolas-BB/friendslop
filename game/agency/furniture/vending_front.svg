@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="480" viewBox="0 0 260 480">
+  <rect width="260" height="480" fill="#24314a"/>
+  <g fill="#8fa3bf">
+    <rect y="112" width="260" height="8"/>
+    <rect y="232" width="260" height="8"/>
+    <rect y="352" width="260" height="8"/>
+    <rect y="472" width="260" height="8"/>
+  </g>
+  <g>
+    <rect x="14" y="30" width="38" height="82" rx="8" fill="#1fa8b8"/>
+    <rect x="63" y="30" width="38" height="82" rx="8" fill="#1fa8b8"/>
+    <rect x="112" y="30" width="38" height="82" rx="8" fill="#f2b632"/>
+    <rect x="161" y="30" width="38" height="82" rx="8" fill="#e8593f"/>
+    <rect x="210" y="30" width="38" height="82" rx="8" fill="#e8593f"/>
+    <rect x="14" y="150" width="38" height="82" rx="8" fill="#e76fa3"/>
+    <rect x="63" y="150" width="38" height="82" rx="8" fill="#e76fa3"/>
+    <rect x="112" y="150" width="38" height="82" rx="8" fill="#6fce45"/>
+    <rect x="161" y="150" width="38" height="82" rx="8" fill="#6fce45"/>
+    <rect x="210" y="150" width="38" height="82" rx="8" fill="#1fa8b8"/>
+    <rect x="14" y="270" width="38" height="82" rx="8" fill="#f2b632"/>
+    <rect x="63" y="270" width="38" height="82" rx="8" fill="#e8593f"/>
+    <rect x="112" y="270" width="38" height="82" rx="8" fill="#e8593f"/>
+    <rect x="161" y="270" width="38" height="82" rx="8" fill="#8d6fe0"/>
+    <rect x="210" y="270" width="38" height="82" rx="8" fill="#8d6fe0"/>
+    <rect x="14" y="390" width="38" height="82" rx="8" fill="#6fce45"/>
+    <rect x="63" y="390" width="38" height="82" rx="8" fill="#1fa8b8"/>
+    <rect x="112" y="390" width="38" height="82" rx="8" fill="#1fa8b8"/>
+    <rect x="161" y="390" width="38" height="82" rx="8" fill="#f2b632"/>
+    <rect x="210" y="390" width="38" height="82" rx="8" fill="#e76fa3"/>
+  </g>
+  <g fill="#ffffff" opacity="0.75">
+    <rect x="14" y="60" width="234" height="16"/>
+    <rect x="14" y="180" width="234" height="16"/>
+    <rect x="14" y="300" width="234" height="16"/>
+    <rect x="14" y="420" width="234" height="16"/>
+  </g>
+  <path d="M170 0H230L90 480H30Z" fill="#ffffff" opacity="0.1"/>
+</svg>
