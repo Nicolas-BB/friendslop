@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/locks_mesh.gd" id="locks"]
+[ext_resource type="Script" path="res://game/shapes/spikes_mesh.gd" id="spikes"]
+
+[sub_resource type="StandardMaterial3D" id="graphite"]
+albedo_color = Color(0.09, 0.09, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.355
+thickness = 0.035
+angle = 78.0
+
+[sub_resource type="PrimitiveMesh" id="top_mesh"]
+script = ExtResource("spikes")
+head_radius = 0.37
+count = 70
+length = 0.24
+uneven = 0.25
+tuft_size = Vector2(0.08, 0.05)
+angle = 62.0
+lean = 18.0
+lie = 0.68
+fall = 0.1
+
+[sub_resource type="TorusMesh" id="band_mesh"]
+material = SubResource("graphite")
+inner_radius = 0.315
+outer_radius = 0.365
+rings = 48
+ring_segments = 12
+
+[sub_resource type="PrimitiveMesh" id="back_mesh"]
+script = ExtResource("locks")
+head_radius = 0.33
+count = 15
+lock_size = Vector2(0.08, 0.045)
+end_size = 0.45
+side_end = -0.06
+back_end = -0.18
+face = 96.0
+wave = 0.02
+wave_length = 0.26
+highest = 0.12
+
+[node name="HairBand" type="Node3D"]
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="MainBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("back_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="MainTop" type="MeshInstance3D" parent="Loose"]
+mesh = SubResource("top_mesh")
+
+[node name="Band" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(1, 0, 0, 0, 1.88, -0.342, 0, 0.684, 0.94, 0, 0.09, 0.03)
+mesh = SubResource("band_mesh")

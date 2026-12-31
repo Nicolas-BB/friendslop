@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/spikes_mesh.gd" id="spikes"]
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.36
+thickness = 0.04
+angle = 80.0
+
+[sub_resource type="PrimitiveMesh" id="loose_mesh"]
+script = ExtResource("spikes")
+head_radius = 0.365
+count = 84
+length = 0.23
+uneven = 0.35
+tuft_size = Vector2(0.08, 0.045)
+angle = 82.0
+lean = 38.0
+lie = 0.72
+fall = 0.25
+
+[sub_resource type="PrimitiveMesh" id="tucked_mesh"]
+script = ExtResource("spikes")
+head_radius = 0.345
+count = 84
+length = 0.22
+uneven = 0.35
+tuft_size = Vector2(0.07, 0.04)
+angle = 78.0
+lean = 38.0
+lie = 0.75
+fall = 0.3
+highest = 0.15
+
+[node name="HairMessy" type="Node3D"]
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="MainSpikes" type="MeshInstance3D" parent="Loose"]
+mesh = SubResource("loose_mesh")
+
+[node name="Tucked" type="Node3D" parent="."]
+
+[node name="MainSpikes" type="MeshInstance3D" parent="Tucked"]
+mesh = SubResource("tucked_mesh")

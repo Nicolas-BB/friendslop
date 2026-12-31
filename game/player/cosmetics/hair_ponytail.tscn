@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/locks_mesh.gd" id="locks"]
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.354
+thickness = 0.03
+angle = 79.0
+
+[sub_resource type="PrimitiveMesh" id="pulled_mesh"]
+script = ExtResource("locks")
+head_radius = 0.335
+count = 26
+lock_size = Vector2(0.056, 0.026)
+end_size = 0.6
+side_end = 0.05
+back_end = 0.05
+uneven = 0.0
+face = 0.0
+
+[sub_resource type="PrimitiveMesh" id="tail_mesh"]
+script = ExtResource("locks")
+head_radius = 0.09
+count = 9
+lock_size = Vector2(0.055, 0.045)
+end_size = 0.35
+side_end = -0.5
+back_end = -0.58
+uneven = 0.04
+face = 0.0
+flare = -0.05
+
+[sub_resource type="PrimitiveMesh" id="low_tail_mesh"]
+script = ExtResource("locks")
+head_radius = 0.07
+count = 9
+lock_size = Vector2(0.05, 0.042)
+end_size = 0.35
+side_end = -0.28
+back_end = -0.34
+uneven = 0.04
+face = 0.0
+flare = -0.04
+
+[node name="HairPonytail" type="Node3D"]
+metadata/height = 0.45
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="MainPulled" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("pulled_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="MainTail" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.4)
+mesh = SubResource("tail_mesh")
+
+[node name="Tucked" type="Node3D" parent="."]
+
+[node name="MainTail" type="MeshInstance3D" parent="Tucked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.36)
+mesh = SubResource("low_tail_mesh")
