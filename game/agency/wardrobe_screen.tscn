@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://game/agency/wardrobe_screen.gd" id="screen_script"]
+[ext_resource type="Script" path="res://game/menu/key_tip.gd" id="tip_script"]
 [ext_resource type="PackedScene" path="res://game/agency/dressing_room.tscn" id="room"]
 [ext_resource type="Texture2D" path="res://game/menu/icons/back.svg" id="back"]
 [ext_resource type="Texture2D" path="res://game/menu/icons/save.svg" id="save"]
@@ -23,17 +24,23 @@ fill_to = Vector2(0, 1)
 layer = 11
 script = ExtResource("screen_script")
 
-[node name="Hint" type="Label" parent="."]
+[node name="Hint" type="PanelContainer" parent="."]
 visible = false
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 24.0
-offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
-text = "E: trocar o visual"
-horizontal_alignment = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_type_variation = &"HintPanel"
+
+[node name="Tip" type="HBoxContainer" parent="Hint"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("E")
+text = "Trocar o visual"
 
 [node name="Window" type="Control" parent="."]
 visible = false

@@ -199,6 +199,11 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | TC2-A | A tela de carregamento fica no mínimo 1,5 segundo, para não piscar. Muda a ME7-A, em que ela sumia assim que tudo carregava. |
 | TC3-A | Aparece uma dica por vez, sorteada entre seis. |
 | TC4-A | A janela e o `.exe` passam a se chamar "PostIt", num PR próprio. O repositório continua "friendslop", e a pasta das configurações não muda. |
+| ED1-A | Na edição, o monitor e o post-it com o pedido do cliente continuam. O resto segue os menus: fundo quase preto com luz verde e painéis grafite. Muda as cores da TE3-A. |
+| ED2-A | As três cenas continuam azul, roxa e laranja, num tom que combina com o fundo escuro. |
+| ED3-A | Nos trechos, o vídeo ocupa a tela toda, com uma faixa escura embaixo: o nome do trecho, a barra verde e as teclas desenhadas. Antes de apagar, abre o cartão "Apagar este trecho?". Tudo continua pelo teclado. |
+| ED4-A | Os avisos durante o jogo e o estado da filmadora viram uma etiqueta escura, com a tecla em destaque. |
+| ED5-A | A edição tem o botão "Voltar (Esc)", que funciona com o mouse e com a tecla. |
 
 ## Identidade visual
 

@@ -261,7 +261,7 @@ var _photos: Dictionary[StringName, PiecePhotos] = {}
 var _last_sections: Array[Dictionary] = []
 var _tab := 0
 
-@onready var _hint: Label = $Hint
+@onready var _hint: Control = $Hint
 @onready var _window: Control = $Window
 @onready var _tabs: HBoxContainer = $Window/Tabs
 @onready var _pages: PanelContainer = $Window/Pieces

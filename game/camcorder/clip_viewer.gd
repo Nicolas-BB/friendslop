@@ -13,9 +13,9 @@ var _time := 0.0
 var _confirming_erase := false
 
 @onready var _stage: ClipStage = $Screen/Viewport/Stage
-@onready var _title: Label = $Title
-@onready var _help: Label = $Help
-@onready var _progress: ProgressBar = $Progress
+@onready var _title: Label = $Strip/Rows/Texts/Title
+@onready var _progress: ProgressBar = $Strip/Rows/Progress
+@onready var _question: Control = $Question
 @onready var _player: Player = owner
 
 
@@ -122,7 +122,4 @@ func _erase() -> void:
 func _update_texts() -> void:
 	_title.text = "Trecho %d de %d  ·  %.1f s" % [_index + 1, _count, _clip.get_length()]
 	_title.text = _title.text.replace(".", ",")
-	if _confirming_erase:
-		_help.text = "Apagar este trecho?  X: apagar de vez   A / D: cancelar"
-	else:
-		_help.text = "A / D: trocar de trecho   X: apagar   R: fechar"
+	_question.visible = _confirming_erase

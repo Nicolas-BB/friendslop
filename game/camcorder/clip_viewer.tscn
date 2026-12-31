@@ -1,7 +1,28 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://game/camcorder/clip_viewer.gd" id="viewer_script"]
 [ext_resource type="Script" path="res://game/camcorder/clip_stage.gd" id="stage_script"]
+[ext_resource type="Script" path="res://game/menu/key_tip.gd" id="tip_script"]
+
+[sub_resource type="FontVariation" id="bold_font"]
+variation_embolden = 0.7
+
+[sub_resource type="StyleBoxFlat" id="strip"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
+bg_color = Color(0.067, 0.067, 0.083, 0.92)
+border_width_top = 2
+border_color = Color(0.2, 0.2, 0.243, 1)
+
+[sub_resource type="StyleBoxFlat" id="warning"]
+bg_color = Color(1, 0.76, 0.2, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
 
 [node name="ClipViewer" type="CanvasLayer"]
 layer = 10
@@ -30,35 +51,121 @@ current = true
 fov = 60.0
 near = 0.03
 
-[node name="Title" type="Label" parent="."]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 24.0
-offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
-
-[node name="Help" type="Label" parent="."]
+[node name="Strip" type="PanelContainer" parent="."]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -20.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_styles/panel = SubResource("strip")
 
-[node name="Progress" type="ProgressBar" parent="."]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -8.0
+[node name="Rows" type="VBoxContainer" parent="Strip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Texts" type="HBoxContainer" parent="Strip/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Title" type="Label" parent="Strip/Rows/Texts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 20
+
+[node name="Change" type="HBoxContainer" parent="Strip/Rows/Texts"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("A", "D")
+text = "Trocar de trecho"
+
+[node name="Erase" type="HBoxContainer" parent="Strip/Rows/Texts"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("X")
+text = "Apagar"
+
+[node name="Close" type="HBoxContainer" parent="Strip/Rows/Texts"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("R")
+text = "Fechar"
+
+[node name="Progress" type="ProgressBar" parent="Strip/Rows"]
+layout_mode = 2
 mouse_filter = 2
 max_value = 1.0
 step = 0.0
 show_percentage = false
+
+[node name="Question" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Question"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Question/Center"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Question/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Warning" type="Label" parent="Question/Center/Card/Rows"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.1, 0.1, 0.125, 1)
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("warning")
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Question/Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Apagar este trecho?"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Question/Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Não dá para desfazer."
+horizontal_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="Question/Center/Card/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Cancel" type="HBoxContainer" parent="Question/Center/Card/Rows/Keys"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("A", "D")
+text = "Cancelar"
+
+[node name="Erase" type="HBoxContainer" parent="Question/Center/Card/Rows/Keys"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("X")
+text = "Apagar de vez"
