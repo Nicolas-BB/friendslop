@@ -24,17 +24,40 @@ func test_every_piece_is_in_its_layer() -> void:
 
 
 func test_the_outfit_paints_the_clothes_and_the_skin() -> void:
-	var outfit := Outfit.new(5, 4)
-	outfit.paint(player)
-	for path: String in ["Body/Torso/HoodBack", "Body/RightLeg/Shoe/Ankle/Shoe"]:
+	player.wear(Outfit.new(5, 4))
+	for path: String in ["Body/Torso/Worn/TopHoodie/MainHood", "Body/RightLeg/Shoe/Ankle/Shoe"]:
 		assert_eq(_get_color(path), Outfit.COLORS[5], path)
 	for path: String in ["Body/Torso/LeftArm/Hand", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
-	assert_lt(_get_color("Body/Torso/Pocket").v, Outfit.COLORS[5].v)
+	assert_lt(_get_color("Body/Torso/Worn/TopHoodie/Pocket").v, Outfit.COLORS[5].v)
+
+
+func test_a_t_shirt_shows_the_arms_and_a_hoodie_does_not() -> void:
+	var tee := 14
+	player.wear(Outfit.new(5, 4).change(&"top", tee))
+	for arm: String in ["Body/Torso/LeftArm", "Head/Camera/Hands/RightHand"]:
+		var sleeve := arm + "/Worn/Sleeve/"
+		assert_eq(_get_color(sleeve + "Arm"), Outfit.SKINS[4], arm)
+		assert_eq(_get_color(sleeve + "MainSleeve"), Outfit.COLORS[5], arm)
+		assert_ne(_get_color(sleeve + "MainCuff"), Outfit.COLORS[5], "the red trim stays")
+	player.wear(Outfit.new(5, 4))
+	for arm: String in ["Body/Torso/LeftArm", "Head/Camera/Hands/RightHand"]:
+		assert_false(player.has_node(arm + "/Worn/Sleeve/Arm"), arm)
+
+
+func test_every_top_has_the_color_of_the_player_and_its_print() -> void:
+	for i in Outfit.count(&"top"):
+		player.wear(Outfit.new(5, 4).change(&"top", i))
+		var body: MeshInstance3D = player.get_node("Body/Torso/Worn").get_child(0).get_node(
+			"MainBody"
+		)
+		var cloth := body.material_override as StandardMaterial3D
+		assert_eq(cloth.albedo_color, Outfit.COLORS[5], "top %d" % i)
+		assert_eq(cloth.detail_albedo != null, i > 0, "only the first is plain: %d" % i)
 
 
 func test_the_outfit_does_not_paint_the_shorts() -> void:
-	Outfit.new(5, 4).paint(player)
+	player.wear(Outfit.new(5, 4))
 	for mesh: MeshInstance3D in _get_meshes("Body"):
 		if str(mesh.name) in ALWAYS_BLACK:
 			assert_null(mesh.material_override, str(mesh.get_path()))

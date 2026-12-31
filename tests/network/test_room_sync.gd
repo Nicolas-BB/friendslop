@@ -35,7 +35,7 @@ func test_everyone_sees_the_outfits_and_their_changes(lag: int = use_parameters(
 	assert_eq(_read_outfit(guest_player), [7, 3])
 	assert_eq(get_guest_on_host().outfit.to_bytes(), guest_player.outfit.to_bytes())
 	assert_true(get_guest_on_host().has_node("Body/Torso/HeadBall/Worn/HatCap"))
-	var hoodie: MeshInstance3D = get_guest_on_host().get_node("Body/Torso/Hoodie")
+	var hoodie: MeshInstance3D = get_guest_on_host().get_node("Body/Torso/Worn/TopHoodie/MainBody")
 	assert_eq((hoodie.material_override as StandardMaterial3D).albedo_color, Outfit.COLORS[7])
 
 

@@ -35,7 +35,7 @@ const HAIR_COLORS: Array[Color] = [
 	Color(0.25, 0.45, 0.85),
 	Color(0.93, 0.45, 0.68),
 ]
-## The scenes of each kind of piece. The first is to wear none.
+## The scenes of each kind of piece. The first is to wear none, except in the top.
 const PIECES: Dictionary[StringName, Array] = {
 	&"hair":
 	[
@@ -85,6 +85,26 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/back_sling.tscn"),
 		preload("res://game/player/cosmetics/back_skateboard.tscn"),
 	],
+	&"top":
+	[
+		preload("res://game/player/cosmetics/tops/top_hoodie.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_logo.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_face.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_star.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_crown.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_game_on.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_chat.tscn"),
+		preload("res://game/player/cosmetics/tops/hoodie_alert.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_bolt.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_logo.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_number.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_crown.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_raglan.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_monster.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_flames.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_soccer.tscn"),
+		preload("res://game/player/cosmetics/tops/tee_x_face.tscn"),
+	],
 }
 const PALETTES: Dictionary[StringName, Array] = {
 	&"color": COLORS,
@@ -110,6 +130,7 @@ const CHOICES: Array[StringName] = [
 	&"neck_color",
 	&"back",
 	&"back_color",
+	&"top",
 ]
 ## Everyone starts with none of these, to have the face and the clothes in sight.
 const ACCESSORIES: Array[StringName] = [&"hat", &"glasses", &"neck", &"back"]
@@ -120,18 +141,29 @@ const GOLD_CHAIN := 1
 ## The parts of a hair that only show without a hat over it, and only with one.
 const LOOSE_HAIR := "Loose"
 const TUCKED_HAIR := "Tucked"
-## The meshes that take each color, in the body and in the hands of the first person.
-const CLOTHES_MESHES: Array[String] = ["Hoodie", "Hood", "HoodBack", "Sleeve", "Shoe"]
-const SKIN_MESHES: Array[String] = ["Ball", "Hand", "Leg"]
+## The meshes that take each color, in the body, in the hands of the first person and in the
+## clothes that hang in the wardrobe. The top is a piece, so it has its own rule below.
+const CLOTHES_MESHES: Array[String] = ["Hoodie", "Hood", "Sleeve", "Shoe"]
+const SKIN_MESHES: Array[String] = ["Ball", "Hand", "Leg", "Arm"]
 ## Darker than the rest of the clothes, or it would not show.
 const POCKET_MESH := "Pocket"
 const POCKET_SHADE := 0.15
 ## The meshes of a piece that take its color start with this. The others keep their own.
 const PIECE_MAIN := "Main"
+## A top made from another marks with this the parts that keep a fixed color.
+const OWN_COLOR := &"own_color"
+## The part of a top that goes on each arm, made around the shoulder.
+const SLEEVE := "Sleeve"
+const ARMS: Array[String] = ["Torso/LeftArm", "Torso/RightArm"]
+const HANDS: Array[String] = ["LeftHand", "RightHand"]
+## From the hand of the first person to the shoulder, in the size that looks right so close.
+const HAND_TO_SHOULDER := Vector3(0.0, -0.162, 0.281)
+const HAND_SLEEVE_TURN := deg_to_rad(120.0)
+const HAND_SLEEVE_SCALE := 1.2
 const TORSO := "Torso"
 const HEAD := "Torso/HeadBall"
 const HEAD_BALL := "Torso/HeadBall/Ball"
-## What holds the pieces, one inside the head and one inside the torso.
+## What holds the pieces: one in the head, one in the torso, and one in each arm.
 const WORN := "Worn"
 ## The scenes with this mark are made around the origin of the torso, and the others around
 ## the middle of the head.
@@ -150,6 +182,7 @@ var neck := 0
 var neck_color := 0
 var back := 0
 var back_color := 0
+var top := 0
 
 
 ## What comes from other PCs or from the settings may be wrong, so it always becomes valid.
@@ -194,7 +227,7 @@ func change(choice: StringName, value: int) -> Outfit:
 
 ## True when the piece of this [param kind] has a part with the color that the player picks.
 func has_color(kind: StringName) -> bool:
-	return get(kind) > 0 and not (kind == &"neck" and neck == GOLD_CHAIN)
+	return PIECES[kind][get(kind)] != null and not (kind == &"neck" and neck == GOLD_CHAIN)
 
 
 ## Puts the pieces on [param body], made from body.tscn, and paints everything. The replay
@@ -205,14 +238,38 @@ func dress(body: Node3D) -> void:
 	on_head.position = ball.position
 	var on_torso := _replace_worn(body.get_node(TORSO))
 	for kind in PIECES:
-		var scene: PackedScene = PIECES[kind][get(kind)]
-		if scene != null:
-			var color_choice := StringName(kind + "_color")
-			var piece := _make_piece(scene, PALETTES[color_choice][get(color_choice)])
-			for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
-				part.layers = ball.layers
-			(on_torso if piece.has_meta(ON_TORSO) else on_head).add_child(piece)
+		if PIECES[kind][get(kind)] == null:
+			continue
+		var piece := _make_piece(kind)
+		for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
+			part.layers = ball.layers
+		if kind == &"top":
+			var sleeve := _take_sleeve(piece)
+			for arm in ARMS:
+				_replace_worn(body.get_node(arm)).add_child(sleeve.duplicate())
+			sleeve.free()
+		(on_torso if piece.has_meta(ON_TORSO) else on_head).add_child(piece)
 	paint(body)
+
+
+## Puts the sleeves of the top on the hands of the first person, [param hands].
+func dress_hands(hands: Node3D) -> void:
+	var piece := _make_piece(&"top")
+	var sleeve := _take_sleeve(piece)
+	piece.free()
+	for path in HANDS:
+		var hand := hands.get_node(path)
+		var worn := _replace_worn(hand)
+		worn.position = HAND_TO_SHOULDER
+		worn.rotation.x = HAND_SLEEVE_TURN
+		worn.scale = Vector3.ONE * HAND_SLEEVE_SCALE
+		worn.add_child(sleeve.duplicate())
+		var skin_mesh: MeshInstance3D = hand.get_node("Hand")
+		for part: MeshInstance3D in worn.find_children("*", "MeshInstance3D", true, false):
+			part.layers = skin_mesh.layers
+			part.cast_shadow = skin_mesh.cast_shadow
+	sleeve.free()
+	paint(hands)
 
 
 ## Paints every mesh of a body inside [param root].
@@ -245,8 +302,19 @@ func _replace_worn(part: Node) -> Node3D:
 	return worn
 
 
-func _make_piece(scene: PackedScene, albedo: Color) -> Node3D:
-	var piece: Node3D = scene.instantiate()
+## Takes the sleeve out of [param piece], to go on the arms.
+func _take_sleeve(piece: Node3D) -> Node3D:
+	var sleeve: Node3D = piece.get_node(SLEEVE)
+	piece.remove_child(sleeve)
+	sleeve.owner = null
+	return sleeve
+
+
+func _make_piece(kind: StringName) -> Node3D:
+	# The shoes still share the color of the top.
+	var color_choice := &"color" if kind == &"top" else StringName(kind + "_color")
+	var albedo: Color = PALETTES[color_choice][get(color_choice)]
+	var piece: Node3D = PIECES[kind][get(kind)].instantiate()
 	var is_covered := hat > 0 and hat not in HATS_ON_HAIR
 	var hidden := piece.get_node_or_null(LOOSE_HAIR if is_covered else TUCKED_HAIR)
 	if hidden != null:
@@ -255,10 +323,13 @@ func _make_piece(scene: PackedScene, albedo: Color) -> Node3D:
 		hidden.free()
 	var material := _make_material(albedo)
 	for mesh: MeshInstance3D in piece.find_children(PIECE_MAIN + "*", "MeshInstance3D"):
-		mesh.material_override = material
-		# A cloth is cut by its drawing, so it only changes the color of that one.
-		var cloth := mesh.mesh.surface_get_material(0) as StandardMaterial3D
-		if cloth != null:
+		if mesh.has_meta(OWN_COLOR):
+			continue
+		# A cloth has a drawing, so it only changes the color of that one.
+		var cloth := mesh.get_active_material(0) as StandardMaterial3D
+		if cloth == null:
+			mesh.material_override = material
+		else:
 			mesh.material_override = cloth.duplicate()
 			mesh.material_override.albedo_color = albedo
 	return piece

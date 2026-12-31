@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS e as RF, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF e as PS, de 2026-12-31.
 
 ## Base do jogo
 
@@ -142,6 +142,12 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | RF4-B | O capacete de obra, o chapéu de festa, a máscara de mergulho e o tapa-olho saem. |
 | RF5-A | O jogador escolhe a cor da parte principal. Os detalhes têm cor fixa. |
 | RF6-A | O skate é só enfeite, preso nas costas. |
+| PS1-A | As 24 roupas de cima da imagem de referência entram em dois PRs: camisetas e moletons, depois jaquetas e as outras. O moletom liso continua. Vale no lugar da CS2-A. |
+| PS2-A | As marcas de outras empresas e clubes viram desenhos próprios, como na RF3-A. |
+| PS3-A | O jogador escolhe a cor do tecido. A estampa e os detalhes têm cor fixa. |
+| PS4-A | A manga curta mostra o braço, também em primeira pessoa. Moletons e jaquetas têm manga comprida. |
+| PS5-A | O primeiro visual sorteado também sorteia a roupa. |
+| PS6-A | A parte de baixo e os calçados vêm num PR próprio, depois das roupas de cima. Até lá, o tênis tem a cor da roupa. |
 
 ## Identidade visual
 

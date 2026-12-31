@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://game/player/hands_sway.gd" id="hands_script"]
 [ext_resource type="Script" path="res://game/player/outside_view.gd" id="view_script"]
 [ext_resource type="PackedScene" path="res://game/player/body.tscn" id="body"]
-[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
 [ext_resource type="Script" path="res://game/sound/player_sounds.gd" id="sounds_script"]
 [ext_resource type="Script" path="res://game/player/player_fall.gd" id="fall_script"]
 [ext_resource type="Script" path="res://game/player/player_shove.gd" id="shove_script"]
@@ -32,17 +31,6 @@ albedo_color = Color(0.93, 0.74, 0.6, 1)
 material = SubResource("skin_material")
 radius = 0.09
 height = 0.18
-
-[sub_resource type="StandardMaterial3D" id="sleeve_material"]
-albedo_color = Color(0.8, 0.17, 0.2, 1)
-
-[sub_resource type="PrimitiveMesh" id="sleeve_mesh"]
-script = ExtResource("rounded_box")
-material = SubResource("sleeve_material")
-size = Vector3(0.23, 0.34, 0.23)
-radius = 0.09
-taper = 0.25
-segments = 5
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -91,12 +79,6 @@ layers = 4
 cast_shadow = 0
 mesh = SubResource("hand_mesh")
 
-[node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/LeftHand"]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("sleeve_mesh")
-
 [node name="RightHand" type="Node3D" parent="Head/Camera/Hands"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.3, -0.55)
 
@@ -104,12 +86,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.3, -0.55)
 layers = 4
 cast_shadow = 0
 mesh = SubResource("hand_mesh")
-
-[node name="Sleeve" type="MeshInstance3D" parent="Head/Camera/Hands/RightHand"]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, -0.11, 0.19)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("sleeve_mesh")
 
 [node name="Body" parent="." instance=ExtResource("body")]
 

@@ -1,0 +1,11 @@
+[gd_resource type="PrimitiveMesh" format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[resource]
+script = ExtResource("rounded_box")
+size = Vector3(0.46, 0.44, 0.4)
+radius = 0.13
+taper = 0.3
+segments = 4
+wraps_drawing = true

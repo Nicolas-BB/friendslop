@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/tee_base.tscn" id="base"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/rd_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(5.1, 2.095, 1)
+uv1_offset = Vector3(-2.05, -0.499, 0)
+texture_repeat = false
+
+[node name="TeeRaglan" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+material_override = SubResource("cloth")
+
+[node name="MainCollar" parent="." index="1"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
+
+[node name="MainSleeve" parent="Sleeve" index="0"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
+
+[node name="MainCuff" parent="Sleeve" index="1"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true

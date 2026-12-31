@@ -99,9 +99,9 @@ func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 	await _click_option(&"color", 5)
 	await _click_option(&"skin", 4)
 	assert_eq([player.outfit.color, player.outfit.skin], [5, 4])
-	for path: String in ["Body/Torso/Hoodie", "Body/LeftLeg/Shoe/Shoe"]:
+	for path: String in ["Body/Torso/Worn/TopHoodie/MainBody", "Body/LeftLeg/Shoe/Shoe"]:
 		assert_eq(_get_color(path), Outfit.COLORS[5], path)
-	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Sleeve"), Outfit.COLORS[5])
+	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Worn/Sleeve/MainSleeve"), Outfit.COLORS[5])
 	for path: String in ["Body/Torso/HeadBall/Ball", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
 	assert_true((screen._options[&"color"].get_child(5) as Button).button_pressed)
@@ -137,6 +137,20 @@ func test_the_gold_chain_has_no_color_to_pick() -> void:
 	assert_true(screen._options[&"neck_color"].visible)
 	await _click_option(&"neck", Outfit.GOLD_CHAIN)
 	assert_false(screen._options[&"neck_color"].visible)
+
+
+func test_picks_a_top_and_reaches_the_ones_below() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	await _click_option(&"top", 2)
+	assert_true(player.has_node("Body/Torso/Worn/HoodieFace"))
+	var last := Outfit.count(&"top") - 1
+	var button: Button = screen._options[&"top"].get_child(last)
+	(screen._options[&"top"].get_parent() as ScrollContainer).ensure_control_visible(button)
+	await ticks(2)
+	await click(button)
+	assert_eq(player.outfit.top, last)
+	assert_eq(PlayerSettings.new(PATH).outfit.top, last)
 
 
 func test_the_window_has_every_option() -> void:

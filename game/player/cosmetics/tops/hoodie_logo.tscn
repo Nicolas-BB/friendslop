@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/hoodie_print_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/rd_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(9.73, 4, 1)
+uv1_offset = Vector3(-5.09, -1.272, 0)
+texture_repeat = false
+
+[node name="HoodieLogo" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+material_override = SubResource("cloth")

@@ -13,6 +13,9 @@ const SWATCH_COLUMNS := 10
 const SWATCH_GAP := 5
 const PIECE_SIZE := Vector2(128.0, 40.0)
 const PIECE_COLUMNS := 3
+## With more rows of pieces than this, they scroll. A bit of the next row shows that.
+const MAX_ROWS := 3
+const SCROLL_SIZE := Vector2(412.0, 156.0)
 const TAB_SIZE := Vector2(76.0, 38.0)
 const GAP := 8
 ## Marks the choice (H4).
@@ -65,7 +68,31 @@ const TABS: Array[Dictionary] = [
 		"names":
 		["Nenhum", "Mochila", "Mochila rosto", "Mochila estrela", "Sacola", "Bolsa", "Skate"],
 	},
-	{"title": "Roupa", "color": &"color"},
+	{
+		"title": "Roupa",
+		"piece": &"top",
+		"color": &"color",
+		"names":
+		[
+			"Moletom",
+			"Moletom RD",
+			"Moletom rosto",
+			"Moletom estrela",
+			"Moletom coroa",
+			"Moletom game",
+			"Moletom balão",
+			"Moletom alerta",
+			"Raio",
+			"Logo RD",
+			"Número 23",
+			"Coroa",
+			"Raglan",
+			"Monstrinho",
+			"Chamas",
+			"Futebol",
+			"Carinha X",
+		],
+	},
 	{"title": "Pele", "color": &"skin"},
 ]
 
@@ -198,7 +225,14 @@ func _make_page(tab: Dictionary) -> Control:
 			var button := _make_text_button(names[i], PIECE_SIZE, group)
 			button.pressed.connect(_wear.bind(piece, i))
 			pieces.add_child(button)
-		page.add_child(pieces)
+		if names.size() > PIECE_COLUMNS * MAX_ROWS:
+			var scroll := ScrollContainer.new()
+			scroll.custom_minimum_size = SCROLL_SIZE
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			scroll.add_child(pieces)
+			page.add_child(scroll)
+		else:
+			page.add_child(pieces)
 	var color_choice: StringName = tab["color"]
 	var colors := _make_options(color_choice, SWATCH_COLUMNS, SWATCH_GAP)
 	var color_group := ButtonGroup.new()

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/tee_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/flames_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.898, 0.204, 0.169, 1)
+
+[node name="TeeFlames" instance=ExtResource("base")]
+
+[node name="MainBody" parent="." index="0"]
+material_override = SubResource("cloth")
+
+[node name="MainCollar" parent="." index="1"]
+material_override = SubResource("trim")
+metadata/own_color = true
+
+[node name="MainCuff" parent="Sleeve" index="1"]
+material_override = SubResource("trim")
+metadata/own_color = true

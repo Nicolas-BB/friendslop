@@ -100,7 +100,7 @@ func can_act() -> bool:
 func wear(new_outfit: Outfit) -> void:
 	outfit = new_outfit
 	outfit.dress($Body)
-	outfit.paint(%Hands)
+	outfit.dress_hands(%Hands)
 	outfit_changed.emit()
 
 

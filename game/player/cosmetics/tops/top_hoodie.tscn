@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/tops/top_body.tres" id="body"]
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.95, 0.9, 0.88, 1)
+
+[sub_resource type="TorusMesh" id="hood_mesh"]
+inner_radius = 0.08
+outer_radius = 0.22
+
+[sub_resource type="SphereMesh" id="hood_back_mesh"]
+radius = 0.15
+height = 0.3
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CapsuleMesh" id="cord_mesh"]
+material = SubResource("white")
+radius = 0.011
+height = 0.13
+radial_segments = 8
+rings = 2
+
+[sub_resource type="PrimitiveMesh" id="pocket_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.24, 0.12, 0.04)
+radius = 0.02
+taper = 0.3
+
+[sub_resource type="PrimitiveMesh" id="sleeve_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.19, 0.26, 0.19)
+radius = 0.08
+taper = 0.25
+segments = 4
+
+[node name="TopHoodie" type="Node3D"]
+metadata/on_torso = true
+
+[node name="MainBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = ExtResource("body")
+
+[node name="MainHood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0.02)
+rotation_degrees = Vector3(10, 0, 0)
+mesh = SubResource("hood_mesh")
+
+[node name="MainHoodBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.36, 0.16)
+scale = Vector3(1.1, 0.8, 0.6)
+mesh = SubResource("hood_back_mesh")
+
+[node name="LeftCord" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05, 0.3, -0.162)
+rotation_degrees = Vector3(10, 0, 0)
+mesh = SubResource("cord_mesh")
+
+[node name="RightCord" type="MeshInstance3D" parent="."]
+position = Vector3(0.05, 0.3, -0.162)
+rotation_degrees = Vector3(10, 0, 0)
+mesh = SubResource("cord_mesh")
+
+[node name="Pocket" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, -0.178)
+rotation_degrees = Vector3(8, 0, 0)
+mesh = SubResource("pocket_mesh")
+
+[node name="Sleeve" type="Node3D" parent="."]
+
+[node name="MainSleeve" type="MeshInstance3D" parent="Sleeve"]
+position = Vector3(0, -0.09, 0)
+mesh = SubResource("sleeve_mesh")
