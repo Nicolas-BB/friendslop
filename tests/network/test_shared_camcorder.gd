@@ -95,7 +95,7 @@ func _is_duck(note: Clip.SoundNote) -> bool:
 func test_the_clip_shows_each_player_in_the_right_place_with_their_clothes() -> void:
 	host_player.wear(Outfit.new(2, 0))
 	guest_player.wear(Outfit.new(5, 4).change(&"glasses", 3).change(&"back", 1))
-	var backpack := _count_meshes(guest_player.get_node("Body/Torso/Worn"))
+	var backpack := _count_meshes(guest_player.get_node("Body/Torso/Worn/BackBackpack"))
 	await _stand_by_the_tripod()
 	await _record_as_guest(40)
 	# The clip keeps the clothes of that time.
@@ -128,10 +128,11 @@ func _check_body(stage: ClipStage, who: Player, color: int) -> void:
 	var torso := _get_torso(stage, who)
 	var there := Vector2(torso.global_position.x, torso.global_position.z)
 	assert_lt(there.distance_to(Vector2(who.position.x, who.position.z)), 0.1)
-	# The first part of the torso is the hoodie.
-	var hoodie: MeshInstance3D = torso.get_child(0)
-	var material: StandardMaterial3D = hoodie.material_override
-	assert_eq(material.albedo_color, Outfit.COLORS[color])
+	var colors: Array[Color] = []
+	for mesh: MeshInstance3D in torso.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override != null:
+			colors.append((mesh.material_override as StandardMaterial3D).albedo_color)
+	assert_has(colors, Outfit.COLORS[color])
 
 
 func test_who_left_is_still_in_the_clip() -> void:

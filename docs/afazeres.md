@@ -52,7 +52,9 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 
 - [x] Cabelo, chapéu e óculos, com a tela do guarda-roupa em abas (CS1-A a CS6-A)
 - [x] Acessórios da referência: cabeça, óculos, pescoço e costas (RF1-A a RF6-A)
-- [ ] Parte de cima, parte de baixo e calçado, cada um com a própria cor (CS1-A a CS3-A)
+- [x] Camisetas e moletons da referência (PS1-A a PS5-A)
+- [ ] Jaquetas e as outras roupas de cima da referência (PS1-A)
+- [ ] Parte de baixo e calçado, cada um com a própria cor (CS1-A, CS3-A, PS6-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
 ## Ideias para depois

@@ -58,6 +58,26 @@ func test_the_top_can_be_narrower() -> void:
 	assert_eq(_get_sides(box), _get_sides(BoxMesh.new()))
 
 
+func test_a_drawing_goes_once_around_the_box() -> void:
+	var box := _make_box(Vector3(1.0, 1.0, 1.0), 0.2)
+	box.wraps_drawing = true
+	var arrays := box.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for i in vertices.size():
+		if vertices[i].z < -0.49 and is_zero_approx(vertices[i].x):
+			assert_almost_eq(uvs[i].x, 0.5, 0.001, "the middle is in the front")
+	# On the sides, no triangle has a big part of the drawing: that would be the whole of it,
+	# squeezed in the back.
+	var widest := 0.0
+	for i in range(0, vertices.size(), 3):
+		if absf(vertices[i].y) < 0.3 and absf(vertices[i + 1].y) < 0.3:
+			var turns := [uvs[i].x, uvs[i + 1].x, uvs[i + 2].x]
+			widest = maxf(widest, turns.max() - turns.min())
+	assert_between(widest, 0.001, 0.1)
+	assert_eq(_get_sides(box), _get_sides(BoxMesh.new()))
+
+
 func test_a_radius_too_big_does_not_break_a_thin_box() -> void:
 	var box := _make_box(Vector3(1.0, 1.0, 0.04), 0.5)
 	assert_almost_eq(box.get_aabb().size, Vector3(1.0, 1.0, 0.04), Vector3.ONE * 0.001)

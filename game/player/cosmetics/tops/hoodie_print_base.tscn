@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/tops/top_hoodie.tscn" id="base"]
+
+[node name="HoodiePrintBase" instance=ExtResource("base")]
+
+[node name="LeftCord" parent="." index="3"]
+position = Vector3(-0.09, 0.322, -0.155)
+scale = Vector3(1, 0.75, 1)
+
+[node name="RightCord" parent="." index="4"]
+position = Vector3(0.09, 0.322, -0.155)
+scale = Vector3(1, 0.75, 1)
+
+[node name="Pocket" parent="." index="5"]
+position = Vector3(0, 0.075, -0.184)
+scale = Vector3(1, 0.8, 1)
