@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/sneaker_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/monster_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="purple"]
+albedo_color = Color(0.48, 0.27, 0.68, 1)
+
+[node name="SneakerMonster" instance=ExtResource("base")]
+
+[node name="ToeBox" parent="." index="3"]
+material_override = SubResource("purple")
+
+[node name="LaceA" parent="." index="6"]
+material_override = SubResource("purple")
+
+[node name="LaceB" parent="." index="7"]
+material_override = SubResource("purple")
+
+[node name="LaceC" parent="." index="8"]
+material_override = SubResource("purple")
+
+[node name="DrawingA" parent="." index="9"]
+texture = ExtResource("print")
+
+[node name="DrawingB" parent="." index="10"]
+texture = ExtResource("print")

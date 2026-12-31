@@ -1,9 +1,8 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=25format=3]
 
 [ext_resource type="Script" path="res://game/player/body_sway.gd" id="body_script"]
 [ext_resource type="Script" path="res://game/player/face/face.gd" id="face_script"]
 [ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
-[ext_resource type="PackedScene" path="res://game/agency/shoe.tscn" id="shoe"]
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 albedo_color = Color(0.93, 0.74, 0.6, 1)
@@ -109,26 +108,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
 layers = 2
 mesh = SubResource("leg_mesh")
 
-[node name="Shoe" parent="LeftLeg" instance=ExtResource("shoe")]
+[node name="Foot" type="Node3D" parent="LeftLeg"]
 transform = Transform3D(-1.25, 0, 0, 0, 1, 0, 0, 0, -1.1, 0, -0.36, -0.04)
-
-[node name="Sole" parent="LeftLeg/Shoe" index="0"]
-layers = 2
-
-[node name="Shoe" parent="LeftLeg/Shoe" index="1"]
-layers = 2
-
-[node name="Toe" parent="LeftLeg/Shoe" index="2"]
-layers = 2
-
-[node name="Shoe" parent="LeftLeg/Shoe/Ankle" index="0"]
-layers = 2
-
-[node name="LowLace" parent="LeftLeg/Shoe" index="4"]
-layers = 2
-
-[node name="HighLace" parent="LeftLeg/Shoe" index="5"]
-layers = 2
 
 [node name="RightLeg" type="Node3D" parent="." groups=["recorded"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.36, 0)
@@ -138,26 +119,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
 layers = 2
 mesh = SubResource("leg_mesh")
 
-[node name="Shoe" parent="RightLeg" instance=ExtResource("shoe")]
+[node name="Foot" type="Node3D" parent="RightLeg"]
 transform = Transform3D(-1.25, 0, 0, 0, 1, 0, 0, 0, -1.1, 0, -0.36, -0.04)
-
-[node name="Sole" parent="RightLeg/Shoe" index="0"]
-layers = 2
-
-[node name="Shoe" parent="RightLeg/Shoe" index="1"]
-layers = 2
-
-[node name="Toe" parent="RightLeg/Shoe" index="2"]
-layers = 2
-
-[node name="Shoe" parent="RightLeg/Shoe/Ankle" index="0"]
-layers = 2
-
-[node name="LowLace" parent="RightLeg/Shoe" index="4"]
-layers = 2
-
-[node name="HighLace" parent="RightLeg/Shoe" index="5"]
-layers = 2
-
-[editable path="LeftLeg/Shoe"]
-[editable path="RightLeg/Shoe"]

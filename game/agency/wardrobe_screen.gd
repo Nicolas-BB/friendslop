@@ -130,6 +130,27 @@ const TABS: Array[Dictionary] = [
 			"Tática",
 		],
 	},
+	{
+		"title": "Calçado",
+		"piece": &"shoes",
+		"color": &"shoes_color",
+		"names":
+		[
+			"Liso",
+			"Alto raio",
+			"Alto estrela",
+			"Alto ziguezague",
+			"Alto balão",
+			"Listras",
+			"Coroa",
+			"Logo RD",
+			"Raio",
+			"Monstrinho",
+			"Rosto",
+			"Chamas",
+			"Carinha X",
+		],
+	},
 	{"title": "Pele", "color": &"skin"},
 ]
 

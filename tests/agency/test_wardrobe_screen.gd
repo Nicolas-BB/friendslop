@@ -99,8 +99,7 @@ func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 	await _click_option(&"color", 5)
 	await _click_option(&"skin", 4)
 	assert_eq([player.outfit.color, player.outfit.skin], [5, 4])
-	for path: String in ["Body/Torso/Worn/TopHoodie/MainBody", "Body/LeftLeg/Shoe/Shoe"]:
-		assert_eq(_get_color(path), Outfit.COLORS[5], path)
+	assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainBody"), Outfit.COLORS[5])
 	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Worn/Sleeve/MainSleeve"), Outfit.COLORS[5])
 	for path: String in ["Body/Torso/HeadBall/Ball", "Head/Camera/Hands/RightHand/Hand"]:
 		assert_eq(_get_color(path), Outfit.SKINS[4], path)
@@ -162,6 +161,18 @@ func test_picks_a_bottom_and_its_color() -> void:
 	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[3])
 	var again := PlayerSettings.new(PATH).outfit
 	assert_eq([again.bottom, again.bottom_color], [5, 3])
+
+
+func test_picks_the_shoes_and_their_color() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	await _click_option(&"shoes", 5)
+	await _click_option(&"shoes_color", 4)
+	for foot: String in ["LeftLeg", "RightLeg"]:
+		var path := "Body/%s/Foot/Worn/SneakerStripes/MainShoe" % foot
+		assert_eq(_get_color(path), Outfit.COLORS[4], foot)
+	var again := PlayerSettings.new(PATH).outfit
+	assert_eq([again.shoes, again.shoes_color], [5, 4])
 
 
 ## A real drag of 100 pixels to the right.

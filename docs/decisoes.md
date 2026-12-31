@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI e as PB, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB e as CA, de 2026-12-31.
 
 ## Base do jogo
 
@@ -159,6 +159,12 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | PB1-A | Na camuflada, o jogador escolhe a cor de base, e as manchas são tons dela. |
 | PB2-A | No jeans, a cor também é livre. A costura e a barra dobrada têm cor fixa. |
 | PB3-A | As tiras ficam presas na perna e se mexem com ela, sem física própria. |
+| CA1-A | Os 20 calçados da imagem de referência viram 18 modelos, mais o tênis liso. As marcas viram desenhos próprios. |
+| CA2-A | O jogador escolhe a cor da parte principal do calçado. A sola, o cadarço e os detalhes têm cor fixa. |
+| CA3-A | O calçado é só visual e não muda o jeito de andar. |
+| CA4-A | O primeiro visual sorteado também sorteia o calçado e a cor dele. |
+| CA5-A | São dois PRs: primeiro a aba e os 13 tênis, depois as botas, o chinelo, o xadrez sem cadarço, o tamanco e o tênis de corrida. |
+| CA6-A | O chinelo mostra uma meia branca. |
 
 ## Identidade visual
 

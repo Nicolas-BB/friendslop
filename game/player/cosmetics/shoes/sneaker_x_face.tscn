@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/sneaker_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/tops/x_face_print.svg" id="print"]
+
+[node name="SneakerXFace" instance=ExtResource("base")]
+
+[node name="DrawingA" parent="." index="9"]
+texture = ExtResource("print")
+
+[node name="DrawingB" parent="." index="10"]
+texture = ExtResource("print")

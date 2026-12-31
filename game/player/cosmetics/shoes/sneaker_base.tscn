@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/shoes/sole.tres" id="sole"]
+[ext_resource type="Material" path="res://game/player/cosmetics/shoes/rubber.tres" id="rubber"]
+
+[sub_resource type="PrimitiveMesh" id="shoe_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.112, 0.085, 0.24)
+radius = 0.042
+segments = 4
+wraps_drawing = true
+
+[sub_resource type="PrimitiveMesh" id="tip_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.12, 0.044, 0.08)
+radius = 0.021
+
+[sub_resource type="PrimitiveMesh" id="toe_box_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("rubber")
+size = Vector3(0.084, 0.05, 0.07)
+radius = 0.024
+
+[sub_resource type="PrimitiveMesh" id="heel_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.112, 0.095, 0.14)
+radius = 0.035
+taper = 0.08
+
+[sub_resource type="PrimitiveMesh" id="tongue_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.066, 0.028, 0.105)
+radius = 0.013
+
+[sub_resource type="CapsuleMesh" id="lace_mesh"]
+material = ExtResource("rubber")
+radius = 0.009
+height = 0.088
+radial_segments = 8
+rings = 2
+
+[node name="SneakerBase" type="Node3D"]
+
+[node name="Sole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0225, 0)
+mesh = ExtResource("sole")
+
+[node name="MainShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+mesh = SubResource("shoe_mesh")
+
+[node name="MainTip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.058, 0.092)
+mesh = SubResource("tip_mesh")
+
+[node name="ToeBox" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.092, 0.068)
+rotation_degrees = Vector3(14, 0, 0)
+mesh = SubResource("toe_box_mesh")
+
+[node name="MainHeel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.093, -0.052)
+mesh = SubResource("heel_mesh")
+
+[node name="MainTongue" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.128, 0.018)
+rotation_degrees = Vector3(32, 0, 0)
+mesh = SubResource("tongue_mesh")
+
+[node name="LaceA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.123, 0.052)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lace_mesh")
+
+[node name="LaceB" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.139, 0.027)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lace_mesh")
+
+[node name="LaceC" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.155, 0.002)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lace_mesh")
+
+[node name="DrawingA" type="Sprite3D" parent="."]
+position = Vector3(0.0585, 0.088, -0.045)
+rotation_degrees = Vector3(0, 90, 0)
+pixel_size = 0.00025
+shaded = true
+
+[node name="DrawingB" type="Sprite3D" parent="."]
+position = Vector3(-0.0585, 0.088, -0.045)
+rotation_degrees = Vector3(0, -90, 0)
+pixel_size = 0.00025
+shaded = true

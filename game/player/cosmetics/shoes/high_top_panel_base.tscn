@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/high_top_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/player/cosmetics/shoes/rubber.tres" id="rubber"]
+
+[sub_resource type="PrimitiveMesh" id="panel_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("rubber")
+size = Vector3(0.12, 0.066, 0.115)
+radius = 0.02
+
+[node name="HighTopPanelBase" instance=ExtResource("base")]
+
+[node name="DrawingA" parent="." index="9"]
+position = Vector3(0.0615, 0.083, -0.035)
+
+[node name="DrawingB" parent="." index="10"]
+position = Vector3(-0.0615, 0.083, -0.035)
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.082, -0.035)
+mesh = SubResource("panel_mesh")

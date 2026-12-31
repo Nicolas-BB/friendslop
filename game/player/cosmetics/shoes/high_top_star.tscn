@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/high_top_panel_base.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/star.svg" id="print"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[node name="HighTopStar" instance=ExtResource("base")]
+
+[node name="LaceA" parent="." index="6"]
+material_override = ExtResource("charcoal")
+
+[node name="LaceB" parent="." index="7"]
+material_override = ExtResource("charcoal")
+
+[node name="LaceC" parent="." index="8"]
+material_override = ExtResource("charcoal")
+
+[node name="DrawingA" parent="." index="9"]
+pixel_size = 0.0003
+texture = ExtResource("print")
+
+[node name="DrawingB" parent="." index="10"]
+pixel_size = 0.0003
+texture = ExtResource("print")
+
+[node name="MainCollar" parent="." index="12"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
