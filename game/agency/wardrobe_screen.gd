@@ -11,6 +11,7 @@ signal closed
 const TURN_SPEED := 0.01
 const SWATCH_SIZE := Vector2(35.0, 40.0)
 const SWATCH_BORDER := 4
+const SWATCH_EDGE := 2
 const SWATCH_COLUMNS := 10
 const SWATCH_GAP := 5
 const PIECE_SIZE := Vector2(128.0, 40.0)
@@ -22,9 +23,9 @@ const TAB_SIZE := Vector2(76.0, 38.0)
 const GAP := 8
 ## Marks the choice (H4).
 const CHECK := preload("res://game/agency/check.svg")
-const CHOSEN_COLOR := Color(0.07, 0.56, 0.4)
-const BUTTON_COLOR := Color(0.97, 0.95, 0.98)
-const TEXT_COLOR := Color(0.35, 0.3, 0.42)
+const CHOSEN_COLOR := Color(0.024, 0.718, 0.478)
+## Around the colors that are not chosen, or the black one would vanish in the panel.
+const EDGE_COLOR := Color(0.33, 0.33, 0.4)
 ## In the order of the tabs. The names of the pieces are in the order of [constant
 ## Outfit.PIECES], and a tab with no pieces has only colors.
 const TABS: Array[Dictionary] = [
@@ -330,18 +331,14 @@ func _make_options(choice: StringName, columns: int, gap: int) -> GridContainer:
 
 
 func _make_text_button(text: String, size: Vector2, group: ButtonGroup) -> Button:
-	var button := _make_button(size, BUTTON_COLOR, CHOSEN_COLOR, group)
+	var button := _make_button(size, group)
 	button.text = text
-	button.add_theme_font_size_override("font_size", 16)
-	for state: String in ["font_color", "font_hover_color"]:
-		button.add_theme_color_override(state, TEXT_COLOR)
-	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color.WHITE)
+	button.theme_type_variation = &"ChoiceButton"
 	return button
 
 
 func _make_swatch(color: Color, group: ButtonGroup) -> Button:
-	var button := _make_button(SWATCH_SIZE, color, color, group)
+	var button := _make_button(SWATCH_SIZE, group)
 	button.icon = CHECK
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -350,27 +347,24 @@ func _make_swatch(color: Color, group: ButtonGroup) -> Button:
 		button.add_theme_color_override(
 			"icon_%s_color" % state, Color.WHITE if "pressed" in state else Color.TRANSPARENT
 		)
+		var is_chosen := "pressed" in state
+		var style := StyleBoxFlat.new()
+		style.bg_color = color
+		style.border_color = EDGE_COLOR if state == "normal" else CHOSEN_COLOR
+		style.set_border_width_all(SWATCH_BORDER if is_chosen else SWATCH_EDGE)
+		style.set_corner_radius_all(12)
+		style.set_content_margin_all(0.0)
+		button.add_theme_stylebox_override(state, style)
 	return button
 
 
 ## Only one of each [param group] stays pressed.
-func _make_button(size: Vector2, color: Color, chosen: Color, group: ButtonGroup) -> Button:
+func _make_button(size: Vector2, group: ButtonGroup) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = size
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
 	button.button_group = group
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var is_chosen := state.contains("pressed")
-		var style := StyleBoxFlat.new()
-		style.bg_color = chosen if is_chosen else color
-		if state == "hover":
-			style.bg_color = color.lerp(CHOSEN_COLOR, 0.15)
-		style.border_color = CHOSEN_COLOR
-		style.set_border_width_all(SWATCH_BORDER if is_chosen else 0)
-		style.set_corner_radius_all(12)
-		style.set_content_margin_all(0.0)
-		button.add_theme_stylebox_override(state, style)
 	return button
 
 
