@@ -54,11 +54,11 @@ func _click_option(choice: StringName, value: int) -> void:
 			else:
 				await _click_card(choice, value)
 				return
-	await click(screen._options[choice].get_child(value))
+	await click(screen.get_button(choice, value))
 
 
 func _click_card(piece: StringName, value: int) -> void:
-	var card: Button = screen._options[piece].get_child(value)
+	var card := screen.get_button(piece, value)
 	(screen._options[piece].get_parent() as ScrollContainer).ensure_control_visible(card)
 	await ticks(2)
 	await click(card)
@@ -164,7 +164,7 @@ func test_picks_every_piece_with_its_own_color() -> void:
 	await _click_option(&"back_color", 4)
 	await click(screen._save_button)
 	var worn := "Body/Torso/HeadBall/Worn/"
-	assert_eq(_get_color(worn + "HairCurly/MainCap"), Outfit.HAIR_COLORS[7])
+	assert_eq(_get_color(worn + "HairCurlyShort/MainCap"), Outfit.HAIR_COLORS[7])
 	assert_eq(_get_color(worn + "HatBeanie/Base/MainCrown"), Outfit.COLORS[8])
 	assert_eq(_get_color(worn + "GlassesPixel/MainFrame"), Outfit.COLORS[9])
 	assert_eq(_get_color("Body/Torso/Worn/BackSling/Bag/MainBag"), Outfit.COLORS[4])
@@ -219,7 +219,12 @@ func test_picks_the_shoes_and_their_color() -> void:
 
 func test_the_window_has_every_option() -> void:
 	for choice in Outfit.CHOICES:
-		assert_eq(screen._options[choice].get_child_count(), Outfit.count(choice), choice)
+		var buttons: Array = screen._buttons[choice].duplicate()
+		assert_eq(buttons.size(), Outfit.count(choice), choice)
+		# Also where the cards go in another order.
+		for button in screen._options[choice].get_children():
+			buttons.erase(button)
+		assert_eq(buttons, [], choice)
 
 
 func test_remembers_the_outfit() -> void:

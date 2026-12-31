@@ -17,8 +17,8 @@ const FILL := 0.92
 ## To measure a piece, one in each of these points of the meshes is enough.
 const POINT_STEP := 5
 ## A head always has the same size, with room for the long hairs. In cells for each meter.
-const HEAD_SCALE := 0.98
-const HEAD_CENTER := Vector3(0.0, 1.2, 0.0)
+const HEAD_SCALE := 0.84
+const HEAD_CENTER := Vector3(0.0, 1.1, 0.0)
 const DEPTH := 10.0
 
 var _kind: StringName

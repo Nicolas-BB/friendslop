@@ -30,7 +30,7 @@ const HEAD_HEIGHT := 1.15
 const TORSO_HEIGHT := 0.68
 const LEGS_HEIGHT := 0.3
 ## The names of the pieces are in the order of [constant Outfit.PIECES], and show with the mouse
-## over the card (TP8-A).
+## over the card (TP8-A). Where the cards go in another order, "order" has it.
 const TABS: Array[Dictionary] = [
 	{
 		"title": "Visual",
@@ -219,7 +219,21 @@ const TABS: Array[Dictionary] = [
 				"color": &"hair_color",
 				"color_title": "Cor do cabelo",
 				"focus": HEAD_HEIGHT,
-				"names": ["Nenhum", "Curto", "Cacheado", "Coque", "Comprido"],
+				"names":
+				[
+					"Nenhum",
+					"Liso curto",
+					"Cacheado curto",
+					"Coque",
+					"Liso longo",
+					"Liso médio",
+					"Cacheado médio",
+					"Cacheado longo",
+					"Ondulado curto",
+					"Ondulado médio",
+					"Ondulado longo",
+				],
+				"order": [0, 1, 5, 4, 2, 6, 7, 8, 9, 10, 3],
 			},
 		],
 	},
@@ -228,8 +242,10 @@ const TABS: Array[Dictionary] = [
 var _doll: Node3D
 ## What the body here wears, not saved yet.
 var _draft: Outfit
-## The buttons of each of the [constant Outfit.CHOICES].
+## What holds the buttons of each of the [constant Outfit.CHOICES], and the buttons in the order
+## of the values.
 var _options: Dictionary[StringName, Container] = {}
+var _buttons: Dictionary[StringName, Array] = {}
 ## Of each kind of piece, only while the window is open.
 var _photos: Dictionary[StringName, PiecePhotos] = {}
 ## The section of the last piece that the player clicked in each tab: its color shows below
@@ -303,6 +319,10 @@ func _exit_tree() -> void:
 		get_viewport().disable_3d = false
 
 
+func get_button(choice: StringName, value: int) -> Button:
+	return _buttons[choice][value]
+
+
 func is_open() -> bool:
 	return _doll != null
 
@@ -339,7 +359,7 @@ func close() -> void:
 	_doll.queue_free()
 	_doll = null
 	for piece in _photos:
-		for card: Button in _options[piece].get_children():
+		for card: Button in _buttons[piece]:
 			card.icon = null
 		_photos[piece].queue_free()
 	_photos.clear()
@@ -380,8 +400,7 @@ func _pick_piece(section: Dictionary, value: int) -> void:
 func _show_draft() -> void:
 	_draft.dress(_doll)
 	for choice in _options:
-		var chosen: int = _draft.get(choice)
-		(_options[choice].get_child(chosen) as Button).button_pressed = true
+		get_button(choice, _draft.get(choice)).button_pressed = true
 	for photos: PiecePhotos in _photos.values():
 		photos.show_colors(_draft)
 	var last := _last_sections[_tab]
@@ -406,9 +425,9 @@ func _open_tab(tab: int) -> void:
 		if not is_inside_tree() or not is_open() or _tab != tab:
 			return
 		_take_photos(section)
-		var cards := _options[section["piece"]]
-		var chosen: int = _draft.get(section["piece"])
-		(cards.get_parent() as ScrollContainer).ensure_control_visible(cards.get_child(chosen))
+		var piece: StringName = section["piece"]
+		var scroll: ScrollContainer = _options[piece].get_parent()
+		scroll.ensure_control_visible(get_button(piece, _draft.get(piece)))
 
 
 func _take_photos(section: Dictionary) -> void:
@@ -418,10 +437,9 @@ func _take_photos(section: Dictionary) -> void:
 	var photos := PiecePhotos.new(piece, section["color"], _draft)
 	_photos[piece] = photos
 	add_child(photos)
-	var cards := _options[piece].get_children()
-	for i in cards.size():
+	for i in Outfit.count(piece):
 		var photo := photos.get_photo(i)
-		(cards[i] as Button).icon = photo if photo != null else NONE
+		get_button(piece, i).icon = photo if photo != null else NONE
 
 
 func _make_page(tab: Dictionary) -> Control:
@@ -452,7 +470,9 @@ func _make_cards(section: Dictionary, columns: int, card_size: float) -> ScrollC
 	cards.add_theme_constant_override("v_separation", GAP)
 	var group := ButtonGroup.new()
 	var names: Array = section["names"]
-	for i in names.size():
+	var buttons := []
+	buttons.resize(names.size())
+	for i: int in section.get("order", range(names.size())):
 		var card := _make_button(Vector2.ONE * card_size, group, &"CardButton")
 		card.tooltip_text = names[i]
 		card.expand_icon = true
@@ -460,7 +480,9 @@ func _make_cards(section: Dictionary, columns: int, card_size: float) -> ScrollC
 		card.add_child(_make_check(card))
 		card.pressed.connect(_pick_piece.bind(section, i))
 		cards.add_child(card)
+		buttons[i] = card
 	_options[section["piece"]] = cards
+	_buttons[section["piece"]] = buttons
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -494,6 +516,7 @@ func _make_swatches(choice: StringName) -> Container:
 		swatch.pressed.connect(_try_on.bind(choice, i))
 		swatches.add_child(swatch)
 	_options[choice] = swatches
+	_buttons[choice] = swatches.get_children()
 	return swatches
 
 

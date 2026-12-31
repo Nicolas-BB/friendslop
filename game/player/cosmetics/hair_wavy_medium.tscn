@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/locks_mesh.gd" id="locks"]
+
+[sub_resource type="PrimitiveMesh" id="cap_mesh"]
+script = ExtResource("dome")
+radius = 0.36
+thickness = 0.04
+angle = 80.0
+
+[sub_resource type="PrimitiveMesh" id="loose_mesh"]
+script = ExtResource("locks")
+lift = 0.04
+count = 17
+lock_size = Vector2(0.078, 0.055)
+end_size = 0.45
+side_end = -0.2
+back_end = -0.27
+face = 65.0
+sweep = 1.4
+wave = 0.042
+wave_length = 0.26
+flare = 0.12
+
+[sub_resource type="PrimitiveMesh" id="tucked_mesh"]
+script = ExtResource("locks")
+head_radius = 0.325
+count = 17
+lock_size = Vector2(0.078, 0.05)
+end_size = 0.45
+side_end = -0.2
+back_end = -0.27
+face = 67.0
+sweep = 1.4
+wave = 0.042
+wave_length = 0.26
+flare = 0.15
+highest = 0.12
+
+[node name="HairWavyMedium" type="Node3D"]
+
+[node name="MainCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="MainLocks" type="MeshInstance3D" parent="Loose"]
+mesh = SubResource("loose_mesh")
+
+[node name="Tucked" type="Node3D" parent="."]
+
+[node name="MainLocks" type="MeshInstance3D" parent="Tucked"]
+mesh = SubResource("tucked_mesh")

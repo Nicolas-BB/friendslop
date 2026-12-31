@@ -36,15 +36,21 @@ const HAIR_COLORS: Array[Color] = [
 	Color(0.93, 0.45, 0.68),
 ]
 ## The scenes of each kind of piece. The first is to wear none, except in the
-## clothes.
+## clothes. The settings keep the places in these lists, so a new piece goes to the end.
 const PIECES: Dictionary[StringName, Array] = {
 	&"hair":
 	[
 		null,
-		preload("res://game/player/cosmetics/hair_short.tscn"),
-		preload("res://game/player/cosmetics/hair_curly.tscn"),
+		preload("res://game/player/cosmetics/hair_straight_short.tscn"),
+		preload("res://game/player/cosmetics/hair_curly_short.tscn"),
 		preload("res://game/player/cosmetics/hair_bun.tscn"),
-		preload("res://game/player/cosmetics/hair_long.tscn"),
+		preload("res://game/player/cosmetics/hair_straight_long.tscn"),
+		preload("res://game/player/cosmetics/hair_straight_medium.tscn"),
+		preload("res://game/player/cosmetics/hair_curly_medium.tscn"),
+		preload("res://game/player/cosmetics/hair_curly_long.tscn"),
+		preload("res://game/player/cosmetics/hair_wavy_short.tscn"),
+		preload("res://game/player/cosmetics/hair_wavy_medium.tscn"),
+		preload("res://game/player/cosmetics/hair_wavy_long.tscn"),
 	],
 	&"hat":
 	[
