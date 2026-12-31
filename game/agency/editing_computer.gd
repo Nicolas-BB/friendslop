@@ -21,6 +21,10 @@ const REQUEST := (
 )
 ## The scenes of the script, in order (P2-A).
 const SCENES: Array[String] = ["Mostrar o produto", "Alguém bebendo", "Algo dando errado"]
+## Where the players stand to use it: in front of the keyboard first, then on each side.
+const PLACES: Array[Vector3] = [
+	Vector3(-0.05, 0.0, 0.8), Vector3(0.75, 0.0, 0.8), Vector3(-0.85, 0.0, 0.8)
+]
 
 ## The clip of each scene, or null while it is empty.
 var chosen: Array[Clip] = [null, null, null]

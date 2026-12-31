@@ -22,7 +22,7 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Aviso na tela enquanto a filmadora e o computador não funcionam em rede (FR1-A)
 - [x] Filmadora e gravação em rede, logo depois dos sons do jogo e antes da voz no trecho (FR2-A a FR7-A)
 - [x] Montagem e comercial assistidos juntos (CR1-A a CR4-A)
-- [ ] Boneco com as mãos no teclado enquanto usa o computador (CR5-B)
+- [x] Boneco com as mãos no teclado enquanto usa o computador (CR5-B, MT1-A a MT3-A)
 - [ ] Escolha da missão no PC da agência (L5)
 - [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)
 

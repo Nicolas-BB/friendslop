@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="player_script"]
 [ext_resource type="Script" path="res://game/player/grabber.gd" id="grabber_script"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/player/player_shove.gd" id="shove_script"]
 [ext_resource type="Script" path="res://game/player/face/face_reactions.gd" id="reactions_script"]
 [ext_resource type="Script" path="res://game/player/camera_operator.gd" id="operator_script"]
+[ext_resource type="Script" path="res://game/player/desk_work.gd" id="desk_script"]
 [ext_resource type="Script" path="res://game/player/camera_status.gd" id="status_script"]
 [ext_resource type="PackedScene" path="res://game/camcorder/clip_viewer.tscn" id="clip_viewer"]
 [ext_resource type="PackedScene" path="res://game/agency/editing_screen.tscn" id="editing_screen"]
@@ -135,6 +136,9 @@ script = ExtResource("sounds_script")
 
 [node name="CameraOperator" type="Node" parent="."]
 script = ExtResource("operator_script")
+
+[node name="DeskWork" type="Node" parent="."]
+script = ExtResource("desk_script")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

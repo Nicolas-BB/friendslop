@@ -33,8 +33,8 @@ const NOBODY := 0
 ## A player who moves more than this in one tick, in meters, did not walk there. The fastest
 ## fall in the room moves about 0.2.
 const MAX_STEP := 0.5
-## The mood of the face goes in the flags, after the first four.
-const MOOD_SHIFT := 4
+## The mood of the face goes in the flags, after the first five.
+const MOOD_SHIFT := 5
 ## The one ENet uses, in milliseconds.
 const THROTTLE_INTERVAL := 5000
 
@@ -136,6 +136,7 @@ func _get_flags(player: Player) -> int:
 	var is_flying := _get_fall(player).is_flying
 	var flags := int(player.is_grounded()) | int(player.is_pressing_drink()) << 1
 	flags |= int(is_flying) << 2 | int(player.face.is_blinking) << 3
+	flags |= int(player.is_typing()) << 4
 	return flags | player.face.mood << MOOD_SHIFT
 
 
@@ -144,6 +145,7 @@ func _set_flags(player: Player, flags: int) -> void:
 	player.remote_drinks = flags & 2
 	_get_fall(player).is_flying = flags & 4
 	player.face.is_blinking = flags & 8
+	player.remote_types = flags & 16
 	player.face.mood = clampi(flags >> MOOD_SHIFT, 0, Face.Mood.size() - 1) as Face.Mood
 
 

@@ -31,6 +31,12 @@ const MAX_OPEN := 1.9
 const HOLD_ANGLE := 1.4
 ## How far back the head goes while drinking.
 const DRINK_HEAD_TILT := 0.3
+## Typing: where the right hand goes, seen from the feet, how far the torso leans to get
+## there, and how fast and how high the hands beat, in radians.
+const TYPING_POINT := Vector3(0.13, 0.88, -0.55)
+const TYPING_LEAN := 0.3
+const TYPING_SPEED := 22.0
+const TYPING_LIFT := 0.3
 ## From the shoulder to the middle of the hand, and from there to what it touches.
 const ARM_LENGTH := 0.27
 const HAND_GRIP := 0.07
@@ -50,6 +56,7 @@ var _squash := WobbleSpring.new(180.0, 11.0)
 ## The arms differ a little, so they never move as one block.
 var _arm_swings: Array[WobbleSpring] = [WobbleSpring.new(70.0, 5.0), WobbleSpring.new(80.0, 5.5)]
 var _step_phase := 0.0
+var _typing_phase := 0.0
 var _last_velocity := Vector3.ZERO
 ## The yaw of the head with no jump from 180° to -180°, which would spin the body around.
 var _target_yaw := 0.0
@@ -152,8 +159,10 @@ func _tilt_torso_and_head(
 	var inertia := Vector3(-acceleration.z, 0.0, acceleration.x) * ACCELERATION_TILT
 	var lean := Vector3(velocity.z, 0.0, -velocity.x) * WALK_LEAN
 	var tilt := (inertia + lean + Vector3(0.0, 0.0, rock * STEP_ROCK)).limit_length(MAX_TILT)
-	_torso.rotation = _torso_tilt.step(tilt, delta)
-	var head_target := tilt * HEAD_TILT + Vector3(look_pitch * HEAD_PITCH, 0.0, 0.0)
+	# Only the torso: the head goes on facing the monitor.
+	var typing_lean := Vector3(-TYPING_LEAN if _player.is_typing() else 0.0, 0.0, 0.0)
+	_torso.rotation = _torso_tilt.step(tilt + typing_lean, delta)
+	var head_target := tilt * HEAD_TILT + Vector3(look_pitch * HEAD_PITCH, 0.0, 0.0) - typing_lean
 	if _grabber.is_drinking():
 		head_target.x += DRINK_HEAD_TILT
 	_head_ball.rotation = _head_tilt.step(head_target, delta)
@@ -162,21 +171,39 @@ func _tilt_torso_and_head(
 func _swing_arms(swing: float, on_floor: bool, delta: float) -> void:
 	var open := ARMS_OPEN + absf(_yaw.speed.y) * TURN_OPEN + (0.0 if on_floor else AIR_OPEN)
 	open = minf(open, MAX_OPEN)
+	var is_typing := _player.is_typing()
+	_typing_phase = wrapf(_typing_phase + TYPING_SPEED * delta, 0.0, TAU)
 	for i in _arms.size():
 		var side := -1.0 if i == 0 else 1.0
 		# The arms go against the legs of the same side.
 		var target := Vector3(-swing * side * ARM_SWING, 0.0, open * side)
 		var stretch := 0.0
-		if _grabber.is_holding_near():
+		if is_typing:
+			var to_desk := _get_typing_point(side) - _joints[2 + i]
+			target = _get_reach_angles(to_desk.normalized())
+			stretch = _get_needed_stretch(to_desk.length())
+		elif _grabber.is_holding_near():
 			# A small prop leaves the left arm free.
 			if i == 1 or not _grabber.uses_one_hand():
 				var to_grip := _get_grip(side) - _joints[2 + i]
 				target = _get_reach_angles(to_grip.normalized())
-				stretch = _get_needed_stretch(to_grip.length())
+				var small_radius := _grabber.held_radius if _grabber.uses_one_hand() else 0.0
+				stretch = _get_needed_stretch(to_grip.length() - small_radius - HAND_GRIP)
 		elif _grabber.held != null:
 			target = Vector3(HOLD_ANGLE, 0.0, 0.0)
 		_arms[i].rotation = _arm_swings[i].step(target, delta)
+		if is_typing:
+			# Over the spring, which is too soft to beat this fast. One hand and then the other.
+			_arms[i].rotation.x += maxf(sin(_typing_phase) * side, 0.0) * TYPING_LIFT
 		_stretch_arm(i, stretch, delta)
+
+
+## Where a hand beats the desk, in the space of the torso. It does not depend on the keyboard,
+## which may be anywhere (MT3-A).
+func _get_typing_point(side: float) -> Vector3:
+	var point := TYPING_POINT * Vector3(side, 1.0, 1.0)
+	var turned := point.rotated(Vector3.UP, _player.look_rotation.y)
+	return _torso.to_local(_player.global_position + turned)
 
 
 ## Where a hand touches the held prop, in the space of the torso: the side of a big one, or
@@ -193,11 +220,10 @@ func _get_reach_angles(direction: Vector3) -> Vector3:
 	return Vector3(atan2(-direction.z, -direction.y), 0.0, asin(direction.x))
 
 
-## How much an arm has to stretch, from 0 to 1, for the hand to touch a prop at
+## How much an arm has to stretch, from 0 to 1, for the middle of the hand to get to
 ## [param distance] from the shoulder.
 func _get_needed_stretch(distance: float) -> float:
-	var small_radius := _grabber.held_radius if _grabber.uses_one_hand() else 0.0
-	var missing := distance - small_radius - HAND_GRIP - ARM_LENGTH
+	var missing := distance - ARM_LENGTH
 	return clampf(missing / (ARM_LENGTH * (REACH_STRETCH - 1.0) + REACH_SHRUG), 0.0, 1.0)
 
 
