@@ -181,6 +181,10 @@ O trecho passa a ter som, e na tela de edição dá para gravar efeitos por cima
 | VZ3-B | O microfone começa ligado, e cada um desliga no menu do `Esc`. O jogo lembra a escolha. |
 | VZ4-B | Enquanto o microfone grava, aparece só um ícone vermelho, sem texto. |
 | VZ5-B | A boca do boneco vai mexer com a voz, num PR logo depois. |
+| VZ6-A | A versão 0.10.0 sai logo depois da voz nos trechos, sem esperar a boca. |
+| BC1-B | A boca mexe também na sala, enquanto a filmadora grava, e não só no trecho. |
+| BC2-A | Uma boca aberta só, que abre mais quanto mais alta é a voz, como um fantoche. |
+| BC3-A | A boca de quem fala aparece por cima de qualquer expressão. Os olhos e as sobrancelhas continuam com a emoção. |
 | SJ1-A | Os sons do jogo vêm do Freesound, só com licença CC0. A lista está em [sons.md](sons.md). |
 | SJ2-A | Primeiro o essencial: o boneco, as batidas dos objetos por força e por material, e as ações (arremessar, beber e o bipe da filmadora). |
 | SJ3-A | O volume muda com a distância e a direção. No trecho, quem ouve é a filmadora. |

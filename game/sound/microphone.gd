@@ -6,6 +6,10 @@ extends RefCounted
 const RATE := 16000
 const BYTES_PER_SAMPLE := 2
 const MAX_SAMPLE := 32767.0
+## In decibels: quieter than the first is only the noise of the room, and the second is a
+## shout.
+const QUIET_LEVEL := -42.0
+const LOUD_LEVEL := -14.0
 
 var is_open := false
 ## The sum of what was heard since the last sample, how many times, and how much of the next
@@ -33,6 +37,18 @@ func close() -> void:
 func read() -> PackedByteArray:
 	var heard := AudioServer.get_input_frames(AudioServer.get_input_frames_available())
 	return convert_frames(heard, AudioServer.get_input_mix_rate())
+
+
+## How loud [param samples] are, from 0 to 1.
+static func get_loudness(samples: PackedByteArray) -> float:
+	if samples.is_empty():
+		return 0.0
+	var power := 0.0
+	for i in range(0, samples.size(), BYTES_PER_SAMPLE):
+		var sample := samples.decode_s16(i) / MAX_SAMPLE
+		power += sample * sample
+	var level := linear_to_db(sqrt(power * BYTES_PER_SAMPLE / samples.size()))
+	return clampf(inverse_lerp(QUIET_LEVEL, LOUD_LEVEL, level), 0.0, 1.0)
 
 
 ## Turns the two sides of [param heard] into a single one, with only [constant RATE] samples

@@ -68,6 +68,22 @@ func test_the_voice_of_the_guest_matches_the_body(lag: int = use_parameters([0, 
 	assert_almost_eq(_find_start(clip.voices[guest_player.id]), float(moved_at), 5.0)
 
 
+func test_everyone_sees_the_mouth_of_who_talks(lag: int = use_parameters([0, 6])) -> void:
+	await connect_both(lag)
+	guest_microphone.said = 8000
+	(guest_player.get_node("FaceReactions") as FaceReactions).get_scared()
+	host_recorder.press(true)
+	await play(25 + lag * 2)
+	var seen := get_guest_on_host().face
+	assert_almost_eq(seen.voice, guest_player.face.voice, 0.05)
+	assert_gt(seen.voice, 0.9)
+	assert_eq(seen.mood, Face.Mood.SCARED, "the mood still arrives")
+	assert_eq(get_host_on_guest().face.voice, 0.0, "the host is quiet")
+	host_recorder.press(true)
+	await play(25 + lag * 2)
+	assert_eq(seen.voice, 0.0)
+
+
 func test_the_host_refuses_what_is_not_a_voice() -> void:
 	await connect_both()
 	guest_microphone.said = GUEST_SAID

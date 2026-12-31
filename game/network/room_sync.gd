@@ -35,6 +35,10 @@ const NOBODY := 0
 const MAX_STEP := 0.5
 ## The mood of the face goes in the flags, after the first five.
 const MOOD_SHIFT := 5
+const MOOD_MASK := 7
+## And after it, how open the mouth of who talks is, from 0 to this.
+const VOICE_SHIFT := 8
+const MAX_VOICE := 15
 ## The one ENet uses, in milliseconds.
 const THROTTLE_INTERVAL := 5000
 
@@ -137,6 +141,7 @@ func _get_flags(player: Player) -> int:
 	var flags := int(player.is_grounded()) | int(player.is_pressing_drink()) << 1
 	flags |= int(is_flying) << 2 | int(player.face.is_blinking) << 3
 	flags |= int(player.is_typing()) << 4
+	flags |= roundi(player.face.voice * MAX_VOICE) << VOICE_SHIFT
 	return flags | player.face.mood << MOOD_SHIFT
 
 
@@ -146,7 +151,9 @@ func _set_flags(player: Player, flags: int) -> void:
 	_get_fall(player).is_flying = flags & 4
 	player.face.is_blinking = flags & 8
 	player.remote_types = flags & 16
-	player.face.mood = clampi(flags >> MOOD_SHIFT, 0, Face.Mood.size() - 1) as Face.Mood
+	var mood := flags >> MOOD_SHIFT & MOOD_MASK
+	player.face.mood = mini(mood, Face.Mood.size() - 1) as Face.Mood
+	player.face.voice = (flags >> VOICE_SHIFT & MAX_VOICE) / float(MAX_VOICE)
 
 
 #region Host
