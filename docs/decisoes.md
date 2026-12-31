@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1 e as CS, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4, as EF, as AG, as MP, as GA, a PX1, as CS e as RF, de 2026-12-31.
 
 ## Base do jogo
 
@@ -135,6 +135,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | CS4-A | Todas as peças ficam liberadas desde o início. |
 | CS5-A | O chapéu fica preso na cabeça, mesmo no tombo. |
 | CS6-A | São dois PRs: primeiro a tela com abas, o cabelo, o chapéu e os óculos, e depois as roupas e os calçados. |
+| CS7-A | A versão 0.15.0 sai com todos os cosméticos prontos, junto com as roupas e os calçados. |
+| RF1-A | Os acessórios da imagem de referência vêm num PR próprio, antes das roupas e dos calçados. |
+| RF2-A | Os acessórios ficam em quatro grupos: cabeça, óculos, pescoço e costas. Dá para usar uma peça de cada. |
+| RF3-A | As formas e as cores são as da referência, com desenhos próprios: "RD", raio, estrela e carinha quadrada no lugar das marcas de outras empresas. |
+| RF4-B | O capacete de obra, o chapéu de festa, a máscara de mergulho e o tapa-olho saem. |
+| RF5-A | O jogador escolhe a cor da parte principal. Os detalhes têm cor fixa. |
+| RF6-A | O skate é só enfeite, preso nas costas. |
 
 ## Identidade visual
 

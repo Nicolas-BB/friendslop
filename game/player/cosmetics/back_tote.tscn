@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="PrimitiveMesh" id="bag_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.38, 0.38, 0.12)
+radius = 0.04
+taper = -0.06
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="handle_mesh"]
+script = ExtResource("arc")
+radius = 0.095
+angle = 190.0
+thickness = 0.022
+width = 0.036
+strips = 20
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.05, 0.36, 0.028)
+radius = 0.012
+
+[node name="BackTote" type="Node3D"]
+metadata/on_torso = true
+
+[node name="MainBag" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0.28)
+mesh = SubResource("bag_mesh")
+
+[node name="MainHandleA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.29, 0.32)
+scale = Vector3(1, 1.2, 1)
+mesh = SubResource("handle_mesh")
+
+[node name="MainHandleB" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.29, 0.25)
+scale = Vector3(1, 1.2, 1)
+mesh = SubResource("handle_mesh")
+
+[node name="MainStrap" type="MeshInstance3D" parent="."]
+position = Vector3(0.115, 0.22, -0.168)
+rotation_degrees = Vector3(8, 0, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="Letters" type="Sprite3D" parent="."]
+position = Vector3(0, 0.08, 0.343)
+modulate = Color(0.2, 0.19, 0.23, 1)
+pixel_size = 0.0008
+shaded = true
+texture = ExtResource("letters")

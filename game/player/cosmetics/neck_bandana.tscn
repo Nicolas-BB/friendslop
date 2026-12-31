@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/mask_cloth.svg" id="cloth"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bandana_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+albedo_texture = ExtResource("cloth")
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="print"]
+transparency = 1
+albedo_texture = ExtResource("print")
+roughness = 0.95
+
+[sub_resource type="PrimitiveMesh" id="cloth_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("cloth")
+radius = 0.374
+size = Vector2(0.98, 0.46)
+segments = 28
+
+[sub_resource type="PrimitiveMesh" id="print_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("print")
+radius = 0.378
+size = Vector2(0.98, 0.46)
+segments = 28
+
+[sub_resource type="TorusMesh" id="strap_mesh"]
+inner_radius = 0.325
+outer_radius = 0.367
+rings = 48
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="knot_mesh"]
+radius = 0.055
+height = 0.11
+radial_segments = 18
+rings = 9
+
+[sub_resource type="CapsuleMesh" id="tail_mesh"]
+radius = 0.05
+height = 0.24
+radial_segments = 18
+rings = 6
+
+[node name="NeckBandana" type="Node3D"]
+
+[node name="MainCloth" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(-41, 0, 0)
+mesh = SubResource("cloth_mesh")
+
+[node name="Print" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(-41, 0, 0)
+mesh = SubResource("print_mesh")
+
+[node name="MainStrap" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.03, 0.05)
+scale = Vector3(1, 2, 1)
+mesh = SubResource("strap_mesh")
+
+[node name="MainKnot" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.03, 0.43)
+mesh = SubResource("knot_mesh")
+
+[node name="MainTailA" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, -0.09, 0.45)
+rotation_degrees = Vector3(0, 0, 52)
+scale = Vector3(1, 1, 0.4)
+mesh = SubResource("tail_mesh")
+
+[node name="MainTailB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08, -0.12, 0.45)
+rotation_degrees = Vector3(0, 0, -34)
+scale = Vector3(1, 1, 0.4)
+mesh = SubResource("tail_mesh")

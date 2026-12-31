@@ -48,18 +48,42 @@ const PIECES: Dictionary[StringName, Array] = {
 	&"hat":
 	[
 		null,
-		preload("res://game/player/cosmetics/hat_beanie.tscn"),
 		preload("res://game/player/cosmetics/hat_cap.tscn"),
-		preload("res://game/player/cosmetics/hat_hard.tscn"),
-		preload("res://game/player/cosmetics/hat_party.tscn"),
+		preload("res://game/player/cosmetics/hat_cap_back.tscn"),
+		preload("res://game/player/cosmetics/hat_beanie.tscn"),
+		preload("res://game/player/cosmetics/hat_beanie_star.tscn"),
+		preload("res://game/player/cosmetics/hat_headphones.tscn"),
+		preload("res://game/player/cosmetics/hat_headphones_cat.tscn"),
+		preload("res://game/player/cosmetics/hat_headset.tscn"),
+		preload("res://game/player/cosmetics/hat_crown.tscn"),
 	],
 	&"glasses":
 	[
 		null,
 		preload("res://game/player/cosmetics/glasses_round.tscn"),
 		preload("res://game/player/cosmetics/glasses_dark.tscn"),
-		preload("res://game/player/cosmetics/glasses_diving.tscn"),
-		preload("res://game/player/cosmetics/glasses_patch.tscn"),
+		preload("res://game/player/cosmetics/glasses_pixel.tscn"),
+		preload("res://game/player/cosmetics/glasses_snow.tscn"),
+	],
+	&"neck":
+	[
+		null,
+		preload("res://game/player/cosmetics/neck_chain.tscn"),
+		preload("res://game/player/cosmetics/neck_tag.tscn"),
+		preload("res://game/player/cosmetics/neck_collar.tscn"),
+		preload("res://game/player/cosmetics/neck_mask.tscn"),
+		preload("res://game/player/cosmetics/neck_bandana.tscn"),
+		preload("res://game/player/cosmetics/neck_scarf.tscn"),
+	],
+	&"back":
+	[
+		null,
+		preload("res://game/player/cosmetics/back_backpack.tscn"),
+		preload("res://game/player/cosmetics/back_backpack_face.tscn"),
+		preload("res://game/player/cosmetics/back_backpack_star.tscn"),
+		preload("res://game/player/cosmetics/back_tote.tscn"),
+		preload("res://game/player/cosmetics/back_sling.tscn"),
+		preload("res://game/player/cosmetics/back_skateboard.tscn"),
 	],
 }
 const PALETTES: Dictionary[StringName, Array] = {
@@ -68,14 +92,31 @@ const PALETTES: Dictionary[StringName, Array] = {
 	&"hair_color": HAIR_COLORS,
 	&"hat_color": COLORS,
 	&"glasses_color": COLORS,
+	&"neck_color": COLORS,
+	&"back_color": COLORS,
 }
 ## Every choice there is, in the order that goes through the network and in the clips. Each one
 ## is a variable below.
 const CHOICES: Array[StringName] = [
-	&"color", &"skin", &"hair", &"hair_color", &"hat", &"hat_color", &"glasses", &"glasses_color"
+	&"color",
+	&"skin",
+	&"hair",
+	&"hair_color",
+	&"hat",
+	&"hat_color",
+	&"glasses",
+	&"glasses_color",
+	&"neck",
+	&"neck_color",
+	&"back",
+	&"back_color",
 ]
-## The party hat sits on top of the hair. The others cover it.
-const HATS_ON_HAIR: Array[int] = [4]
+## Everyone starts with none of these, to have the face and the clothes in sight.
+const ACCESSORIES: Array[StringName] = [&"hat", &"glasses", &"neck", &"back"]
+## The headphones and the crown sit on top of the hair. The others cover it.
+const HATS_ON_HAIR: Array[int] = [5, 6, 7, 8]
+## All in gold, so there is no color to pick.
+const GOLD_CHAIN := 1
 ## The parts of a hair that only show without a hat over it, and only with one.
 const LOOSE_HAIR := "Loose"
 const TUCKED_HAIR := "Tucked"
@@ -87,10 +128,14 @@ const POCKET_MESH := "Pocket"
 const POCKET_SHADE := 0.15
 ## The meshes of a piece that take its color start with this. The others keep their own.
 const PIECE_MAIN := "Main"
+const TORSO := "Torso"
 const HEAD := "Torso/HeadBall"
 const HEAD_BALL := "Torso/HeadBall/Ball"
-## What holds the pieces, inside the head.
+## What holds the pieces, one inside the head and one inside the torso.
 const WORN := "Worn"
+## The scenes with this mark are made around the origin of the torso, and the others around
+## the middle of the head.
+const ON_TORSO := &"on_torso"
 
 ## The places in the lists above.
 var color: int
@@ -101,6 +146,10 @@ var hat := 0
 var hat_color := 0
 var glasses := 0
 var glasses_color := 0
+var neck := 0
+var neck_color := 0
+var back := 0
+var back_color := 0
 
 
 ## What comes from other PCs or from the settings may be wrong, so it always becomes valid.
@@ -109,11 +158,10 @@ func _init(new_color: int, new_skin: int) -> void:
 	_choose(&"skin", new_skin)
 
 
-## With no hat and no glasses, so everyone starts with the face in sight.
 static func make_random() -> Outfit:
 	var outfit := Outfit.new(0, 0)
 	for choice in CHOICES:
-		if choice not in [&"hat", &"glasses"]:
+		if choice not in ACCESSORIES:
 			outfit._choose(choice, randi_range(0, count(choice) - 1))
 	return outfit
 
@@ -144,26 +192,26 @@ func change(choice: StringName, value: int) -> Outfit:
 	return outfit
 
 
-## Puts the pieces on the head of [param body], made from body.tscn, and paints everything.
-## The replay copies the pieces and the materials too.
+## True when the piece of this [param kind] has a part with the color that the player picks.
+func has_color(kind: StringName) -> bool:
+	return get(kind) > 0 and not (kind == &"neck" and neck == GOLD_CHAIN)
+
+
+## Puts the pieces on [param body], made from body.tscn, and paints everything. The replay
+## copies the pieces and the materials too.
 func dress(body: Node3D) -> void:
-	var head := body.get_node(HEAD)
-	var old := head.get_node_or_null(WORN)
-	if old != null:
-		head.remove_child(old)
-		old.free()
-	var worn := Node3D.new()
-	worn.name = WORN
 	var ball: MeshInstance3D = body.get_node(HEAD_BALL)
-	worn.position = ball.position
+	var on_head := _replace_worn(body.get_node(HEAD))
+	on_head.position = ball.position
+	var on_torso := _replace_worn(body.get_node(TORSO))
 	for kind in PIECES:
 		var scene: PackedScene = PIECES[kind][get(kind)]
 		if scene != null:
 			var color_choice := StringName(kind + "_color")
-			worn.add_child(_make_piece(scene, PALETTES[color_choice][get(color_choice)]))
-	for mesh: MeshInstance3D in worn.find_children("*", "MeshInstance3D", true, false):
-		mesh.layers = ball.layers
-	head.add_child(worn)
+			var piece := _make_piece(scene, PALETTES[color_choice][get(color_choice)])
+			for part: VisualInstance3D in piece.find_children("*", "VisualInstance3D"):
+				part.layers = ball.layers
+			(on_torso if piece.has_meta(ON_TORSO) else on_head).add_child(piece)
 	paint(body)
 
 
@@ -185,6 +233,18 @@ func _choose(choice: StringName, value: int) -> void:
 	set(choice, clampi(value, 0, count(choice) - 1))
 
 
+## Takes off what was on this part of the body, and gives an empty place for the new pieces.
+func _replace_worn(part: Node) -> Node3D:
+	var old := part.get_node_or_null(WORN)
+	if old != null:
+		part.remove_child(old)
+		old.free()
+	var worn := Node3D.new()
+	worn.name = WORN
+	part.add_child(worn)
+	return worn
+
+
 func _make_piece(scene: PackedScene, albedo: Color) -> Node3D:
 	var piece: Node3D = scene.instantiate()
 	var is_covered := hat > 0 and hat not in HATS_ON_HAIR
@@ -196,6 +256,11 @@ func _make_piece(scene: PackedScene, albedo: Color) -> Node3D:
 	var material := _make_material(albedo)
 	for mesh: MeshInstance3D in piece.find_children(PIECE_MAIN + "*", "MeshInstance3D"):
 		mesh.material_override = material
+		# A cloth is cut by its drawing, so it only changes the color of that one.
+		var cloth := mesh.mesh.surface_get_material(0) as StandardMaterial3D
+		if cloth != null:
+			mesh.material_override = cloth.duplicate()
+			mesh.material_override.albedo_color = albedo
 	return piece
 
 

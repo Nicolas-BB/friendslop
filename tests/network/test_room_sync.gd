@@ -27,7 +27,7 @@ func test_everyone_sees_the_outfits_and_their_changes(lag: int = use_parameters(
 	await connect_both(lag)
 	assert_eq(_read_outfit(get_guest_on_host()), [5, 4])
 	assert_eq(_read_outfit(get_host_on_guest()), [2, 0])
-	guest_player.wear(Outfit.new(7, 3).change(&"hat", 2).change(&"hat_color", 6))
+	guest_player.wear(Outfit.new(7, 3).change(&"hat", 1).change(&"hat_color", 6))
 	host_player.wear(Outfit.new(7, 5))
 	await play(30)
 	assert_eq(_read_outfit(get_guest_on_host()), [7, 3])

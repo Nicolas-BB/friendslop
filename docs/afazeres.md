@@ -51,6 +51,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 ## Depois do multiplayer
 
 - [x] Cabelo, chapéu e óculos, com a tela do guarda-roupa em abas (CS1-A a CS6-A)
+- [x] Acessórios da referência: cabeça, óculos, pescoço e costas (RF1-A a RF6-A)
 - [ ] Parte de cima, parte de baixo e calçado, cada um com a própria cor (CS1-A a CS3-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 

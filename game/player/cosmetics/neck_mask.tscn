@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/mask_cloth.svg" id="cloth"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/cross.svg" id="cross"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+albedo_texture = ExtResource("cloth")
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="cross"]
+transparency = 1
+albedo_texture = ExtResource("cross")
+roughness = 0.95
+
+[sub_resource type="PrimitiveMesh" id="cloth_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("cloth")
+radius = 0.374
+size = Vector2(0.98, 0.42)
+segments = 28
+
+[sub_resource type="PrimitiveMesh" id="cross_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("cross")
+radius = 0.379
+size = Vector2(0.13, 0.13)
+
+[sub_resource type="TorusMesh" id="strap_mesh"]
+inner_radius = 0.33
+outer_radius = 0.362
+rings = 48
+ring_segments = 8
+
+[node name="NeckMask" type="Node3D"]
+
+[node name="MainCloth" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(-39, 0, 0)
+mesh = SubResource("cloth_mesh")
+
+[node name="Cross" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(-31, 0, 0)
+mesh = SubResource("cross_mesh")
+
+[node name="MainStrap" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.03, 0.05)
+mesh = SubResource("strap_mesh")

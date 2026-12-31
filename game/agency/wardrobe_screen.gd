@@ -7,9 +7,10 @@ extends CanvasLayer
 const BODY := preload("res://game/player/body.tscn")
 ## In radians per second.
 const TURN_SPEED := 0.8
-const SWATCH_SIZE := Vector2(48.0, 48.0)
+const SWATCH_SIZE := Vector2(35.0, 40.0)
 const SWATCH_BORDER := 4
-const SWATCH_COLUMNS := 6
+const SWATCH_COLUMNS := 10
+const SWATCH_GAP := 5
 const PIECE_SIZE := Vector2(128.0, 40.0)
 const PIECE_COLUMNS := 3
 const TAB_SIZE := Vector2(76.0, 38.0)
@@ -29,16 +30,40 @@ const TABS: Array[Dictionary] = [
 		"names": ["Nenhum", "Curto", "Cacheado", "Coque", "Comprido"],
 	},
 	{
-		"title": "Chapéu",
+		"title": "Cabeça",
 		"piece": &"hat",
 		"color": &"hat_color",
-		"names": ["Nenhum", "Gorro", "Boné", "Capacete", "Festa"],
+		"names":
+		[
+			"Nenhum",
+			"Boné",
+			"Boné virado",
+			"Gorro",
+			"Gorro estrela",
+			"Fone",
+			"Fone de gato",
+			"Headset",
+			"Coroa",
+		],
 	},
 	{
 		"title": "Óculos",
 		"piece": &"glasses",
 		"color": &"glasses_color",
-		"names": ["Nenhum", "Redondo", "Escuro", "Mergulho", "Tapa-olho"],
+		"names": ["Nenhum", "Redondo", "Escuro", "Pixelado", "Neve"],
+	},
+	{
+		"title": "Pescoço",
+		"piece": &"neck",
+		"color": &"neck_color",
+		"names": ["Nenhum", "Corrente", "Plaquinha", "Coleira", "Máscara", "Bandana", "Lenço"],
+	},
+	{
+		"title": "Costas",
+		"piece": &"back",
+		"color": &"back_color",
+		"names":
+		["Nenhum", "Mochila", "Mochila rosto", "Mochila estrela", "Sacola", "Bolsa", "Skate"],
 	},
 	{"title": "Roupa", "color": &"color"},
 	{"title": "Pele", "color": &"skin"},
@@ -47,12 +72,12 @@ const TABS: Array[Dictionary] = [
 var _doll: Node3D
 ## The buttons of each of the [constant Outfit.CHOICES].
 var _options: Dictionary[StringName, GridContainer] = {}
-## The title and the colors of each kind of piece, which only show with a piece on.
+## The colors of each kind of piece, which only show with something to paint.
 var _piece_colors: Dictionary[StringName, Control] = {}
 
 @onready var _hint: Label = $Hint
 @onready var _window: Control = $Window
-@onready var _tabs: HBoxContainer = $Window/Panel/Choices/Tabs
+@onready var _tabs: GridContainer = $Window/Panel/Choices/Tabs
 @onready var _pages: Control = $Window/Panel/Choices/Pages
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
 @onready var _player: Player = owner
@@ -140,7 +165,7 @@ func _show_outfit() -> void:
 		var chosen: int = _player.outfit.get(choice)
 		(_options[choice].get_child(chosen) as Button).button_pressed = true
 	for piece in _piece_colors:
-		_piece_colors[piece].visible = _player.outfit.get(piece) > 0
+		_piece_colors[piece].visible = _player.outfit.has_color(piece)
 
 
 func _open_tab(tab: int) -> void:
@@ -166,7 +191,7 @@ func _make_page(tab: Dictionary) -> Control:
 	page.add_theme_constant_override("separation", GAP * 2)
 	if tab.has("piece"):
 		var piece: StringName = tab["piece"]
-		var pieces := _make_options(piece, PIECE_COLUMNS)
+		var pieces := _make_options(piece, PIECE_COLUMNS, GAP)
 		var names: Array = tab["names"]
 		var group := ButtonGroup.new()
 		for i in names.size():
@@ -175,7 +200,7 @@ func _make_page(tab: Dictionary) -> Control:
 			pieces.add_child(button)
 		page.add_child(pieces)
 	var color_choice: StringName = tab["color"]
-	var colors := _make_options(color_choice, SWATCH_COLUMNS)
+	var colors := _make_options(color_choice, SWATCH_COLUMNS, SWATCH_GAP)
 	var color_group := ButtonGroup.new()
 	var palette := Outfit.PALETTES[color_choice]
 	for i in palette.size():
@@ -188,11 +213,11 @@ func _make_page(tab: Dictionary) -> Control:
 	return page
 
 
-func _make_options(choice: StringName, columns: int) -> GridContainer:
+func _make_options(choice: StringName, columns: int, gap: int) -> GridContainer:
 	var options := GridContainer.new()
 	options.columns = columns
-	options.add_theme_constant_override("h_separation", GAP)
-	options.add_theme_constant_override("v_separation", GAP)
+	options.add_theme_constant_override("h_separation", gap)
+	options.add_theme_constant_override("v_separation", gap)
 	_options[choice] = options
 	return options
 
@@ -200,7 +225,7 @@ func _make_options(choice: StringName, columns: int) -> GridContainer:
 func _make_text_button(text: String, size: Vector2, group: ButtonGroup) -> Button:
 	var button := _make_button(size, BUTTON_COLOR, CHOSEN_COLOR, group)
 	button.text = text
-	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_font_size_override("font_size", 16)
 	for state: String in ["font_color", "font_hover_color"]:
 		button.add_theme_color_override(state, TEXT_COLOR)
 	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
@@ -213,7 +238,7 @@ func _make_swatch(color: Color, group: ButtonGroup) -> Button:
 	button.icon = CHECK
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.add_theme_constant_override("icon_max_width", 20)
+	button.add_theme_constant_override("icon_max_width", 17)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_color_override(
 			"icon_%s_color" % state, Color.WHITE if "pressed" in state else Color.TRANSPARENT

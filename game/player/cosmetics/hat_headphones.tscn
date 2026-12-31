@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="StandardMaterial3D" id="lime"]
+albedo_color = Color(0.36, 0.78, 0.25, 1)
+roughness = 0.7
+
+[sub_resource type="PrimitiveMesh" id="band_mesh"]
+script = ExtResource("arc")
+radius = 0.455
+angle = 176.0
+thickness = 0.05
+width = 0.11
+
+[sub_resource type="SphereMesh" id="cup_mesh"]
+radius = 0.145
+height = 0.29
+radial_segments = 32
+rings = 16
+
+[sub_resource type="TorusMesh" id="pad_mesh"]
+material = ExtResource("charcoal")
+inner_radius = 0.06
+outer_radius = 0.14
+rings = 32
+ring_segments = 12
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("lime")
+inner_radius = 0.122
+outer_radius = 0.158
+rings = 36
+ring_segments = 10
+
+[node name="HatHeadphones" type="Node3D"]
+
+[node name="MainBand" type="MeshInstance3D" parent="."]
+mesh = SubResource("band_mesh")
+
+[node name="MainCupA" type="MeshInstance3D" parent="."]
+position = Vector3(0.42, 0, 0)
+scale = Vector3(0.5, 1, 1)
+mesh = SubResource("cup_mesh")
+
+[node name="MainCupB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42, 0, 0)
+scale = Vector3(0.5, 1, 1)
+mesh = SubResource("cup_mesh")
+
+[node name="RingA" type="MeshInstance3D" parent="."]
+position = Vector3(0.425, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring_mesh")
+
+[node name="RingB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.425, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("ring_mesh")
+
+[node name="PadA" type="MeshInstance3D" parent="."]
+position = Vector3(0.37, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pad_mesh")
+
+[node name="PadB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pad_mesh")
+
+[node name="LettersA" type="Sprite3D" parent="."]
+position = Vector3(0.496, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+modulate = Color(0.56, 0.9, 0.4, 1)
+pixel_size = 0.0005
+shaded = true
+texture = ExtResource("letters")
+
+[node name="LettersB" type="Sprite3D" parent="."]
+position = Vector3(-0.496, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+modulate = Color(0.56, 0.9, 0.4, 1)
+pixel_size = 0.0005
+shaded = true
+texture = ExtResource("letters")

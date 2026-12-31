@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/beanie_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/star.svg" id="star"]
+
+[sub_resource type="StandardMaterial3D" id="star"]
+transparency = 1
+albedo_texture = ExtResource("star")
+roughness = 0.9
+
+[sub_resource type="PrimitiveMesh" id="star_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("star")
+radius = 0.2
+size = Vector2(0.135, 0.135)
+
+[node name="HatBeanieStar" type="Node3D"]
+rotation_degrees = Vector3(18, 0, 0)
+
+[node name="Base" parent="." instance=ExtResource("base")]
+
+[node name="Star" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.22, -0.198)
+mesh = SubResource("star_mesh")

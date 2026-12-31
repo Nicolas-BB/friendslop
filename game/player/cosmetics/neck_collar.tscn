@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Script" path="res://game/shapes/repeat_ring_mesh.gd" id="repeat"]
+[ext_resource type="Material" path="res://game/player/cosmetics/steel.tres" id="steel"]
+
+[sub_resource type="PrimitiveMesh" id="band_mesh"]
+script = ExtResource("arc")
+radius = 0.235
+angle = 360.0
+thickness = 0.03
+width = 0.1
+strips = 48
+
+[sub_resource type="CylinderMesh" id="spike"]
+top_radius = 0.002
+bottom_radius = 0.028
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="PrimitiveMesh" id="spikes_mesh"]
+script = ExtResource("repeat")
+material = ExtResource("steel")
+piece = SubResource("spike")
+count = 11
+radius = 0.28
+piece_turn = Vector3(90, 0, 0)
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = ExtResource("steel")
+inner_radius = 0.034
+outer_radius = 0.052
+rings = 20
+ring_segments = 8
+
+[node name="NeckCollar" type="Node3D"]
+position = Vector3(0, 0.43, 0)
+rotation_degrees = Vector3(-14, 0, 0)
+metadata/on_torso = true
+
+[node name="MainBand" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("band_mesh")
+
+[node name="Spikes" type="MeshInstance3D" parent="."]
+mesh = SubResource("spikes_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.075, -0.258)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("ring_mesh")

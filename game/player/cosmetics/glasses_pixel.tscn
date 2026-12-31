@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/pixel_mesh.gd" id="pixel"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+
+[sub_resource type="PrimitiveMesh" id="frame_mesh"]
+script = ExtResource("pixel")
+lines = PackedStringArray("########################", ".##########..##########.", "..########....########..", "..########....########..", "....#####......#####....")
+pixel = 0.03
+depth = 0.04
+
+[sub_resource type="PrimitiveMesh" id="shine_mesh"]
+script = ExtResource("pixel")
+material = ExtResource("white")
+lines = PackedStringArray("........................", "...o.o.......o.o........", "....o.o.......o.o.......", ".....o.o.......o.o......", "........................")
+mark = "o"
+pixel = 0.03
+depth = 0.044
+
+[sub_resource type="PrimitiveMesh" id="arm_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.03, 0.03, 0.42)
+radius = 0.004
+
+[node name="GlassesPixel" type="Node3D"]
+
+[node name="MainFrame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, -0.385)
+mesh = SubResource("frame_mesh")
+
+[node name="Shine" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, -0.385)
+mesh = SubResource("shine_mesh")
+
+[node name="MainArmA" type="MeshInstance3D" parent="."]
+position = Vector3(0.348, 0.115, -0.185)
+mesh = SubResource("arm_mesh")
+
+[node name="MainArmB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.348, 0.115, -0.185)
+mesh = SubResource("arm_mesh")

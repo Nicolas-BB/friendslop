@@ -1,13 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
-[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+[ext_resource type="Script" path="res://game/shapes/sphere_patch_mesh.gd" id="sphere_patch"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bolt.svg" id="bolt"]
+
+[sub_resource type="StandardMaterial3D" id="bolt"]
+transparency = 1
+albedo_texture = ExtResource("bolt")
+roughness = 0.9
 
 [sub_resource type="PrimitiveMesh" id="crown_mesh"]
 script = ExtResource("dome")
 radius = 0.395
 thickness = 0.04
-angle = 70.0
+angle = 62.0
+
+[sub_resource type="PrimitiveMesh" id="front_mesh"]
+script = ExtResource("sphere_patch")
+material = ExtResource("white")
+radius = 0.399
+size = Vector2(0.62, 0.36)
+segments = 16
+
+[sub_resource type="PrimitiveMesh" id="bolt_mesh"]
+script = ExtResource("sphere_patch")
+material = SubResource("bolt")
+radius = 0.403
+size = Vector2(0.17, 0.204)
 
 [sub_resource type="SphereMesh" id="bill_mesh"]
 radius = 0.27
@@ -22,23 +42,29 @@ radial_segments = 16
 rings = 8
 
 [node name="HatCap" type="Node3D"]
-transform = Transform3D(1, 0, 0, 0, 0.899, -0.438, 0, 0.438, 0.899, 0, 0, 0)
+rotation_degrees = Vector3(18, 0, 0)
 
-[node name="MainCrown" type="MeshInstance3D" parent="."]
+[node name="Crown" type="Node3D" parent="."]
+scale = Vector3(1, 1.32, 1)
+
+[node name="MainCrown" type="MeshInstance3D" parent="Crown"]
 mesh = SubResource("crown_mesh")
 
+[node name="Front" type="MeshInstance3D" parent="Crown"]
+rotation_degrees = Vector3(54, 0, 0)
+mesh = SubResource("front_mesh")
+
+[node name="Bolt" type="MeshInstance3D" parent="Crown"]
+rotation_degrees = Vector3(48, 0, 0)
+scale = Vector3(1, 0.85, 1)
+mesh = SubResource("bolt_mesh")
+
 [node name="MainBill" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.05, 0, 0, 0, 0.072, 0.6, 0, -0.054, 0.8, 0, 0.06, -0.46)
+position = Vector3(0, 0.15, -0.44)
+rotation_degrees = Vector3(-26, 0, 0)
+scale = Vector3(1.05, 0.09, 1)
 mesh = SubResource("bill_mesh")
 
 [node name="MainButton" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+position = Vector3(0, 0.525, 0)
 mesh = SubResource("button_mesh")
-
-[node name="Letters" type="Sprite3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 0.819, 0.574, 0, 0.574, -0.819, 0, 0.24, -0.345)
-layers = 2
-modulate = Color(0.07, 0.56, 0.4, 1)
-pixel_size = 0.0006
-shaded = true
-texture = ExtResource("letters")

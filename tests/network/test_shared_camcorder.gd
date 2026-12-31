@@ -94,7 +94,8 @@ func _is_duck(note: Clip.SoundNote) -> bool:
 
 func test_the_clip_shows_each_player_in_the_right_place_with_their_clothes() -> void:
 	host_player.wear(Outfit.new(2, 0))
-	guest_player.wear(Outfit.new(5, 4).change(&"glasses", 3))
+	guest_player.wear(Outfit.new(5, 4).change(&"glasses", 3).change(&"back", 1))
+	var backpack := _count_meshes(guest_player.get_node("Body/Torso/Worn"))
 	await _stand_by_the_tripod()
 	await _record_as_guest(40)
 	# The clip keeps the clothes of that time.
@@ -108,13 +109,23 @@ func test_the_clip_shows_each_player_in_the_right_place_with_their_clothes() -> 
 		stage.show_time(0.5)
 		_check_body(stage, host_player, 2)
 		_check_body(stage, guest_player, 5)
-		# The ball of the head and the four pieces of the diving mask.
+		# The ball of the head and the four pieces of the pixel glasses.
 		var head: Node3D = stage._copies[NodePath(ClipStage.HEAD_KEY % guest_player.id)]
-		assert_eq(head.find_children("*", "MeshInstance3D", true, false).size(), 5)
+		assert_eq(_count_meshes(head), 5)
+		var with_backpack := _count_meshes(_get_torso(stage, guest_player))
+		assert_eq(with_backpack - _count_meshes(_get_torso(stage, host_player)), backpack)
+
+
+func _count_meshes(part: Node) -> int:
+	return part.find_children("*", "MeshInstance3D", true, false).size()
+
+
+func _get_torso(stage: ClipStage, who: Player) -> Node3D:
+	return stage._copies[NodePath("Player%d/Body/Torso" % who.id)]
 
 
 func _check_body(stage: ClipStage, who: Player, color: int) -> void:
-	var torso: Node3D = stage._copies[NodePath("Player%d/Body/Torso" % who.id)]
+	var torso := _get_torso(stage, who)
 	var there := Vector2(torso.global_position.x, torso.global_position.z)
 	assert_lt(there.distance_to(Vector2(who.position.x, who.position.z)), 0.1)
 	# The first part of the torso is the hoodie.

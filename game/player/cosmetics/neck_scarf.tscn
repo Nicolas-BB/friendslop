@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="TorusMesh" id="fold_mesh"]
+inner_radius = 0.11
+outer_radius = 0.28
+rings = 40
+ring_segments = 16
+
+[sub_resource type="PrismMesh" id="tip_mesh"]
+size = Vector3(0.44, 0.32, 0.05)
+
+[node name="NeckScarf" type="Node3D"]
+metadata/on_torso = true
+
+[node name="MainFold" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.44, 0)
+rotation_degrees = Vector3(-8, 0, 0)
+scale = Vector3(1, 1.15, 1)
+mesh = SubResource("fold_mesh")
+
+[node name="Front" type="Node3D" parent="."]
+position = Vector3(0, 0.27, -0.215)
+rotation_degrees = Vector3(-6, 0, 0)
+
+[node name="MainTip" type="MeshInstance3D" parent="Front"]
+rotation_degrees = Vector3(0, 0, 180)
+mesh = SubResource("tip_mesh")
+
+[node name="Letters" type="Sprite3D" parent="Front"]
+position = Vector3(0, 0.05, -0.027)
+rotation_degrees = Vector3(0, 180, 0)
+modulate = Color(0.56, 0.9, 0.4, 1)
+pixel_size = 0.00045
+shaded = true
+texture = ExtResource("letters")
