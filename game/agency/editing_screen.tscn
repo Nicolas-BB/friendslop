@@ -1,8 +1,9 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://game/agency/editing_screen.gd" id="screen_script"]
 [ext_resource type="Script" path="res://game/camcorder/clip_stage.gd" id="stage_script"]
 [ext_resource type="PackedScene" path="res://game/agency/scene_slot.tscn" id="scene_slot"]
+[ext_resource type="Script" path="res://game/agency/timeline_ruler.gd" id="ruler_script"]
 [ext_resource type="Texture2D" path="res://game/agency/pause.svg" id="pause_icon"]
 
 [sub_resource type="FontVariation" id="bold_font"]
@@ -166,7 +167,7 @@ layout_mode = 1
 anchor_left = 0.207
 anchor_top = 0.06
 anchor_right = 0.385
-anchor_bottom = 0.71
+anchor_bottom = 0.675
 mouse_filter = 2
 theme_override_styles/panel = SubResource("panel")
 
@@ -197,7 +198,7 @@ layout_mode = 1
 anchor_left = 0.395
 anchor_top = 0.06
 anchor_right = 0.965
-anchor_bottom = 0.63
+anchor_bottom = 0.6
 mouse_filter = 2
 color = Color(0.07, 0.06, 0.09, 1)
 
@@ -215,9 +216,9 @@ vertical_alignment = 1
 [node name="Controls" type="HBoxContainer" parent="Window"]
 layout_mode = 1
 anchor_left = 0.395
-anchor_top = 0.64
+anchor_top = 0.61
 anchor_right = 0.965
-anchor_bottom = 0.71
+anchor_bottom = 0.675
 theme_override_constants/separation = 12
 
 [node name="Pause" type="Button" parent="Window/Controls"]
@@ -251,10 +252,30 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 16
 
+[node name="VolumeTitle" type="Label" parent="Window/Controls"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Volume da cena"
+
+[node name="Volume" type="HSlider" parent="Window/Controls"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_styles/slider = SubResource("bar")
+theme_override_styles/grabber_area = SubResource("bar_done")
+theme_override_styles/grabber_area_highlight = SubResource("bar_done")
+max_value = 1.0
+step = 0.05
+value = 1.0
+scrollable = false
+
 [node name="TimelinePanel" type="Panel" parent="Window"]
 layout_mode = 1
 anchor_left = 0.207
-anchor_top = 0.725
+anchor_top = 0.69
 anchor_right = 0.965
 anchor_bottom = 0.9
 mouse_filter = 2
@@ -263,9 +284,9 @@ theme_override_styles/panel = SubResource("panel")
 [node name="Status" type="Label" parent="Window"]
 layout_mode = 1
 anchor_left = 0.217
-anchor_top = 0.73
+anchor_top = 0.695
 anchor_right = 0.955
-anchor_bottom = 0.77
+anchor_bottom = 0.735
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 15
@@ -290,6 +311,15 @@ color = Color(0.48, 0.34, 0.68, 1)
 [node name="Scene3" parent="Window/Scenes" instance=ExtResource("scene_slot")]
 layout_mode = 2
 color = Color(0.76, 0.42, 0.14, 1)
+
+[node name="Ruler" type="Control" parent="Window" node_paths=PackedStringArray("slots")]
+layout_mode = 1
+anchor_left = 0.215
+anchor_top = 0.738
+anchor_right = 0.785
+anchor_bottom = 0.772
+script = ExtResource("ruler_script")
+slots = NodePath("../Scenes")
 
 [node name="Play" type="Button" parent="Window"]
 layout_mode = 1
@@ -354,7 +384,7 @@ layout_mode = 1
 anchor_left = 0.395
 anchor_top = 0.06
 anchor_right = 0.965
-anchor_bottom = 0.63
+anchor_bottom = 0.6
 mouse_filter = 2
 stretch = true
 

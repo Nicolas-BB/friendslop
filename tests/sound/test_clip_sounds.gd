@@ -60,6 +60,23 @@ func test_it_plays_when_its_moment_comes() -> void:
 	assert_eq(_get_playing().size(), 0)
 
 
+func test_the_volume_changes_the_sounds() -> void:
+	stage.advance(0.0)
+	stage.advance(0.55)
+	var full := _get_playing()[0].volume_db
+	stage.silence()
+	stage.volume = 0.5
+	stage.advance(0.0)
+	stage.advance(0.55)
+	assert_almost_eq(_get_playing()[0].volume_db, full - 6.0, 0.1)
+	assert_eq(_get_playing()[0].max_db, _get_playing()[0].volume_db)
+	stage.silence()
+	stage.volume = 0.0
+	stage.advance(0.0)
+	stage.advance(0.55)
+	assert_eq(_get_playing().size(), 0)
+
+
 func test_jumping_in_time_is_silent() -> void:
 	stage.show_time(0.9)
 	stage.advance(0.95)

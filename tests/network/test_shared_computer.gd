@@ -86,9 +86,32 @@ func test_the_same_scene_ends_equal_when_both_choose_together() -> void:
 func test_who_arrives_later_gets_the_choices() -> void:
 	await _record_clips(3)
 	on_host.choose(1, host_recorder.clips[2])
+	on_host.choose_volume(1, 0.25)
 	await connect_both()
 	await play(60)
 	assert_eq(_get_choices(on_guest), [0, 3, 0])
+	assert_eq(on_guest.volumes, [1.0, 0.25, 1.0] as Array[float])
+
+
+func test_the_volumes_are_the_same_for_everyone(lag: int = use_parameters([0, 6])) -> void:
+	await _connect_with_clips(3, lag)
+	await _fill_scenes()
+	host_screen.open(on_host)
+	on_guest.choose_volume(0, 0.5)
+	await play(20 + lag * 2)
+	assert_eq(on_host.volumes, [0.5, 1.0, 1.0] as Array[float])
+	assert_eq(host_screen._stage.volume, 0.5, "the open window uses it")
+	on_guest.volume_chosen.emit(0, 7.0)
+	on_guest.volume_chosen.emit(9, 0.5)
+	on_guest.volume_chosen.emit(1, NAN)
+	await play(20 + lag * 2)
+	var expected: Array[float] = [1.0, 1.0, 1.0]
+	assert_eq(on_host.volumes, expected, "the host fixes what makes no sense")
+	assert_eq(on_guest.volumes, expected)
+	on_host.choose_volume(2, 0.75)
+	host_screen.play()
+	await play(20 + lag * 2)
+	assert_eq(guest_screen._playing_volumes, [1.0, 1.0, 0.75] as Array[float])
 
 
 func test_a_new_or_an_erased_clip_appears_in_the_open_window() -> void:

@@ -7,6 +7,8 @@ extends StaticBody3D
 signal changed
 ## The player of this PC put a clip in a scene.
 signal clip_chosen(scene: int, clip: Clip)
+## The player of this PC changed the volume of a scene.
+signal volume_chosen(scene: int, volume: float)
 ## The player of this PC wants to show the commercial to the whole room (CR2-A).
 signal premiere_asked
 
@@ -28,6 +30,9 @@ const PLACES: Array[Vector3] = [
 
 ## The clip of each scene, or null while it is empty.
 var chosen: Array[Clip] = [null, null, null]
+## How loud the clip of each scene is, from 0 to 1 (SOM3-A). It belongs to the scene, so it
+## stays when the clip is changed.
+var volumes: Array[float] = [1.0, 1.0, 1.0]
 
 
 ## Every clip recorded by the camcorders of the agency.
@@ -50,6 +55,20 @@ func choose(scene: int, clip: Clip) -> void:
 	chosen[scene] = clip
 	changed.emit()
 	clip_chosen.emit(scene, clip)
+
+
+func choose_volume(scene: int, volume: float) -> void:
+	volumes[scene] = volume
+	changed.emit()
+	volume_chosen.emit(scene, volume)
+
+
+## How long each scene is, in seconds, and 0 for the empty ones.
+func get_lengths() -> Array[float]:
+	var lengths: Array[float] = []
+	for clip in chosen:
+		lengths.append(clip.get_length() if clip != null else 0.0)
+	return lengths
 
 
 func is_complete() -> bool:

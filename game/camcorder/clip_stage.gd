@@ -14,7 +14,17 @@ const HEAD_KEY := "Player%d/Body/Torso/HeadBall"
 ## Only farther than this from the right moment, in seconds, a voice jumps there. Each jump
 ## can be heard.
 const MAX_VOICE_DRIFT := 0.15
+## As good as silence, because a volume of 0 has no number in decibels.
+const MIN_VOLUME := 0.0001
 
+## Of everything heard in the clip, from 0 to 1 (SOM3-A).
+var volume := 1.0:
+	set(value):
+		volume = value
+		if _sounds != null:
+			_sounds.volume = volume
+		for id in _voices:
+			_set_voice_volume(_voices[id])
 var _clip: Clip
 ## The copy of each recorded node, by the same key as in [member Clip.tracks].
 var _copies: Dictionary[NodePath, Node3D] = {}
@@ -80,6 +90,7 @@ func advance(time: float) -> void:
 			continue
 		if _sounds == null:
 			_sounds = SoundPool.new()
+			_sounds.volume = volume
 			add_child(_sounds)
 		_sounds.play(note.sound, note.at, note.strength, note.pitch)
 
@@ -137,9 +148,14 @@ func _make_voice(voice: Clip.Voice) -> AudioStreamPlayer3D:
 	player.stream = stream
 	player.unit_size = SoundPool.NEAR_DISTANCE
 	player.max_distance = SoundPool.FAR_DISTANCE
-	# Close to the lens it does not get any louder than it was recorded.
-	player.max_db = 0.0
+	_set_voice_volume(player)
 	return player
+
+
+func _set_voice_volume(voice: AudioStreamPlayer3D) -> void:
+	voice.volume_db = linear_to_db(maxf(volume, MIN_VOLUME))
+	# Close to the lens it does not get any louder than it was recorded.
+	voice.max_db = voice.volume_db
 
 
 ## Keeps a voice at [param time] of its own recording, in seconds.
