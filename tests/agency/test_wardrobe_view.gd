@@ -83,6 +83,34 @@ func test_every_card_has_a_name_and_a_picture_while_it_is_open() -> void:
 	assert_eq(screen._photos.size(), 0)
 
 
+## The colors of the meshes that show in the picture of a piece, only the ones that change.
+func _get_photo_colors(kind: StringName, piece: int) -> Array[Color]:
+	var photos := screen._photos[kind]
+	var colors: Array[Color] = []
+	for mesh: MeshInstance3D in photos._get_shown(photos._dolls[piece], Outfit.PIECES[kind][piece]):
+		if mesh.name.begins_with(Outfit.PIECE_MAIN) and not mesh.has_meta(Outfit.OWN_COLOR):
+			colors.append((mesh.get_active_material(0) as StandardMaterial3D).albedo_color)
+	return colors
+
+
+func test_the_pictures_follow_the_chosen_color() -> void:
+	for i in WardrobeScreen.TABS.size():
+		await click(screen._tabs.get_child(i))
+		await ticks(5)
+		for section: Dictionary in WardrobeScreen.TABS[i]["sections"]:
+			var kind: StringName = section["piece"]
+			var palette := Outfit.PALETTES[section["color"]]
+			for value: int in [4, 7]:
+				screen._try_on(section["color"], value)
+				for piece in range(1, Outfit.count(kind)):
+					var label := "%s %d" % [kind, piece]
+					var colors := _get_photo_colors(kind, piece)
+					if kind != &"neck" or piece != Outfit.GOLD_CHAIN:
+						assert_gt(colors.size(), 0, label)
+					for color in colors:
+						assert_eq(color, palette[value], label)
+
+
 ## The pictures of the pieces that share a sheet must not go into each other.
 func test_every_piece_fits_in_its_picture() -> void:
 	for i in WardrobeScreen.TABS.size():

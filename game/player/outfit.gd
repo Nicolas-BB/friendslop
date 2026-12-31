@@ -385,10 +385,13 @@ func paint(root: Node) -> void:
 			mesh.material_override = pocket
 
 
-## Paints the parts of [param piece] that take the color of the player.
+## Paints the parts of [param piece] that take the color of the player. A body that wears a
+## single piece works too: what it wears has no owner, so the search cannot ask for one.
 static func paint_piece(piece: Node3D, albedo: Color) -> void:
 	var material := _make_material(albedo)
-	for mesh: MeshInstance3D in piece.find_children(PIECE_MAIN + "*", "MeshInstance3D"):
+	for mesh: MeshInstance3D in piece.find_children(
+		PIECE_MAIN + "*", "MeshInstance3D", true, false
+	):
 		if mesh.has_meta(OWN_COLOR):
 			continue
 		# A cloth has a drawing, so it only changes the color of that one.
