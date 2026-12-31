@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/sneaker_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/shoes/wave_print.svg" id="print"]
+[ext_resource type="Material" path="res://game/player/cosmetics/shoes/rubber.tres" id="rubber"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="midsole_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("rubber")
+size = Vector3(0.142, 0.044, 0.292)
+radius = 0.021
+
+[node name="Runner" instance=ExtResource("base")]
+
+[node name="Sole" parent="." index="0"]
+material_override = ExtResource("charcoal")
+
+[node name="MainTongue" parent="." index="5"]
+material_override = ExtResource("charcoal")
+metadata/own_color = true
+
+[node name="LaceA" parent="." index="6"]
+material_override = ExtResource("charcoal")
+
+[node name="LaceB" parent="." index="7"]
+material_override = ExtResource("charcoal")
+
+[node name="LaceC" parent="." index="8"]
+material_override = ExtResource("charcoal")
+
+[node name="DrawingA" parent="." index="9"]
+position = Vector3(0.0585, 0.092, -0.028)
+pixel_size = 0.0003
+texture = ExtResource("print")
+
+[node name="DrawingB" parent="." index="10"]
+position = Vector3(-0.0585, 0.092, -0.028)
+pixel_size = 0.0003
+flip_h = true
+texture = ExtResource("print")
+
+[node name="Midsole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.034, 0)
+mesh = SubResource("midsole_mesh")

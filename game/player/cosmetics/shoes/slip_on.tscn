@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/shoes/sole.tres" id="sole"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/checker_print.svg" id="checker"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="StandardMaterial3D" id="checkers"]
+detail_enabled = true
+detail_albedo = ExtResource("checker")
+uv1_triplanar = true
+uv1_scale = Vector3(22, 22, 22)
+
+[sub_resource type="PrimitiveMesh" id="line_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.1275, 0.045, 0.2725)
+radius = 0.022
+
+[sub_resource type="PrimitiveMesh" id="shoe_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.114, 0.085, 0.245)
+radius = 0.042
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="vamp_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.104, 0.05, 0.13)
+radius = 0.024
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="heel_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.118, 0.09, 0.135)
+radius = 0.035
+
+[node name="SlipOn" type="Node3D"]
+
+[node name="Sole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0225, 0)
+mesh = ExtResource("sole")
+
+[node name="Line" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0225, 0)
+scale = Vector3(1, 0.4, 1)
+mesh = SubResource("line_mesh")
+
+[node name="MainShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+mesh = SubResource("shoe_mesh")
+material_override = SubResource("checkers")
+
+[node name="MainVamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.108, 0.03)
+rotation_degrees = Vector3(24, 0, 0)
+mesh = SubResource("vamp_mesh")
+material_override = SubResource("checkers")
+
+[node name="Heel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, -0.056)
+mesh = SubResource("heel_mesh")

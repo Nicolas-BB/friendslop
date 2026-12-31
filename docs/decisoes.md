@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB e as CA, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA e as UI, de 2026-12-31.
 
 ## Base do jogo
 
@@ -165,6 +165,13 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | CA4-A | O primeiro visual sorteado também sorteia o calçado e a cor dele. |
 | CA5-A | São dois PRs: primeiro a aba e os 13 tênis, depois as botas, o chinelo, o xadrez sem cadarço, o tamanco e o tênis de corrida. |
 | CA6-A | O chinelo mostra uma meia branca. |
+| UI1-A | Os calçados vêm antes dos menus, e a 0.15.0 sai com tudo. |
+| UI2-A | Os menus vêm em dois PRs: primeiro o tema, o menu inicial, o menu do `Esc` e a lista de jogadores, depois o guarda-roupa, a edição e os trechos. |
+| UI3-A | Só entra nos menus o que funciona. XP, nível, moedas, corações e loja ficam de fora. |
+| UI4-A | O fundo do menu inicial é o saguão em 3D, parecido com a imagem de referência. |
+| UI5-A | A letra continua a mesma. |
+| UI6-A | O guarda-roupa ganha painel escuro, e o cenário lilás continua atrás do boneco. |
+| UI7 | Onde o jogo parecer travado, entra uma tela de carregamento. |
 
 ## Identidade visual
 

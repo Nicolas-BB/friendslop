@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/shoes/boot_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/shoes/tread_print.svg" id="tread"]
+
+[sub_resource type="StandardMaterial3D" id="brown_rubber"]
+albedo_color = Color(0.36, 0.23, 0.17, 1)
+detail_enabled = true
+detail_albedo = ExtResource("tread")
+uv1_scale = Vector3(18, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="brown"]
+albedo_color = Color(0.3, 0.2, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="yellow"]
+albedo_color = Color(0.98, 0.75, 0.24, 1)
+
+[sub_resource type="PrimitiveMesh" id="collar_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("brown")
+size = Vector3(0.132, 0.036, 0.158)
+radius = 0.017
+
+[sub_resource type="PrimitiveMesh" id="tongue_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.07, 0.03, 0.11)
+radius = 0.014
+
+[sub_resource type="CapsuleMesh" id="lace_mesh"]
+material = SubResource("yellow")
+radius = 0.009
+height = 0.096
+radial_segments = 8
+rings = 2
+
+[node name="BootWork" instance=ExtResource("base")]
+
+[node name="Sole" parent="." index="0"]
+material_override = SubResource("brown_rubber")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.142, -0.05)
+mesh = SubResource("collar_mesh")
+
+[node name="MainTongue" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.137, 0.028)
+rotation_degrees = Vector3(34, 0, 0)
+mesh = SubResource("tongue_mesh")
+
+[node name="LaceA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.131, 0.062)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lace_mesh")
+
+[node name="LaceB" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.147, 0.038)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("lace_mesh")
