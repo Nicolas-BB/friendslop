@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/shapes/arc_mesh.gd" id="arc"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/soft_charcoal.tres" id="soft_charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="sole_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("soft_charcoal")
+size = Vector3(0.138, 0.045, 0.285)
+radius = 0.022
+
+[sub_resource type="PrimitiveMesh" id="front_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.134, 0.1, 0.17)
+radius = 0.046
+segments = 5
+
+[sub_resource type="PrimitiveMesh" id="rim_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.13, 0.05, 0.15)
+radius = 0.024
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("arc")
+radius = 0.068
+angle = 200.0
+thickness = 0.014
+width = 0.026
+strips = 24
+
+[sub_resource type="SphereMesh" id="hole_mesh"]
+material = ExtResource("charcoal")
+radius = 0.0095
+height = 0.008
+radial_segments = 12
+rings = 4
+
+[sub_resource type="SphereMesh" id="rivet_mesh"]
+material = ExtResource("charcoal")
+radius = 0.013
+height = 0.026
+radial_segments = 12
+rings = 6
+
+[node name="Clog" type="Node3D"]
+
+[node name="Sole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0225, 0)
+mesh = SubResource("sole_mesh")
+
+[node name="MainShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.078, 0.052)
+mesh = SubResource("front_mesh")
+
+[node name="MainRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, -0.062)
+mesh = SubResource("rim_mesh")
+
+[node name="MainStrap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, -0.058)
+rotation_degrees = Vector3(-90, 0, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="RivetA" type="MeshInstance3D" parent="."]
+position = Vector3(0.066, 0.1, -0.02)
+mesh = SubResource("rivet_mesh")
+
+[node name="RivetB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.066, 0.1, -0.02)
+mesh = SubResource("rivet_mesh")
+
+[node name="HoleA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.128, 0.03)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.024, 0.127, 0.05)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleC" type="MeshInstance3D" parent="."]
+position = Vector3(0.024, 0.127, 0.05)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleD" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.128, 0.07)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleE" type="MeshInstance3D" parent="."]
+position = Vector3(-0.024, 0.126, 0.092)
+rotation_degrees = Vector3(12, 0, 0)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleF" type="MeshInstance3D" parent="."]
+position = Vector3(0.024, 0.126, 0.092)
+rotation_degrees = Vector3(12, 0, 0)
+mesh = SubResource("hole_mesh")
+
+[node name="HoleG" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.119, 0.112)
+rotation_degrees = Vector3(35, 0, 0)
+mesh = SubResource("hole_mesh")

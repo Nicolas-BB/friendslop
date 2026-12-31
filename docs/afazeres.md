@@ -57,7 +57,10 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Bermudas estampadas da referência, com a própria cor (PI1-A a PI6-A)
 - [x] Partes de baixo com bolsos, cintos e tiras (PI1-A, PB1-A a PB3-A)
 - [x] Tênis da referência, com a própria cor (CS3-A, CA1-A a CA5-A)
-- [ ] Botas, chinelo, xadrez sem cadarço, tamanco e tênis de corrida (CA5-A, CA6-A)
+- [x] Botas, chinelo, xadrez sem cadarço, tamanco e tênis de corrida (CA5-A, CA6-A)
+- [ ] Menus no estilo novo: tema, menu inicial, menu do `Esc` e lista de jogadores (UI1-A a UI5-A)
+- [ ] Guarda-roupa, edição e trechos no estilo novo (UI2-A, UI6-A)
+- [ ] Tela de carregamento onde o jogo parece travado (UI7)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
 ## Ideias para depois

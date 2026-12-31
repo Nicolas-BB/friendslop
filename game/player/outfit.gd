@@ -153,6 +153,12 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/shoes/sneaker_face.tscn"),
 		preload("res://game/player/cosmetics/shoes/sneaker_flames.tscn"),
 		preload("res://game/player/cosmetics/shoes/sneaker_x_face.tscn"),
+		preload("res://game/player/cosmetics/shoes/boot_buckle.tscn"),
+		preload("res://game/player/cosmetics/shoes/boot_work.tscn"),
+		preload("res://game/player/cosmetics/shoes/slide.tscn"),
+		preload("res://game/player/cosmetics/shoes/slip_on.tscn"),
+		preload("res://game/player/cosmetics/shoes/clog.tscn"),
+		preload("res://game/player/cosmetics/shoes/runner.tscn"),
 	],
 }
 const PALETTES: Dictionary[StringName, Array] = {

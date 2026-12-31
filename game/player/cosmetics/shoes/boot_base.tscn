@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/shoes/tread_print.svg" id="tread"]
+
+[sub_resource type="StandardMaterial3D" id="tread_rubber"]
+albedo_color = Color(0.2, 0.19, 0.23, 1)
+detail_enabled = true
+detail_albedo = ExtResource("tread")
+uv1_scale = Vector3(18, 1, 1)
+
+[sub_resource type="PrimitiveMesh" id="sole_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.138, 0.05, 0.285)
+radius = 0.018
+wraps_drawing = true
+
+[sub_resource type="PrimitiveMesh" id="shoe_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.12, 0.095, 0.25)
+radius = 0.045
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="toe_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.128, 0.075, 0.09)
+radius = 0.036
+segments = 4
+
+[sub_resource type="PrimitiveMesh" id="shaft_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.118, 0.15, 0.142)
+radius = 0.036
+
+[node name="BootBase" type="Node3D"]
+
+[node name="Sole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.025, 0)
+mesh = SubResource("sole_mesh")
+material_override = SubResource("tread_rubber")
+
+[node name="MainShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("shoe_mesh")
+
+[node name="MainToe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.075, 0.09)
+mesh = SubResource("toe_mesh")
+
+[node name="MainShaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, -0.05)
+mesh = SubResource("shaft_mesh")
