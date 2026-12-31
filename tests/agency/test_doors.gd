@@ -116,8 +116,9 @@ func test_nobody_leaves_the_agency(
 ) -> void:
 	await _walk(case[0], case[1], 90)
 	assert_almost_eq(player.position.y, 0.0, 0.05)
-	assert_between(player.position.x, 6.4, 12.4)
-	assert_between(absf(player.position.z), 0.2, 6.0)
+	var is_garage: bool = case[0].z > 0.0
+	assert_between(player.position.x, 6.4, 16.4 if is_garage else 12.4)
+	assert_between(absf(player.position.z), 0.2, 9.2 if is_garage else 6.0)
 	assert_eq(signf(player.position.z), signf(case[0].z), "in the same room")
 
 

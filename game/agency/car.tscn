@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/lamp.tres" id="lamp"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1.6, 0.62, 3.1)
+
+[sub_resource type="BoxShape3D" id="cabin_shape"]
+size = Vector3(1.3, 0.56, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.27, 0.68, 0.46, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.13, 0.13, 0.17, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.15, 0.14, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.5, 0.49, 0.54, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="tail"]
+shading_mode = 0
+albedo_color = Color(0.93, 0.36, 0.25, 1)
+
+[sub_resource type="PrimitiveMesh" id="body_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("paint")
+size = Vector3(1.6, 0.6, 3.1)
+radius = 0.24
+segments = 6
+
+[sub_resource type="PrimitiveMesh" id="cabin_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("paint")
+size = Vector3(1.44, 0.72, 1.95)
+radius = 0.2
+taper = 0.24
+segments = 6
+
+[sub_resource type="PrimitiveMesh" id="side_glass_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("glass")
+size = Vector3(1.46, 0.4, 1.5)
+radius = 0.1
+taper = 0.14
+segments = 5
+
+[sub_resource type="PrimitiveMesh" id="front_glass_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("glass")
+size = Vector3(1.18, 0.4, 1.94)
+radius = 0.1
+taper = 0.14
+segments = 5
+
+[sub_resource type="PrimitiveMesh" id="bumper_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(1.5, 0.16, 3.2)
+radius = 0.07
+
+[sub_resource type="PrimitiveMesh" id="grill_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("glass")
+size = Vector3(0.7, 0.18, 0.08)
+radius = 0.04
+
+[sub_resource type="CylinderMesh" id="wheel_mesh"]
+material = SubResource("rubber")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.24
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="rim_mesh"]
+material = SubResource("rim")
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.26
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="light_mesh"]
+material = ExtResource("lamp")
+radius = 0.13
+height = 0.26
+radial_segments = 24
+rings = 12
+
+[sub_resource type="PrimitiveMesh" id="tail_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("tail")
+size = Vector3(0.24, 0.12, 0.06)
+radius = 0.028
+
+[sub_resource type="PrimitiveMesh" id="mirror_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("paint")
+size = Vector3(0.2, 0.15, 0.13)
+radius = 0.06
+
+[sub_resource type="PrimitiveMesh" id="handle_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(1.63, 0.04, 0.18)
+radius = 0.018
+
+[node name="Car" type="StaticBody3D"]
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("body_shape")
+
+[node name="CabinCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.25)
+shape = SubResource("cabin_shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.25)
+mesh = SubResource("cabin_mesh")
+
+[node name="SideGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.25)
+mesh = SubResource("side_glass_mesh")
+
+[node name="FrontGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.25)
+mesh = SubResource("front_glass_mesh")
+
+[node name="Bumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("bumper_mesh")
+
+[node name="Grill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.53)
+mesh = SubResource("grill_mesh")
+
+[node name="LightA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.54, 0.62, 1.5)
+mesh = SubResource("light_mesh")
+
+[node name="LightB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, -0.54, 0.62, 1.5)
+mesh = SubResource("light_mesh")
+
+[node name="TailA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.62, -1.54)
+mesh = SubResource("tail_mesh")
+
+[node name="TailB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.62, -1.54)
+mesh = SubResource("tail_mesh")
+
+[node name="MirrorA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.9, 0.52)
+mesh = SubResource("mirror_mesh")
+
+[node name="MirrorB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.9, 0.52)
+mesh = SubResource("mirror_mesh")
+
+[node name="Handles" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.3)
+mesh = SubResource("handle_mesh")
+
+[node name="LettersA" type="Sprite3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.812, 0.52, 0)
+pixel_size = 0.0014
+shaded = true
+texture = ExtResource("letters")
+
+[node name="LettersB" type="Sprite3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.812, 0.52, 0)
+pixel_size = 0.0014
+shaded = true
+texture = ExtResource("letters")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.72, 0.32, 0.95)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.72, 0.32, 0.95)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.72, 0.32, -0.95)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.72, 0.32, -0.95)
+mesh = SubResource("wheel_mesh")
+
+[node name="RimFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.72, 0.32, 0.95)
+mesh = SubResource("rim_mesh")
+
+[node name="RimFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.72, 0.32, 0.95)
+mesh = SubResource("rim_mesh")
+
+[node name="RimBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.72, 0.32, -0.95)
+mesh = SubResource("rim_mesh")
+
+[node name="RimBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.72, 0.32, -0.95)
+mesh = SubResource("rim_mesh")

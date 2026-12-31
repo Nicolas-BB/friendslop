@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://game/agency/door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://game/props/cushion.tscn" id="cushion"]
 [ext_resource type="PackedScene" path="res://game/props/pouf.tscn" id="pouf"]
+[ext_resource type="PackedScene" path="res://game/props/traffic_cone.tscn" id="cone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.44, 0.82, 1)
@@ -151,6 +152,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.21, -1.9)
 
 [node name="PoufB" parent="Props" instance=ExtResource("pouf")]
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 8.3, 0.21, -4.0)
+
+[node name="ConeA" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.301, 3.3)
+
+[node name="ConeB" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.301, 7.6)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

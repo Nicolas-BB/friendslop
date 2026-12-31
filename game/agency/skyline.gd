@@ -16,8 +16,8 @@ const SIDE_LIGHTS: Array[float] = [0.8, 1.08, 1.0, 0.74]
 ## One window every so many meters.
 const WINDOW_SIZE := 3.0
 const TREE_COUNT := 90
-const TREES_NEAREST := 17.0
-const TREES_FARTHEST := 34.0
+const TREES_NEAREST := 22.0
+const TREES_FARTHEST := 38.0
 
 @export var building_material: Material
 @export var tree_material: Material

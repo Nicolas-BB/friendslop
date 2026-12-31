@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="BoxShape3D" id="base_shape"]
+size = Vector3(0.38, 0.05, 0.38)
+
+[sub_resource type="CylinderShape3D" id="cone_shape"]
+radius = 0.09
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="orange"]
+albedo_color = Color(0.95, 0.42, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.93, 0.9, 0.88, 1)
+roughness = 0.85
+
+[sub_resource type="PrimitiveMesh" id="base_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("orange")
+size = Vector3(0.4, 0.05, 0.4)
+radius = 0.02
+
+[sub_resource type="CylinderMesh" id="cone_mesh"]
+material = SubResource("orange")
+top_radius = 0.035
+bottom_radius = 0.145
+height = 0.52
+radial_segments = 28
+rings = 1
+
+[sub_resource type="CylinderMesh" id="low_band_mesh"]
+material = SubResource("white")
+top_radius = 0.104
+bottom_radius = 0.127
+height = 0.1
+radial_segments = 28
+rings = 1
+
+[sub_resource type="CylinderMesh" id="high_band_mesh"]
+material = SubResource("white")
+top_radius = 0.063
+bottom_radius = 0.084
+height = 0.09
+radial_segments = 28
+rings = 1
+
+[node name="TrafficCone" type="RigidBody3D" groups=["recorded"]]
+collision_layer = 4
+collision_mask = 7
+mass = 0.9
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.18, 0)
+metadata/sound = "PLASTIC"
+
+[node name="BaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+shape = SubResource("base_shape")
+
+[node name="ConeCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("cone_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("cone_mesh")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+mesh = SubResource("base_mesh")
+
+[node name="LowBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("low_band_mesh")
+
+[node name="HighBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("high_band_mesh")
