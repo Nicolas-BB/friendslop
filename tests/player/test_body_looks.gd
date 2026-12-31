@@ -136,6 +136,35 @@ func test_a_hat_tucks_the_hair_in_and_the_headphones_do_not() -> void:
 		assert_eq(player.has_node(hair + Outfit.TUCKED_HAIR), not case[1], "hat %d" % case[0])
 
 
+## The highest point of the hat that the player wears, above the middle of the head.
+func _get_hat_top() -> float:
+	var worn: Node3D = player.get_node("Body/Torso/HeadBall/Worn")
+	var top := 0.0
+	for hat: Node3D in worn.get_children():
+		if not hat.name.begins_with("Hat"):
+			continue
+		for mesh: MeshInstance3D in hat.find_children("*", "MeshInstance3D", true, false):
+			var place := worn.global_transform.affine_inverse() * mesh.global_transform
+			top = maxf(top, (place * mesh.get_aabb()).end.y)
+	return top
+
+
+func test_every_hat_comes_down_on_a_head_with_less_hair() -> void:
+	const NO_HAIR := 0
+	const CURLS := 2
+	const BUN := 3
+	for hat in range(1, Outfit.count(&"hat")):
+		var tops: Dictionary[int, float] = {}
+		for hair: int in [NO_HAIR, CURLS, BUN]:
+			player.wear(Outfit.new(0, 1).change(&"hat", hat).change(&"hair", hair))
+			tops[hair] = _get_hat_top()
+		assert_lt(tops[NO_HAIR], tops[BUN] - 0.01, "hat %d without hair" % hat)
+		if hat in Outfit.HATS_ON_HAIR:
+			assert_lt(tops[BUN], tops[CURLS] - 0.01, "hat %d over low hair" % hat)
+		else:
+			assert_almost_eq(tops[BUN], tops[CURLS], 0.001, "hat %d presses the hair" % hat)
+
+
 func test_the_shoes_stand_on_the_floor() -> void:
 	var body: Node3D = player.get_node("Body")
 	for i in Outfit.count(&"shoes"):

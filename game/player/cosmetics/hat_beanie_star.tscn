@@ -17,6 +17,7 @@ size = Vector2(0.135, 0.135)
 
 [node name="HatBeanieStar" type="Node3D"]
 rotation_degrees = Vector3(18, 0, 0)
+metadata/bald_scale = Vector3(0.93, 0.82, 0.93)
 
 [node name="Base" parent="." instance=ExtResource("base")]
 

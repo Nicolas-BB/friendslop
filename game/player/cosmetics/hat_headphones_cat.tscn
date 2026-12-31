@@ -21,18 +21,22 @@ size = Vector3(0.12, 0.12, 0.08)
 position = Vector3(0.27, 0.48, 0)
 rotation_degrees = Vector3(0, 0, -26)
 mesh = SubResource("ear_mesh")
+metadata/bald_position = Vector3(0.25, 0.39, 0)
 
 [node name="MainEarB" type="MeshInstance3D" parent="."]
 position = Vector3(-0.27, 0.48, 0)
 rotation_degrees = Vector3(0, 0, 26)
 mesh = SubResource("ear_mesh")
+metadata/bald_position = Vector3(-0.25, 0.39, 0)
 
 [node name="InsideA" type="MeshInstance3D" parent="."]
 position = Vector3(0.265, 0.47, 0)
 rotation_degrees = Vector3(0, 0, -26)
 mesh = SubResource("inside_mesh")
+metadata/bald_position = Vector3(0.245, 0.38, 0)
 
 [node name="InsideB" type="MeshInstance3D" parent="."]
 position = Vector3(-0.265, 0.47, 0)
 rotation_degrees = Vector3(0, 0, 26)
 mesh = SubResource("inside_mesh")
+metadata/bald_position = Vector3(-0.245, 0.38, 0)
