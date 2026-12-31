@@ -108,7 +108,8 @@ func test_the_pictures_follow_the_chosen_color() -> void:
 					if kind != &"neck" or piece != Outfit.GOLD_CHAIN:
 						assert_gt(colors.size(), 0, label)
 					for color in colors:
-						assert_eq(color, palette[value], label)
+						# The skin shows through a shaved hair.
+						assert_eq(Color(color, 1.0), palette[value], label)
 
 
 ## The pictures of the pieces that share a sheet must not go into each other.

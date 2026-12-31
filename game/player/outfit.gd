@@ -51,6 +51,14 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/hair_wavy_short.tscn"),
 		preload("res://game/player/cosmetics/hair_wavy_medium.tscn"),
 		preload("res://game/player/cosmetics/hair_wavy_long.tscn"),
+		preload("res://game/player/cosmetics/hair_mohawk.tscn"),
+		preload("res://game/player/cosmetics/hair_undercut.tscn"),
+		preload("res://game/player/cosmetics/hair_military.tscn"),
+		preload("res://game/player/cosmetics/hair_braids.tscn"),
+		preload("res://game/player/cosmetics/hair_ponytail.tscn"),
+		preload("res://game/player/cosmetics/hair_spiky.tscn"),
+		preload("res://game/player/cosmetics/hair_messy.tscn"),
+		preload("res://game/player/cosmetics/hair_band.tscn"),
 	],
 	&"hat":
 	[
@@ -406,7 +414,8 @@ static func paint_piece(piece: Node3D, albedo: Color) -> void:
 			mesh.material_override = material
 		else:
 			mesh.material_override = cloth.duplicate()
-			mesh.material_override.albedo_color = albedo
+			# A shaved hair lets the skin show through.
+			mesh.material_override.albedo_color = Color(albedo, cloth.albedo_color.a)
 
 
 static func _make_material(albedo: Color) -> StandardMaterial3D:

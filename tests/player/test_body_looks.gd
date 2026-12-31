@@ -153,6 +153,32 @@ func test_a_long_hair_still_falls_under_a_hat() -> void:
 		assert_lt(tops[1], tops[0] - 0.1, "hair %d" % hair)
 
 
+## The skin shows through a shaved hair, in any color.
+func test_a_shaved_hair_takes_the_color_and_stays_thin() -> void:
+	const COLOR := 3
+	for hair: int in [12, 13, 14]:
+		player.wear(Outfit.new(0, 1).change(&"hair", hair).change(&"hair_color", COLOR))
+		var worn: Node3D = player.get_node("Body/Torso/HeadBall/Worn").get_child(0)
+		var shaved: MeshInstance3D = worn.get_node("MainShaved")
+		var material := shaved.get_active_material(0) as StandardMaterial3D
+		assert_eq(Color(material.albedo_color, 1.0), Outfit.HAIR_COLORS[COLOR], "hair %d" % hair)
+		assert_between(material.albedo_color.a, 0.1, 0.9, "hair %d" % hair)
+
+
+## The band of the hair is always graphite (CB6-A), and a hat takes its place.
+func test_the_band_keeps_its_color_and_leaves_with_a_hat() -> void:
+	const BAND := "Body/Torso/HeadBall/Worn/HairBand/Loose/Band"
+	var looks := Outfit.new(0, 1).change(&"hair", 18)
+	var colors: Array[Color] = []
+	for color: int in [0, 5]:
+		player.wear(looks.change(&"hair_color", color))
+		var band: MeshInstance3D = player.get_node(BAND)
+		colors.append((band.get_active_material(0) as StandardMaterial3D).albedo_color)
+	assert_eq(colors[0], colors[1])
+	player.wear(looks.change(&"hat", 1))
+	assert_false(player.has_node(BAND))
+
+
 ## The highest point of the hat that the player wears, above the middle of the head.
 func _get_hat_top() -> float:
 	var worn: Node3D = player.get_node("Body/Torso/HeadBall/Worn")

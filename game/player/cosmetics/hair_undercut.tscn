@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/dome_mesh.gd" id="dome"]
+[ext_resource type="Script" path="res://game/shapes/locks_mesh.gd" id="locks"]
+
+[sub_resource type="StandardMaterial3D" id="shaved"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.6)
+
+[sub_resource type="PrimitiveMesh" id="shaved_mesh"]
+material = SubResource("shaved")
+script = ExtResource("dome")
+radius = 0.347
+thickness = 0.012
+angle = 82.0
+
+[sub_resource type="PrimitiveMesh" id="top_mesh"]
+script = ExtResource("locks")
+head_radius = 0.35
+count = 11
+lock_size = Vector2(0.085, 0.065)
+end_size = 0.7
+side_end = 0.22
+back_end = 0.03
+uneven = 0.02
+face = 85.0
+sweep = 3.0
+
+[node name="HairUndercut" type="Node3D"]
+
+[node name="MainShaved" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.743, -0.669, 0, 0.669, 0.743, 0, 0, 0)
+mesh = SubResource("shaved_mesh")
+
+[node name="Loose" type="Node3D" parent="."]
+transform = Transform3D(-0.906, 0.299, -0.299, 0, 0.707, 0.707, 0.423, 0.641, -0.641, 0, 0.055, -0.03)
+
+[node name="MainTop" type="MeshInstance3D" parent="Loose"]
+mesh = SubResource("top_mesh")
