@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/tear.tscn" id="tear"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.78, 0.77, 0.8, 1)
+
+[sub_resource type="CylinderMesh" id="button_mesh"]
+material = SubResource("metal")
+top_radius = 0.014
+bottom_radius = 0.016
+height = 0.012
+radial_segments = 16
+rings = 1
+
+[node name="ShortsRipped" instance=ExtResource("base")]
+
+[node name="Button" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.375, -0.178)
+rotation_degrees = Vector3(-90, 0, 0)
+mesh = SubResource("button_mesh")
+
+[node name="Tear" parent="LeftLeg" instance=ExtResource("tear")]
+position = Vector3(0, -0.12, -0.12)
+rotation_degrees = Vector3(3, 0, 8)
+
+[node name="HighTear" parent="RightLeg" instance=ExtResource("tear")]
+position = Vector3(0.02, -0.085, -0.118)
+rotation_degrees = Vector3(3, 0, -6)
+scale = Vector3(0.75, 0.75, 1)
+
+[node name="LowTear" parent="RightLeg" instance=ExtResource("tear")]
+position = Vector3(-0.015, -0.155, -0.122)
+rotation_degrees = Vector3(3, 0, 6)
+scale = Vector3(0.8, 0.8, 1)

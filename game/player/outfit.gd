@@ -129,6 +129,14 @@ const PIECES: Dictionary[StringName, Array] = {
 		preload("res://game/player/cosmetics/bottoms/shorts_palms.tscn"),
 		preload("res://game/player/cosmetics/bottoms/jogger_crown.tscn"),
 		preload("res://game/player/cosmetics/bottoms/jogger_bolt.tscn"),
+		preload("res://game/player/cosmetics/bottoms/cargo.tscn"),
+		preload("res://game/player/cosmetics/bottoms/cargo_camo.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_jeans.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_ripped.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_checker.tscn"),
+		preload("res://game/player/cosmetics/bottoms/shorts_pinstripe.tscn"),
+		preload("res://game/player/cosmetics/bottoms/cargo_straps.tscn"),
+		preload("res://game/player/cosmetics/bottoms/cargo_tactical.tscn"),
 	],
 }
 const PALETTES: Dictionary[StringName, Array] = {

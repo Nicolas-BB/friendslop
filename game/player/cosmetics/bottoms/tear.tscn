@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/tear_edge.svg" id="edge"]
+
+[sub_resource type="PrimitiveMesh" id="skin_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.112, 0.034, 0.01)
+radius = 0.004
+
+[node name="Tear" type="Node3D"]
+
+[node name="Leg" type="MeshInstance3D" parent="."]
+mesh = SubResource("skin_mesh")
+
+[node name="Edge" type="Sprite3D" parent="."]
+position = Vector3(0, 0, -0.007)
+rotation_degrees = Vector3(0, 180, 0)
+pixel_size = 0.0006
+shaded = true
+texture = ExtResource("edge")

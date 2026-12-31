@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.78, 0.77, 0.8, 1)
+
+[sub_resource type="PrimitiveMesh" id="frame_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("metal")
+size = Vector3(0.07, 0.058, 0.014)
+radius = 0.007
+
+[sub_resource type="PrimitiveMesh" id="hole_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.048, 0.036, 0.018)
+radius = 0.004
+
+[sub_resource type="PrimitiveMesh" id="pin_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("metal")
+size = Vector3(0.034, 0.009, 0.022)
+radius = 0.004
+
+[node name="Buckle" type="Node3D"]
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("frame_mesh")
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+mesh = SubResource("hole_mesh")
+
+[node name="Pin" type="MeshInstance3D" parent="."]
+position = Vector3(0.012, 0, 0)
+mesh = SubResource("pin_mesh")

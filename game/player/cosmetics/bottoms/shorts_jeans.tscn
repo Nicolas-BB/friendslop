@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_belt_base.tscn" id="base"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/denim_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[sub_resource type="StandardMaterial3D" id="mirrored_cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+uv1_scale = Vector3(-1, 1, 1)
+uv1_offset = Vector3(1, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="inside_out"]
+albedo_color = Color(0.72, 0.8, 0.92, 1)
+
+[sub_resource type="PrimitiveMesh" id="fold_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("inside_out")
+size = Vector3(0.218, 0.052, 0.27)
+radius = 0.024
+
+[node name="ShortsJeans" instance=ExtResource("base")]
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("cloth")
+
+[node name="Fold" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(-0.01,-0.19, 0)
+mesh = SubResource("fold_mesh")
+
+[node name="MainLeg" parent="RightLeg" index="0"]
+material_override = SubResource("mirrored_cloth")
+
+[node name="Fold" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0.01,-0.19, 0)
+mesh = SubResource("fold_mesh")

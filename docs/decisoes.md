@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS e as PI, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI e as PB, de 2026-12-31.
 
 ## Base do jogo
 
@@ -156,6 +156,9 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | PI5-A | O primeiro visual sorteado também sorteia a parte de baixo e a cor dela. |
 | PI6-A | A aba "Roupa" passa a se chamar "Cima", e a nova é a "Baixo". |
 | PI7-A | Os calçados vêm num PR próprio, depois das partes de baixo. |
+| PB1-A | Na camuflada, o jogador escolhe a cor de base, e as manchas são tons dela. |
+| PB2-A | No jeans, a cor também é livre. A costura e a barra dobrada têm cor fixa. |
+| PB3-A | As tiras ficam presas na perna e se mexem com ela, sem física própria. |
 
 ## Identidade visual
 

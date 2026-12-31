@@ -81,6 +81,12 @@ func test_every_bottom_has_its_own_color_in_the_waist_and_in_both_legs() -> void
 		assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainHood"), Outfit.COLORS[5])
 
 
+func test_the_tears_show_the_skin() -> void:
+	player.wear(Outfit.new(5, 4).change(&"bottom", 16))
+	for tear: String in ["LeftLeg/Worn/LeftLeg/Tear", "RightLeg/Worn/RightLeg/LowTear"]:
+		assert_eq(_get_color("Body/%s/Leg" % tear), Outfit.SKINS[4], tear)
+
+
 func test_the_bottom_is_black_until_the_player_picks_a_color() -> void:
 	player.wear(Outfit.new(5, 4))
 	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[8])

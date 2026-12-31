@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+
+[sub_resource type="PrimitiveMesh" id="pocket_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.05, 0.1, 0.13)
+radius = 0.016
+
+[sub_resource type="PrimitiveMesh" id="flap_mesh"]
+script = ExtResource("rounded_box")
+size = Vector3(0.064, 0.038, 0.142)
+radius = 0.014
+
+[node name="CargoPocket" type="Node3D"]
+
+[node name="MainPocket" type="MeshInstance3D" parent="."]
+mesh = SubResource("pocket_mesh")
+
+[node name="MainFlap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.038, 0)
+mesh = SubResource("flap_mesh")
