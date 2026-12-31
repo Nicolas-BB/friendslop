@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_belt_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/cargo_pocket.tscn" id="pocket"]
+
+[node name="Cargo" instance=ExtResource("base")]
+
+[node name="Bag" parent="LeftLeg" instance=ExtResource("pocket")]
+position = Vector3(-0.122, -0.115, -0.05)
+
+[node name="Bag" parent="RightLeg" instance=ExtResource("pocket")]
+position = Vector3(0.122, -0.115, -0.05)

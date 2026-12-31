@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/cargo.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/buckle.tscn" id="buckle"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/bottoms/cuff.tres" id="cuff"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/soft_charcoal.tres" id="charcoal"]
+
+[sub_resource type="PrimitiveMesh" id="band_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.24, 0.2, 0.268)
+radius = 0.05
+segments = 4
+
+[node name="CargoTactical" instance=ExtResource("base")]
+
+[node name="MainCuff" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, -0.215, 0)
+mesh = ExtResource("cuff")
+
+[node name="HighBand" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, -0.09, 0)
+rotation_degrees = Vector3(0, 0, -16)
+scale = Vector3(1, 0.13, 1)
+mesh = SubResource("band_mesh")
+
+[node name="LowBand" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, -0.155, 0)
+rotation_degrees = Vector3(0, 0, 14)
+scale = Vector3(1, 0.13, 1)
+mesh = SubResource("band_mesh")
+
+[node name="Buckle" parent="LeftLeg" instance=ExtResource("buckle")]
+position = Vector3(0.01, -0.093, -0.134)
+rotation_degrees = Vector3(0, 0, -16)
+scale = Vector3(0.75, 0.75, 1)
+
+[node name="MainCuff" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, -0.215, 0)
+mesh = ExtResource("cuff")
+
+[node name="Band" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, -0.13, 0)
+scale = Vector3(1, 0.13, 1)
+mesh = SubResource("band_mesh")

@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/shorts_belt_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/cargo_pocket.tscn" id="pocket"]
+[ext_resource type="PackedScene" path="res://game/player/cosmetics/bottoms/buckle.tscn" id="buckle"]
+[ext_resource type="PrimitiveMesh" path="res://game/player/cosmetics/bottoms/cuff.tres" id="cuff"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Texture2D" path="res://game/player/cosmetics/bottoms/green_tape_print.svg" id="print"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+detail_enabled = true
+detail_albedo = ExtResource("print")
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.21, 0.71, 0.35, 1)
+
+[sub_resource type="PrimitiveMesh" id="strap_mesh"]
+script = ExtResource("rounded_box")
+material = ExtResource("charcoal")
+size = Vector3(0.034, 0.13, 0.014)
+radius = 0.006
+
+[sub_resource type="PrimitiveMesh" id="green_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.036, 0.1, 0.014)
+radius = 0.006
+
+[sub_resource type="PrimitiveMesh" id="green_side_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("green")
+size = Vector3(0.014, 0.036, 0.16)
+radius = 0.006
+
+[node name="CargoStraps" instance=ExtResource("base")]
+
+[node name="MainLeg" parent="LeftLeg" index="0"]
+material_override = SubResource("cloth")
+
+[node name="MainCuff" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, -0.215, 0)
+mesh = ExtResource("cuff")
+
+[node name="Bag" parent="LeftLeg" instance=ExtResource("pocket")]
+position = Vector3(-0.122, -0.1, -0.05)
+
+[node name="MainCuff" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, -0.215, 0)
+mesh = ExtResource("cuff")
+
+[node name="Strap" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, -0.035, -0.125)
+rotation_degrees = Vector3(4, 0, 0)
+mesh = SubResource("strap_mesh")
+
+[node name="Buckle" parent="RightLeg" instance=ExtResource("buckle")]
+position = Vector3(0, -0.095, -0.132)
+rotation_degrees = Vector3(4, 0, 0)
+scale = Vector3(0.75, 0.6, 1)
+
+[node name="GreenFront" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0.045, -0.138, -0.13)
+rotation_degrees = Vector3(4, 0, 58)
+mesh = SubResource("green_mesh")
+
+[node name="GreenSide" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0.108, -0.15, -0.05)
+rotation_degrees = Vector3(-12, 0, 0)
+mesh = SubResource("green_side_mesh")

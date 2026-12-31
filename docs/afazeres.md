@@ -55,7 +55,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Camisetas e moletons da referência (PS1-A a PS5-A)
 - [x] Jaquetas e as outras roupas de cima da referência (PS1-A)
 - [x] Bermudas estampadas da referência, com a própria cor (PI1-A a PI6-A)
-- [ ] Partes de baixo com bolsos, cintos e tiras (PI1-A)
+- [x] Partes de baixo com bolsos, cintos e tiras (PI1-A, PB1-A a PB3-A)
 - [ ] Calçados, com a própria cor (CS1-A, CS3-A, PI7-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
 
