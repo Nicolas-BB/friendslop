@@ -190,6 +190,7 @@ func _copy_parts(node: Node3D, offset: Transform3D, copy: Node3D) -> void:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = source.mesh
 		mesh.material_override = source.material_override
+		mesh.cast_shadow = source.cast_shadow
 		part = mesh
 	elif node is Light3D or node is SpriteBase3D or node is Label3D:
 		part = node.duplicate(0) as Node3D
