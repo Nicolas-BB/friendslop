@@ -192,6 +192,7 @@ O trecho passa a ter som, e na tela de edição dá para gravar efeitos por cima
 | EF4-A | Cada efeito tem até 5 segundos, e cabem no máximo 12. |
 | EF5-A | Todos podem mover, ajustar e apagar qualquer efeito. |
 | EF6-A | São dois PRs: a linha do tempo com o volume das cenas, e depois a gravação dos efeitos. |
+| EF7-A | A versão 0.12.0 sai com a gravação dos efeitos, e não logo depois da linha do tempo. |
 | SJ1-A | Os sons do jogo vêm do Freesound, só com licença CC0. A lista está em [sons.md](sons.md). |
 | SJ2-A | Primeiro o essencial: o boneco, as batidas dos objetos por força e por material, e as ações (arremessar, beber e o bipe da filmadora). |
 | SJ3-A | O volume muda com a distância e a direção. No trecho, quem ouve é a filmadora. |

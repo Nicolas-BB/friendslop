@@ -39,6 +39,15 @@ func read() -> PackedByteArray:
 	return convert_frames(heard, AudioServer.get_input_mix_rate())
 
 
+## To play [param samples] again.
+static func make_stream(samples: PackedByteArray) -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = samples
+	return stream
+
+
 ## How loud [param samples] are, from 0 to 1.
 static func get_loudness(samples: PackedByteArray) -> float:
 	if samples.is_empty():

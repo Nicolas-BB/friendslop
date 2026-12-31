@@ -24,6 +24,8 @@ const NO_HEAD := -1.0
 
 ## The [SceneSlot] of each scene, in order. It starts at the same place as the ruler.
 @export var slots: HBoxContainer
+## The line of the moment goes down to the end of this one.
+@export var last_row: Control
 
 ## In seconds, 0 for the empty scenes.
 var _lengths: Array[float] = []
@@ -114,5 +116,5 @@ func _draw() -> void:
 			number_end = x + size.y * NUMBER_ROOM
 	if _head >= 0.0:
 		var x := get_x(_head)
-		var bottom := slots.position.y + slots.size.y - position.y
+		var bottom := last_row.position.y + last_row.size.y - position.y
 		draw_line(Vector2(x, 0.0), Vector2(x, bottom), HEAD_COLOR, HEAD_WIDTH)

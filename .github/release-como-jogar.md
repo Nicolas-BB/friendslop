@@ -19,6 +19,12 @@ Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na
 
 Enquanto a filmadora grava, **o seu microfone grava junto**, e um **ícone vermelho** aparece no canto da tela. A **boca do boneco** mexe com a sua voz. A voz vai só para quem está na sala, dentro do trecho, e some quando a sala fecha. Para desligar: **Esc** → **"Minha voz nos trechos"**. Não é conversa ao vivo.
 
+### Efeitos no comercial
+
+No computador, depois de pôr um trecho numa cena, **"Gravar efeito"** grava a sua voz por cima do vídeo, por até 5 segundos. O som vira um bloco embaixo das cenas: arraste para mudar o momento, ou clique nele para mudar o volume ou apagar. Cada cena também tem o próprio volume.
+
+### Microfone
+
 Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, confira no Windows: Configurações → Privacidade e segurança → **Microfone** → permitir para aplicativos da área de trabalho.
 
 ### Controles

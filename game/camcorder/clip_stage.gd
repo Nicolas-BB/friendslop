@@ -140,12 +140,8 @@ func _get_moment(frame: int) -> float:
 
 
 func _make_voice(voice: Clip.Voice) -> AudioStreamPlayer3D:
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = Microphone.RATE
-	stream.data = voice.samples
 	var player := AudioStreamPlayer3D.new()
-	player.stream = stream
+	player.stream = Microphone.make_stream(voice.samples)
 	player.unit_size = SoundPool.NEAR_DISTANCE
 	player.max_distance = SoundPool.FAR_DISTANCE
 	_set_voice_volume(player)

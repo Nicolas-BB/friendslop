@@ -9,6 +9,9 @@ extends CanvasLayer
 ##
 ## While editing, the time bar and the [TimelineRuler] cover the whole commercial, and the
 ## video goes on from one scene to the next (EF1-A). A clip of the list plays alone.
+##
+## The effects are recorded over the video, which plays in silence meanwhile (EF2-A). The
+## microphone is in [VoiceSync].
 
 enum Mode { CLOSED, EDITING, PLAYING, END_CARD }
 
@@ -17,7 +20,8 @@ const PLAY_ICON := preload("res://game/agency/play.svg")
 const PAUSE_ICON := preload("res://game/agency/pause.svg")
 const END_CARD_TIME := 3.5
 ## Where the picture goes in the window while editing: left, top, right and bottom, from 0 to 1.
-const PREVIEW_AREA: Array[float] = [0.395, 0.06, 0.965, 0.6]
+## It has the shape of the full screen, or the picture would not be the same there.
+const PREVIEW_AREA: Array[float] = [0.4275, 0.06, 0.9325, 0.565]
 const FULL_AREA: Array[float] = [0.0, 0.0, 1.0, 1.0]
 const NO_SCENE := -1
 ## The size of the game window that the sizes of the texts were chosen for.
@@ -37,8 +41,15 @@ var _time := 0.0
 var _is_paused := false
 ## The mouse is holding the time bar or the ruler.
 var _is_seeking := false
-## The mouse is holding the volume of the scene.
+## The mouse is holding the volume of the scene or of the effect.
 var _is_mixing := false
+## The effect whose volume is on the bar, or null when it is the one of the scene.
+var _selected: RecordedEffect
+## The effect being recorded, still with no sound, or null.
+var _dub: RecordedEffect
+var _dub_time := 0.0
+## Something to tell the player, instead of what to do next.
+var _notice := ""
 ## The clips or the choices changed, and the window still shows the old ones.
 var _is_stale := false
 var _was_recording := false
@@ -48,6 +59,7 @@ var _playing_volumes: Array[float] = []
 ## The player was at the computer when the commercial started, and goes back there.
 var _goes_back := false
 var _thumbnails: Dictionary[Clip, ClipThumbnail] = {}
+var _voice: VoiceSync
 
 @onready var _hint: Label = $Hint
 @onready var _window: Control = $Window
@@ -61,8 +73,13 @@ var _thumbnails: Dictionary[Clip, ClipThumbnail] = {}
 @onready var _pause_button: Button = $Window/Controls/Pause
 @onready var _bar: HSlider = $Window/Controls/Bar
 @onready var _clock: Label = $Window/Controls/Clock
+@onready var _volume_title: Label = $Window/Controls/VolumeTitle
 @onready var _volume: HSlider = $Window/Controls/Volume
+@onready var _erase_button: Button = $Window/Controls/Erase
 @onready var _ruler: TimelineRuler = $Window/Ruler
+@onready var _track: EffectsTrack = $Window/Effects
+@onready var _dub_button: Button = $Window/Dub
+@onready var _effects: EffectsPlayer = $Effects
 @onready var _play_button: Button = $Window/Play
 @onready var _end_card: Control = $Window/EndCard
 @onready var _player: Player = owner
@@ -78,19 +95,23 @@ func _ready() -> void:
 	$Window/EndCard/Client.text = EditingComputer.CLIENT
 	_briefing.text = _get_briefing_text()
 	_play_button.pressed.connect(play)
-	_pause_button.pressed.connect(func() -> void: _set_paused(not _is_paused))
-	_bar.drag_started.connect(func() -> void: _is_seeking = true)
-	_bar.drag_ended.connect(func(_changed: bool) -> void: _is_seeking = false)
+	_pause_button.pressed.connect(_toggle_pause)
+	_bar.drag_started.connect(_hold_time.bind(true))
+	_bar.drag_ended.connect(func(_changed: bool) -> void: _hold_time(false))
 	_bar.value_changed.connect(_seek)
-	_ruler.held.connect(func(is_held: bool) -> void: _is_seeking = is_held)
+	_ruler.held.connect(_hold_time)
 	_ruler.moment_chosen.connect(_seek_commercial)
 	_volume.drag_started.connect(func() -> void: _is_mixing = true)
 	_volume.drag_ended.connect(_finish_mixing)
-	_volume.value_changed.connect(func(volume: float) -> void: _stage.volume = volume)
+	_volume.value_changed.connect(_hear_volume)
+	_track.effect_selected.connect(_select_effect)
+	_track.effect_moved.connect(_move_effect)
+	_erase_button.pressed.connect(func() -> void: _computer.erase_effect(_selected))
+	_dub_button.pressed.connect(_toggle_dub)
 	_window.resized.connect(_fit_texts)
 	for i in _scene_slots.get_child_count():
 		var slot: SceneSlot = _scene_slots.get_child(i)
-		slot.pressed.connect(_select_scene.bind(i))
+		slot.pressed.connect(_look_at_scene.bind(i))
 		slot.clip_dropped.connect(_put_clip.bind(i))
 	_window.visible = false
 	_hint.visible = false
@@ -103,8 +124,11 @@ func _process(delta: float) -> void:
 			_follow_changes()
 			if _shown != null and not _is_paused and not _is_seeking:
 				_go_on(delta)
+			else:
+				_effects.silence()
 		Mode.PLAYING:
 			_time += delta
+			_effects.advance(_get_commercial_time())
 			if _time < _shown.get_length():
 				_stage.advance(_time)
 			elif _scene + 1 < _playing.size():
@@ -165,6 +189,7 @@ func open(computer: EditingComputer) -> void:
 
 func _show_window(computer: EditingComputer) -> void:
 	_computer = computer
+	_voice = computer.owner.get_node("VoiceSync")
 	if not _computer.changed.is_connected(_on_computer_changed):
 		_computer.changed.connect(_on_computer_changed)
 	# The window takes the mouse, so the player would never let go.
@@ -177,11 +202,11 @@ func _show_window(computer: EditingComputer) -> void:
 
 
 func close() -> void:
+	_let_go_of_everything()
 	mode = Mode.CLOSED
 	_goes_back = false
-	_is_seeking = false
-	_is_mixing = false
 	_stage.silence()
+	_effects.silence()
 	get_viewport().gui_cancel_drag()
 	_window.visible = false
 	get_viewport().disable_3d = false
@@ -191,9 +216,19 @@ func close() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## What was being done with the mouse or the microphone ends here.
+func _let_go_of_everything() -> void:
+	_finish_dub()
+	_is_seeking = false
+	_is_mixing = false
+	_selected = null
+	_notice = ""
+	_track.let_go()
+
+
 ## The play button. The commercial starts when the host says so, for everyone.
 func play() -> void:
-	if _computer.can_play():
+	if _computer.can_play() and _dub == null:
 		_computer.premiere_asked.emit()
 
 
@@ -205,12 +240,12 @@ func play_for_all(computer: EditingComputer) -> void:
 		_show_window(computer)
 	elif mode == Mode.EDITING:
 		_goes_back = true
-		_is_seeking = false
-		_is_mixing = false
+		_let_go_of_everything()
 		get_viewport().gui_cancel_drag()
 	mode = Mode.PLAYING
 	_playing = computer.chosen.duplicate()
 	_playing_volumes = computer.volumes.duplicate()
+	_effects.load_effects(computer)
 	_end_card.visible = false
 	_place_screen(FULL_AREA)
 	_screen.move_to_front()
@@ -242,6 +277,7 @@ func _play_scene(index: int) -> void:
 	_show_clip(_playing[index])
 
 
+## An effect that did not finish goes on over the card.
 func _show_end_card() -> void:
 	mode = Mode.END_CARD
 	_time = 0.0
@@ -272,16 +308,20 @@ func _follow_changes() -> void:
 	if not _is_stale or get_viewport().gui_is_dragging():
 		return
 	_show_clip_list()
+	if _selected not in _computer.effects:
+		_selected = null
 	if _scene == NO_SCENE:
 		if not _shown in _computer.get_clips():
 			_select_scene(_find_empty_scene())
 	elif _shown != _computer.chosen[_scene]:
+		_finish_dub()
 		_show_clip(_computer.chosen[_scene])
 	_update_texts()
 
 
 func _show_clip_list() -> void:
 	_is_stale = false
+	_effects.load_effects(_computer)
 	_take_thumbnails()
 	var on_cards: Array[Clip] = []
 	for card: ClipCard in _clip_cards.get_children():
@@ -301,7 +341,14 @@ func _select_scene(index: int) -> void:
 	_update_texts()
 
 
+## A click on the scene.
+func _look_at_scene(index: int) -> void:
+	_let_go_of_everything()
+	_select_scene(index)
+
+
 func _look_at_clip(clip: Clip) -> void:
+	_let_go_of_everything()
 	_scene = NO_SCENE
 	_show_clip(clip)
 	_update_texts()
@@ -311,6 +358,7 @@ func _put_clip(clip: Clip, index: int) -> void:
 	# Someone erased it while it was being dragged.
 	if not clip in _computer.get_clips():
 		return
+	_let_go_of_everything()
 	_computer.choose(index, clip)
 	_show_clip_list()
 	_select_scene(index)
@@ -333,8 +381,16 @@ func _show_clip(clip: Clip) -> void:
 ## skipped.
 func _go_on(delta: float) -> void:
 	_time += delta
-	if _time >= _shown.get_length():
-		var next := _find_next_scene()
+	var is_over := _time >= _shown.get_length()
+	var next := _find_next_scene()
+	if _dub != null:
+		_dub_time += delta
+		var is_at_the_end := is_over and next <= _scene
+		var is_dragging := get_viewport().gui_is_dragging()
+		if is_at_the_end or is_dragging or _dub_time >= RecordedEffect.MAX_TIME:
+			_stop_dub()
+			return
+	if is_over:
 		# It waits here while the volume of this scene is being changed, and while a clip is
 		# being dragged and the window does not have the changes of the others yet.
 		if next == _scene or _is_mixing or _is_stale:
@@ -342,6 +398,10 @@ func _go_on(delta: float) -> void:
 		else:
 			_select_scene(next)
 	_stage.advance(_time)
+	if _scene == NO_SCENE or _dub != null:
+		_effects.silence()
+	else:
+		_effects.advance(_get_commercial_time())
 	_show_clock()
 
 
@@ -357,16 +417,102 @@ func _find_next_scene() -> int:
 	return _scene
 
 
+## Of the clip on the picture.
 func _get_volume() -> float:
+	# While an effect is recorded, or the microphone would hear the clip too.
+	if _dub != null:
+		return 0.0
 	if _scene == NO_SCENE:
 		return 1.0
 	return _playing_volumes[_scene] if mode == Mode.PLAYING else _computer.volumes[_scene]
 
 
+## Where the picture is in the commercial. The clip that plays alone is not in it.
+func _get_commercial_time() -> float:
+	if mode != Mode.PLAYING:
+		return _computer.get_scene_start(_scene) + _time
+	var time := _time
+	for i in _scene:
+		time += _playing[i].get_length()
+	return time
+
+
+## While the mouse still holds the bar.
+func _hear_volume(volume: float) -> void:
+	if _selected != null:
+		_effects.set_volume(_selected, volume)
+	else:
+		_stage.volume = volume
+
+
 func _finish_mixing(has_changed: bool) -> void:
 	_is_mixing = false
-	if has_changed and mode == Mode.EDITING and _scene != NO_SCENE:
+	if not has_changed or mode != Mode.EDITING:
+		return
+	if _selected != null:
+		_computer.choose_effect_volume(_selected, _volume.value)
+	elif _scene != NO_SCENE:
 		_computer.choose_volume(_scene, _volume.value)
+
+
+func _select_effect(effect: RecordedEffect) -> void:
+	_selected = effect
+	_update_texts()
+
+
+func _move_effect(effect: RecordedEffect, time: float) -> void:
+	# At the very end nobody would hear it.
+	var end := _computer.get_scene_start(_computer.chosen.size())
+	_computer.move_effect(effect, minf(time, end - RecordedEffect.MIN_TIME))
+
+
+func _toggle_dub() -> void:
+	if _dub != null:
+		_stop_dub()
+	else:
+		_start_dub()
+
+
+func _start_dub() -> void:
+	_let_go_of_everything()
+	if _scene == NO_SCENE or _shown == null:
+		_select_scene(maxi(_computer.find_scene(0.0), 0))
+	if not _voice.start_effect():
+		_notice = "Nenhum microfone encontrado. Ligue um e tente de novo."
+		_update_texts()
+		return
+	_dub = RecordedEffect.new()
+	_dub.scene = _scene
+	_dub.start = _time
+	_dub_time = 0.0
+	_set_paused(false)
+	_stage.silence()
+	_update_texts()
+
+
+## Ends the effect and goes back to where it starts, to hear how it was.
+func _stop_dub() -> void:
+	var start := _computer.get_moment(_dub)
+	_finish_dub()
+	# Or it would not go anywhere, because the window does not have the new effect yet.
+	_follow_changes()
+	_seek_commercial(start)
+	_set_paused(true)
+	_update_texts()
+
+
+func _finish_dub() -> void:
+	if _dub == null:
+		return
+	var effect := _dub
+	_dub = null
+	effect.samples = _voice.finish_effect()
+	if not RecordedEffect.is_sound(effect.samples):
+		_notice = "O som ficou curto demais e não foi guardado."
+	elif effect.is_silent():
+		_notice = "O microfone não ouviu nada. Confira se o Windows deixa o jogo usar."
+	else:
+		_computer.effect_recorded.emit(effect)
 
 
 func _set_paused(is_paused: bool) -> void:
@@ -374,6 +520,22 @@ func _set_paused(is_paused: bool) -> void:
 	if is_paused:
 		_stage.stop_voices()
 	_pause_button.icon = PLAY_ICON if is_paused else PAUSE_ICON
+
+
+func _toggle_pause() -> void:
+	if _dub != null:
+		_stop_dub()
+	else:
+		_set_paused(not _is_paused)
+
+
+## The mouse took the time bar or the ruler, or let it go.
+func _hold_time(is_held: bool) -> void:
+	if _dub != null:
+		_finish_dub()
+		_follow_changes()
+		_update_texts()
+	_is_seeking = is_held
 
 
 ## Goes to the moment chosen on the time bar.
@@ -390,39 +552,26 @@ func _seek_commercial(time: float) -> void:
 	# The changes of the others show up in the next frame.
 	if _is_stale:
 		return
-	var lengths := _computer.get_lengths()
-	var scene := NO_SCENE
-	for i in lengths.size():
-		if lengths[i] <= 0.0:
-			continue
-		if scene != NO_SCENE:
-			time -= lengths[scene]
-		scene = i
-		if time < lengths[i]:
-			break
+	var scene := _computer.find_scene(time)
 	if scene == NO_SCENE:
 		return
 	if scene != _scene or _shown != _computer.chosen[scene]:
 		var was_paused := _is_paused
 		_select_scene(scene)
 		_set_paused(was_paused)
-	_time = minf(time, lengths[scene])
+	_time = clampf(time - _computer.get_scene_start(scene), 0.0, _shown.get_length())
 	_stage.show_time(_time)
 	_show_clock()
 
 
 ## The bar and the clock are of the whole commercial, or of the clip that plays alone.
 func _show_clock() -> void:
-	var lengths := _computer.get_lengths()
 	var time := _time
 	var length := _shown.get_length() if _shown != null else 0.0
 	if _scene != NO_SCENE:
-		length = 0.0
-		for i in lengths.size():
-			length += lengths[i]
-			if i < _scene:
-				time += lengths[i]
-	_ruler.show_lengths(lengths)
+		time += _computer.get_scene_start(_scene)
+		length = _computer.get_scene_start(_computer.chosen.size())
+	_ruler.show_lengths(_computer.get_lengths())
 	var has_head := _scene != NO_SCENE and _shown != null
 	_ruler.show_head(time if has_head else TimelineRuler.NO_HEAD)
 	if not is_equal_approx(_bar.max_value, length) and length > 0.0:
@@ -502,13 +651,21 @@ func _update_texts() -> void:
 				content += " · %d%%" % roundi(_computer.volumes[i] * 100.0)
 		slot.show_content("%d. %s" % [i + 1, EditingComputer.SCENES[i]], content, picture)
 		slot.button_pressed = i == _scene
-	_volume.editable = _scene != NO_SCENE and _shown != null
-	if not _is_mixing:
-		_volume.set_value_no_signal(_get_volume())
-		_stage.volume = _get_volume()
+	_update_volume()
 	_show_clock()
-	_play_button.disabled = not _computer.can_play()
-	if clips.is_empty():
+	_track.selected = _selected
+	_track.show_effects(_computer)
+	_erase_button.visible = _selected != null
+	_play_button.disabled = not _computer.can_play() or _dub != null
+	var is_full := _computer.effects.size() >= EditingComputer.MAX_EFFECTS
+	var has_scene := _computer.find_scene(0.0) != NO_SCENE
+	_dub_button.disabled = (_dub == null and (is_full or not has_scene or _computer.is_recording()))
+	_dub_button.text = "Parar" if _dub != null else "Gravar efeito"
+	if _dub != null:
+		_status.text = "Gravando o efeito, com o vídeo mudo. Para sozinho em 5 segundos."
+	elif not _notice.is_empty():
+		_status.text = _notice
+	elif clips.is_empty():
 		_status.text = "Nenhum trecho gravado. Grave as cenas com a filmadora e volte aqui."
 	elif _computer.is_complete() and _computer.is_recording():
 		_status.text = "A filmadora está gravando. Dá para assistir quando ela parar."
@@ -519,6 +676,15 @@ func _update_texts() -> void:
 		_status.text = (
 			"Arraste um trecho até a cena %d: %s" % [empty + 1, EditingComputer.SCENES[empty]]
 		)
+
+
+func _update_volume() -> void:
+	_volume_title.text = "Volume da cena" if _selected == null else "Volume do efeito"
+	_volume.editable = _dub == null and (_selected != null or _scene != NO_SCENE and _shown != null)
+	if _is_mixing:
+		return
+	_stage.volume = _get_volume()
+	_volume.set_value_no_signal(_get_volume() if _selected == null else _selected.volume)
 
 
 func _get_briefing_text() -> String:
