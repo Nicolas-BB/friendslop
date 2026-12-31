@@ -15,6 +15,12 @@ Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**
 
 Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na própria tela. Quando alguém aperta **"Assistir ao comercial"**, ele abre para a sala inteira.
 
+### Sua voz nos trechos
+
+Enquanto a filmadora grava, **o seu microfone grava junto**, e um **ícone vermelho** aparece no canto da tela. A voz vai só para quem está na sala, dentro do trecho, e some quando a sala fecha. Para desligar: **Esc** → **"Minha voz nos trechos"**. Não é conversa ao vivo.
+
+Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, confira no Windows: Configurações → Privacidade e segurança → **Microfone** → permitir para aplicativos da área de trabalho.
+
 ### Controles
 
 | Ação | Tecla |
@@ -33,4 +39,4 @@ Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na
 | Usar o computador ou o guarda-roupa | E perto dele |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
-| Menu e volume | Esc |
+| Menu, volume e microfone | Esc |

@@ -9,6 +9,11 @@ const SCENERY_GROUP := &"scenery"
 const BODY := preload("res://game/player/body.tscn")
 ## How many names come before the ones inside the body, in the key of a part of a player.
 const NAMES_BEFORE_PART := 2
+## Where the voice of a player comes from.
+const HEAD_KEY := "Player%d/Body/Torso/HeadBall"
+## Only farther than this from the right moment, in seconds, a voice jumps there. Each jump
+## can be heard.
+const MAX_VOICE_DRIFT := 0.15
 
 var _clip: Clip
 ## The copy of each recorded node, by the same key as in [member Clip.tracks].
@@ -18,6 +23,8 @@ var _scenery: Array[Node3D] = []
 var _drawings: Dictionary[int, StandardMaterial3D] = {}
 ## Made only when there is something to play.
 var _sounds: SoundPool
+## One on the head of each player who said something, by their network id.
+var _voices: Dictionary[int, AudioStreamPlayer3D] = {}
 ## Up to where the sounds were played, in seconds.
 var _heard_time := -1.0
 
@@ -52,6 +59,11 @@ func load_clip(clip: Clip, room: Node3D) -> void:
 			_copies[key] = _copy_looks(source)
 	for player_name in bodies:
 		bodies[player_name].free()
+	for id in clip.voices:
+		var key := NodePath(HEAD_KEY % id)
+		if _copies.has(key):
+			_voices[id] = _make_voice(clip.voices[id])
+			_copies[key].add_child(_voices[id])
 	show_time(0.0)
 	_heard_time = -1.0
 
@@ -59,9 +71,11 @@ func load_clip(clip: Clip, room: Node3D) -> void:
 ## Goes on to [param time], playing the sounds on the way. Going back starts the clip again.
 func advance(time: float) -> void:
 	var from := _heard_time if time >= _heard_time else -1.0
-	show_time(time)
+	_place(time)
+	for id in _voices:
+		_follow_voice(_voices[id], time - _get_moment(_clip.voices[id].frame))
 	for note in _clip.sounds:
-		var moment := note.frame / float(Engine.physics_ticks_per_second)
+		var moment := _get_moment(note.frame)
 		if moment <= from or moment > time:
 			continue
 		if _sounds == null:
@@ -73,10 +87,22 @@ func advance(time: float) -> void:
 func silence() -> void:
 	if _sounds != null:
 		_sounds.silence()
+	stop_voices()
+
+
+## For a pause: the other sounds are short and end by themselves.
+func stop_voices() -> void:
+	for id in _voices:
+		_voices[id].stop()
 
 
 ## Puts everything where it was at [param time], in seconds, in silence.
 func show_time(time: float) -> void:
+	stop_voices()
+	_place(time)
+
+
+func _place(time: float) -> void:
 	_heard_time = time
 	var last := _clip.lens.size() - 1
 	var position_in_frames := clampf(time * Engine.physics_ticks_per_second, 0.0, last)
@@ -98,8 +124,36 @@ func show_time(time: float) -> void:
 			(copy.get_child(0) as MeshInstance3D).material_override = _drawings[drawing]
 
 
+func _get_moment(frame: int) -> float:
+	return frame / float(Engine.physics_ticks_per_second)
+
+
+func _make_voice(voice: Clip.Voice) -> AudioStreamPlayer3D:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = Microphone.RATE
+	stream.data = voice.samples
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.unit_size = SoundPool.NEAR_DISTANCE
+	player.max_distance = SoundPool.FAR_DISTANCE
+	# Close to the lens it does not get any louder than it was recorded.
+	player.max_db = 0.0
+	return player
+
+
+## Keeps a voice at [param time] of its own recording, in seconds.
+func _follow_voice(voice: AudioStreamPlayer3D, time: float) -> void:
+	if time < 0.0 or time >= voice.stream.get_length():
+		voice.stop()
+	elif not voice.playing or absf(voice.get_playback_position() - time) > MAX_VOICE_DRIFT:
+		voice.play(time)
+
+
 func _clear() -> void:
 	silence()
+	# They go away together with the heads.
+	_voices.clear()
 	for copy in _scenery:
 		copy.queue_free()
 	for path in _copies:

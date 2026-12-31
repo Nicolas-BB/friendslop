@@ -88,6 +88,7 @@ func stop() -> void:
 	_update_light()
 	if clip != null:
 		_beep()
+		clip.trim_voices()
 		if clip.get_length() >= MIN_CLIP_TIME:
 			_last_id += 1
 			clip.id = _last_id
@@ -146,6 +147,13 @@ func get_status_text() -> String:
 func _on_sound_played(sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float) -> void:
 	if _current != null:
 		_current.add_sound(sound, at, strength, pitch)
+
+
+## Host only: what a player said, to be heard [param delay] ticks from now. What arrives after
+## the end of the recording is forgotten.
+func add_voice(player_id: int, samples: PackedByteArray, is_start: bool, delay: int) -> void:
+	if _current != null:
+		_current.add_voice(player_id, samples, is_start, delay)
 
 
 ## Only outside the clips: before they start and after they end.

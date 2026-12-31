@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://game/props/crate.tscn" id="crate"]
@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://game/agency/wardrobe.tscn" id="wardrobe"]
 [ext_resource type="Script" path="res://game/sound/room_sounds.gd" id="room_sounds"]
 [ext_resource type="Script" path="res://game/network/computer_sync.gd" id="computer_sync"]
+[ext_resource type="Script" path="res://game/network/voice_sync.gd" id="voice_sync"]
+[ext_resource type="Texture2D" path="res://game/sound/microphone.svg" id="microphone"]
 [ext_resource type="Script" path="res://game/sound/prop_sounds.gd" id="prop_sounds"]
 [ext_resource type="Script" path="res://game/network/room_sync.gd" id="room_sync"]
 [ext_resource type="Script" path="res://game/network/camcorder_sync.gd" id="camcorder_sync"]
@@ -201,6 +203,26 @@ script = ExtResource("camcorder_sync")
 
 [node name="ComputerSync" type="Node" parent="."]
 script = ExtResource("computer_sync")
+
+[node name="VoiceSync" type="Node" parent="."]
+script = ExtResource("voice_sync")
+
+[node name="Icon" type="CanvasLayer" parent="VoiceSync"]
+layer = 30
+visible = false
+
+[node name="Picture" type="TextureRect" parent="VoiceSync/Icon"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -72.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = ExtResource("microphone")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RoomBeacon" type="Node" parent="."]
 script = ExtResource("room_beacon")

@@ -39,11 +39,19 @@ class SoundNote:
 	var pitch: float
 
 
+## What one player said, from a frame on, as the [Microphone] gives it.
+class Voice:
+	var frame: int
+	var samples := PackedByteArray()
+
+
 ## Given by the [Recorder] of the host.
 var id := 0
 ## Where the lens was on each tick.
 var lens: Array[Transform3D] = []
 var sounds: Array[SoundNote] = []
+## By the network id of each player (VZ2-A).
+var voices: Dictionary[int, Voice] = {}
 ## One [Track] per recorded node, by its [method get_key].
 var tracks: Dictionary[NodePath, Track] = {}
 ## The color and the skin of each player, by the first name in the keys of their tracks.
@@ -68,7 +76,7 @@ static func from_bytes(bytes: PackedByteArray) -> Clip:
 	var data: Variant = bytes_to_var(
 		packed.decompress(bytes.decode_u32(0), FileAccess.COMPRESSION_ZSTD)
 	)
-	if not data is Array or data.size() != 5:
+	if not data is Array or data.size() != 6:
 		return null
 	var clip := Clip.new()
 	clip.id = data[0]
@@ -86,6 +94,11 @@ static func from_bytes(bytes: PackedByteArray) -> Clip:
 		if sizes.count(clip.lens.size()) != sizes.size():
 			return null
 		clip.tracks[key] = track
+	for player_id: int in data[5]:
+		var voice := Voice.new()
+		voice.frame = data[5][player_id][0]
+		voice.samples = data[5][player_id][1]
+		clip.voices[player_id] = voice
 	return clip if not clip.lens.is_empty() else null
 
 
@@ -97,7 +110,10 @@ func to_bytes() -> PackedByteArray:
 	for key in tracks:
 		var track := tracks[key]
 		parts[key] = [track.transforms, track.visibility, track.drawings]
-	var data := var_to_bytes([id, lens, outfits, notes, parts])
+	var said := {}
+	for player_id in voices:
+		said[player_id] = [voices[player_id].frame, voices[player_id].samples]
+	var data := var_to_bytes([id, lens, outfits, notes, parts, said])
 	var bytes := PackedByteArray()
 	bytes.resize(HEADER_SIZE)
 	bytes.encode_u32(0, data.size())
@@ -122,6 +138,31 @@ func add_frame(lens_transform: Transform3D, room: Node3D) -> void:
 
 func add_sound(sound: SoundBank.Sound, at: Vector3, strength: float, pitch: float) -> void:
 	_add_note(lens.size(), sound, at, strength, pitch)
+
+
+## Goes on with the voice of a player. With [param is_start] the microphone has just been
+## turned on, so the voice goes [param delay] frames after the last one, with silence before.
+## Otherwise it follows what came before, even if the message took longer to arrive.
+func add_voice(player_id: int, samples: PackedByteArray, is_start: bool, delay: int) -> void:
+	if not voices.has(player_id):
+		voices[player_id] = Voice.new()
+		voices[player_id].frame = lens.size() + delay
+	var voice := voices[player_id]
+	if is_start:
+		var silence_end := _get_voice_size(lens.size() + delay - voice.frame)
+		if silence_end > voice.samples.size():
+			voice.samples.resize(silence_end)
+	voice.samples.append_array(samples)
+
+
+## Cuts what was said after the end.
+func trim_voices() -> void:
+	for player_id: int in voices.keys():
+		var voice := voices[player_id]
+		var size := _get_voice_size(lens.size() - voice.frame)
+		voice.samples = voice.samples.slice(0, maxi(size, 0))
+		if voice.samples.is_empty():
+			voices.erase(player_id)
 
 
 ## The length in seconds.
@@ -154,6 +195,12 @@ func _add_note(
 	note.strength = strength
 	note.pitch = pitch
 	sounds.append(note)
+
+
+## How many bytes of voice fit in [param frames].
+static func _get_voice_size(frames: int) -> int:
+	var seconds := frames / float(Engine.physics_ticks_per_second)
+	return int(seconds * Microphone.RATE) * Microphone.BYTES_PER_SAMPLE
 
 
 static func _find_player(node: Node) -> Player:

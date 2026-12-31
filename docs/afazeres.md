@@ -29,7 +29,8 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 ## Agora: som
 
 - [x] Sons do jogo, que também entram nos trechos (SOM1-B)
-- [ ] Voz gravada no trecho, pelo microfone (SOM1-B, SOM4-A)
+- [x] Voz gravada no trecho, pelo microfone (SOM1-B, SOM4-A, VZ1-A a VZ4-B)
+- [ ] Boca do boneco mexendo com a voz (VZ5-B)
 - [ ] Efeitos gravados na tela de edição, com volume por cena e por efeito (SOM2-A, SOM3-A)
 
 ## Identidade visual

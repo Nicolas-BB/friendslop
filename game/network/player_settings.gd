@@ -1,8 +1,8 @@
 class_name PlayerSettings
 extends RefCounted
 ## What the game remembers on this PC from one day to the next (U4-A): the name of the
-## player, the last address typed, the outfit, which starts at random (L7-A), and the volume
-## (SJ4-A).
+## player, the last address typed, the outfit, which starts at random (L7-A), the volume
+## (SJ4-A), and whether the voice goes in the clips (VZ3-B).
 
 const PATH := "user://settings.cfg"
 const DEFAULT_NAME := "Jogador"
@@ -18,6 +18,7 @@ var last_address := ""
 var outfit := Outfit.make_random()
 ## Of the whole game, from 0 to 1.
 var volume := DEFAULT_VOLUME
+var uses_microphone := true
 var _path: String
 
 
@@ -30,6 +31,7 @@ func _init(path := PATH) -> void:
 		var color := int(file.get_value(OUTFIT_SECTION, "color", outfit.color))
 		outfit = Outfit.new(color, int(file.get_value(OUTFIT_SECTION, "skin", outfit.skin)))
 		volume = clampf(float(file.get_value(SOUND_SECTION, "volume", volume)), 0.0, 1.0)
+		uses_microphone = bool(file.get_value(SOUND_SECTION, "uses_microphone", true))
 
 
 func save() -> void:
@@ -39,6 +41,7 @@ func save() -> void:
 	file.set_value(OUTFIT_SECTION, "color", outfit.color)
 	file.set_value(OUTFIT_SECTION, "skin", outfit.skin)
 	file.set_value(SOUND_SECTION, "volume", volume)
+	file.set_value(SOUND_SECTION, "uses_microphone", uses_microphone)
 	file.save(_path)
 
 
