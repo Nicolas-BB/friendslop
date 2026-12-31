@@ -7,6 +7,9 @@ extends Node
 ## host, a bit on every tick. The host writes it down as it arrives, which is also when it
 ## sees that player move, so the voice matches the body. The finished clip takes the voices to
 ## everyone.
+##
+## The mouth moves with the voice, also for the others in the room (BC1-B): [RoomSync] tells
+## them about it, like the rest of the face.
 
 const VOICE_CHANNEL := 3
 ## More than this in a single message, in seconds, is not a voice.
@@ -40,8 +43,12 @@ func _physics_process(_delta: float) -> void:
 		microphone.close()
 	_icon.visible = microphone.is_open
 	if not microphone.is_open:
+		_player.face.voice = 0.0
 		return
 	var samples := microphone.read()
+	# The microphone gives nothing on some ticks, and the mouth stays as it was.
+	if not samples.is_empty():
+		_player.face.voice = Microphone.get_loudness(samples)
 	if multiplayer.is_server():
 		_recorder.add_voice(_player.id, samples, has_just_opened, 0)
 	else:
@@ -54,6 +61,7 @@ func _physics_process(_delta: float) -> void:
 
 func _stop() -> void:
 	microphone.close()
+	_player.face.voice = 0.0
 	_icon.visible = false
 	set_physics_process(false)
 

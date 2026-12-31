@@ -17,7 +17,7 @@ Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na
 
 ### Sua voz nos trechos
 
-Enquanto a filmadora grava, **o seu microfone grava junto**, e um **ícone vermelho** aparece no canto da tela. A voz vai só para quem está na sala, dentro do trecho, e some quando a sala fecha. Para desligar: **Esc** → **"Minha voz nos trechos"**. Não é conversa ao vivo.
+Enquanto a filmadora grava, **o seu microfone grava junto**, e um **ícone vermelho** aparece no canto da tela. A **boca do boneco** mexe com a sua voz. A voz vai só para quem está na sala, dentro do trecho, e some quando a sala fecha. Para desligar: **Esc** → **"Minha voz nos trechos"**. Não é conversa ao vivo.
 
 Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, confira no Windows: Configurações → Privacidade e segurança → **Microfone** → permitir para aplicativos da área de trabalho.
 

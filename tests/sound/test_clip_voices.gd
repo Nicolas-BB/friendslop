@@ -135,6 +135,65 @@ func test_what_is_heard_becomes_a_lighter_voice(
 	assert_between(loudest, 15500, 16400)
 
 
+func _get_mouth() -> Texture2D:
+	var mouth: MeshInstance3D = player.face.get_node("Mouth")
+	return (mouth.material_override as StandardMaterial3D).albedo_texture
+
+
+func _get_mouth_height() -> float:
+	return (player.face.get_node("Mouth") as Node3D).basis.get_scale().y
+
+
+func test_the_mouth_opens_more_with_a_louder_voice() -> void:
+	microphone.said = 0
+	recorder.press(true)
+	await ticks(20)
+	assert_eq(_get_mouth(), Face.MOUTH_CALM, "in silence")
+	microphone.said = 800
+	await ticks(20)
+	assert_eq(_get_mouth(), Face.MOUTH_TALK)
+	var quiet := _get_mouth_height()
+	microphone.said = 8000
+	await ticks(20)
+	assert_gt(_get_mouth_height(), quiet + 0.4)
+	recorder.press(true)
+	await ticks(30)
+	assert_eq(_get_mouth(), Face.MOUTH_CALM, "the microphone is off")
+
+
+func test_who_talks_keeps_the_eyes_of_the_mood() -> void:
+	microphone.said = 8000
+	recorder.press(true)
+	fall.fall()
+	await ticks(20)
+	assert_eq(_get_mouth(), Face.MOUTH_TALK)
+	var eye: MeshInstance3D = player.face.get_node("LeftEye")
+	assert_eq((eye.material_override as StandardMaterial3D).albedo_texture, Face.EYE_DIZZY)
+	recorder.press(true)
+
+
+func test_the_mouth_moves_in_the_clip_too() -> void:
+	microphone.said = 0
+	recorder.press(true)
+	await ticks(30)
+	microphone.said = 8000
+	await ticks(30)
+	recorder.press(true)
+	var key := Clip.get_key(player.face.get_node("Mouth"), room)
+	var track := recorder.clips[0].tracks[key]
+	assert_eq(track.drawings[20], Face.DRAWINGS.find(Face.MOUTH_CALM))
+	assert_eq(track.drawings[55], Face.DRAWINGS.find(Face.MOUTH_TALK))
+	assert_gt(track.transforms[55].basis.get_scale().y, 1.0)
+
+
+func test_loudness_goes_from_the_noise_of_the_room_to_a_shout() -> void:
+	assert_eq(Microphone.get_loudness(PackedByteArray()), 0.0)
+	assert_eq(Microphone.get_loudness(FakeMicrophone.make_samples(0, 200)), 0.0)
+	assert_eq(Microphone.get_loudness(FakeMicrophone.make_samples(150, 200)), 0.0)
+	assert_between(Microphone.get_loudness(FakeMicrophone.make_samples(1500, 200)), 0.4, 0.7)
+	assert_eq(Microphone.get_loudness(FakeMicrophone.make_samples(12000, 200)), 1.0)
+
+
 func test_the_menu_turns_the_voice_off_and_remembers() -> void:
 	var menu: PauseMenu = room.get_node("PauseMenu")
 	var kept := Session.settings
