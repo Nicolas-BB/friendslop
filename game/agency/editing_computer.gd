@@ -9,10 +9,18 @@ signal changed
 signal clip_chosen(scene: int, clip: Clip)
 ## The player of this PC changed the volume of a scene.
 signal volume_chosen(scene: int, volume: float)
+## The player of this PC recorded an effect, still with no id. It is only in the commercial
+## when the host puts it there.
+signal effect_recorded(effect: RecordedEffect)
+## The player of this PC moved an effect or changed its volume.
+signal effect_changed(effect: RecordedEffect)
+signal effect_erased(effect: RecordedEffect)
 ## The player of this PC wants to show the commercial to the whole room (CR2-A).
 signal premiere_asked
 
 const CAMCORDER_GROUP := &"camcorder"
+## Of recorded effects (EF4-A).
+const MAX_EFFECTS := 12
 const CLIENT := "Bubbly Beverages"
 const PRODUCT := "Refrigerante Bubbly"
 const BRAND := "Bubbly"
@@ -33,6 +41,7 @@ var chosen: Array[Clip] = [null, null, null]
 ## How loud the clip of each scene is, from 0 to 1 (SOM3-A). It belongs to the scene, so it
 ## stays when the clip is changed.
 var volumes: Array[float] = [1.0, 1.0, 1.0]
+var effects: Array[RecordedEffect] = []
 
 
 ## Every clip recorded by the camcorders of the agency.
@@ -69,6 +78,68 @@ func get_lengths() -> Array[float]:
 	for clip in chosen:
 		lengths.append(clip.get_length() if clip != null else 0.0)
 	return lengths
+
+
+## When a scene starts, in seconds of the commercial. After the last one it is the end.
+func get_scene_start(scene: int) -> float:
+	var lengths := get_lengths()
+	var start := 0.0
+	for i in scene:
+		start += lengths[i]
+	return start
+
+
+## The scene at [param time] of the commercial, or -1 when all of them are empty. Past the end
+## it is the last one.
+func find_scene(time: float) -> int:
+	var lengths := get_lengths()
+	var scene := -1
+	for i in lengths.size():
+		if lengths[i] <= 0.0:
+			continue
+		scene = i
+		if time < lengths[i]:
+			break
+		time -= lengths[i]
+	return scene
+
+
+## When [param effect] starts, in seconds of the commercial, or -1 while its scene is empty.
+## If the new clip of the scene is too short for it, it waits at the end (EF3-A).
+func get_moment(effect: RecordedEffect) -> float:
+	if chosen[effect.scene] == null:
+		return -1.0
+	var length := chosen[effect.scene].get_length()
+	return get_scene_start(effect.scene) + minf(effect.start, length)
+
+
+func move_effect(effect: RecordedEffect, time: float) -> void:
+	var scene := find_scene(time)
+	if scene < 0:
+		return
+	effect.scene = scene
+	effect.start = time - get_scene_start(scene)
+	changed.emit()
+	effect_changed.emit(effect)
+
+
+func choose_effect_volume(effect: RecordedEffect, volume: float) -> void:
+	effect.volume = volume
+	changed.emit()
+	effect_changed.emit(effect)
+
+
+func erase_effect(effect: RecordedEffect) -> void:
+	effects.erase(effect)
+	changed.emit()
+	effect_erased.emit(effect)
+
+
+func find_effect(id: int) -> RecordedEffect:
+	for effect in effects:
+		if effect.id == id:
+			return effect
+	return null
 
 
 func is_complete() -> bool:

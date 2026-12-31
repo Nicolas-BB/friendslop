@@ -7,8 +7,19 @@ extends Node
 ## to the host, who tells everyone. When two choose for the same scene, the last one to reach
 ## the host stays. These messages wait in the same line as the clips, so nobody hears about a
 ## clip that they do not have yet.
+##
+## A recorded effect goes to the host in small pieces, and from there to everyone, also to who
+## recorded it. Only then it is part of the commercial, with the same id on every PC.
 
 const NO_CLIP := 0
+
+## Not host: what still has to go to the host, one message per tick.
+var _uploads: Array[Callable] = []
+## Host only: the pieces of the effect that is arriving from each PC.
+var _incoming: Dictionary[int, PackedByteArray] = {}
+var _last_effect_id := 0
+## The other PCs only: the pieces of the effect that is arriving.
+var _pieces := PackedByteArray()
 
 @onready var _room_sync: RoomSync = owner.get_node("RoomSync")
 @onready var _camcorder_sync: CamcorderSync = owner.get_node("CamcorderSync")
@@ -19,12 +30,22 @@ const NO_CLIP := 0
 
 func _ready() -> void:
 	# After [CamcorderSync], which is above in the room and sends the clips first.
-	_room_sync.joined.connect(_tell_choices)
+	_room_sync.joined.connect(_on_joined)
+	multiplayer.peer_disconnected.connect(func(id: int) -> void: _incoming.erase(id))
+	multiplayer.server_disconnected.connect(set_physics_process.bind(false))
 	_recorder.clip_added.connect(_on_clips_changed)
 	_recorder.clip_erased.connect(_on_clips_changed)
 	_computer.clip_chosen.connect(_on_clip_chosen)
 	_computer.volume_chosen.connect(_on_volume_chosen)
+	_computer.effect_recorded.connect(_on_effect_recorded)
+	_computer.effect_changed.connect(_on_effect_changed)
+	_computer.effect_erased.connect(_on_effect_erased)
 	_computer.premiere_asked.connect(_on_premiere_asked)
+
+
+func _physics_process(_delta: float) -> void:
+	if not _uploads.is_empty():
+		_room_sync.send(RoomSync.HOST_ID, _uploads.pop_front(), true)
 
 
 func _on_clips_changed(_clip: Clip) -> void:
@@ -50,14 +71,142 @@ func _on_volume_chosen(scene: int, volume: float) -> void:
 		)
 
 
+func _on_effect_recorded(effect: RecordedEffect) -> void:
+	if multiplayer.is_server():
+		_add_effect(effect)
+		return
+	for start in range(0, effect.samples.size(), CamcorderSync.PIECE_SIZE):
+		var piece := effect.samples.slice(start, start + CamcorderSync.PIECE_SIZE)
+		var is_last := start + CamcorderSync.PIECE_SIZE >= effect.samples.size()
+		_uploads.append(
+			_hear_recording.rpc_id.bind(
+				RoomSync.HOST_ID, piece, is_last, effect.scene, effect.start
+			)
+		)
+
+
+func _on_effect_changed(effect: RecordedEffect) -> void:
+	if multiplayer.is_server():
+		_tell_everyone_the_effects()
+		return
+	var message := _hear_effect_change.rpc_id.bind(
+		RoomSync.HOST_ID, effect.id, effect.scene, effect.start, effect.volume
+	)
+	_room_sync.send(RoomSync.HOST_ID, message, true)
+
+
+func _on_effect_erased(effect: RecordedEffect) -> void:
+	if multiplayer.is_server():
+		_tell_everyone_the_effects()
+	else:
+		_room_sync.send(
+			RoomSync.HOST_ID, _hear_effect_erase.rpc_id.bind(RoomSync.HOST_ID, effect.id), true
+		)
+
+
 func _on_premiere_asked() -> void:
 	if multiplayer.is_server():
 		_start_premiere()
 	else:
-		_room_sync.send(RoomSync.HOST_ID, _hear_ask_premiere.rpc_id.bind(RoomSync.HOST_ID), true)
+		# After an effect that is still on the way.
+		_uploads.append(_hear_ask_premiere.rpc_id.bind(RoomSync.HOST_ID))
 
 
 #region Host
+
+
+func _on_joined(id: int) -> void:
+	_tell_choices(id)
+	for effect in _computer.effects:
+		_send_effect(id, effect)
+	_tell_effects(id)
+
+
+func _add_effect(effect: RecordedEffect) -> void:
+	if _computer.effects.size() >= EditingComputer.MAX_EFFECTS:
+		return
+	_last_effect_id += 1
+	effect.id = _last_effect_id
+	_computer.effects.append(effect)
+	_computer.changed.emit()
+	for id in _room_sync.remotes:
+		_send_effect(id, effect)
+		_tell_effects(id)
+
+
+## Only the sound. The rest comes with [method _tell_effects].
+func _send_effect(id: int, effect: RecordedEffect) -> void:
+	for start in range(0, effect.samples.size(), CamcorderSync.PIECE_SIZE):
+		var piece := effect.samples.slice(start, start + CamcorderSync.PIECE_SIZE)
+		var is_last := start + CamcorderSync.PIECE_SIZE >= effect.samples.size()
+		_camcorder_sync.post(id, _hear_effect_piece.rpc_id.bind(id, piece, is_last, effect.id))
+
+
+func _tell_everyone_the_effects() -> void:
+	for id in _room_sync.remotes:
+		_tell_effects(id)
+
+
+## Where every effect is. The ones that are not here were erased.
+func _tell_effects(id: int) -> void:
+	var notes := []
+	for effect in _computer.effects:
+		notes.append([effect.id, effect.scene, effect.start, effect.volume])
+	_camcorder_sync.post(id, _hear_effects.rpc_id.bind(id, notes))
+
+
+## Returns false when it makes no sense.
+func _place_effect(effect: RecordedEffect, scene: int, start: float) -> bool:
+	if scene < 0 or scene >= _computer.chosen.size() or not is_finite(start):
+		return false
+	effect.scene = scene
+	effect.start = clampf(start, 0.0, Recorder.MAX_CLIP_TIME)
+	return true
+
+
+@rpc("any_peer", "call_remote", "reliable", CamcorderSync.CLIPS_CHANNEL)
+func _hear_recording(piece: PackedByteArray, is_last: bool, scene: int, start: float) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not _room_sync.remotes.has(id):
+		return
+	var samples: PackedByteArray = _incoming.get(id, PackedByteArray())
+	# One that is too long stops growing here, and is refused at the end.
+	if samples.size() <= RecordedEffect.MAX_SIZE:
+		samples.append_array(piece.slice(0, CamcorderSync.PIECE_SIZE))
+	_incoming[id] = samples
+	if not is_last:
+		return
+	_incoming.erase(id)
+	var effect := RecordedEffect.new()
+	effect.samples = samples
+	if RecordedEffect.is_sound(samples) and _place_effect(effect, scene, start):
+		_add_effect(effect)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hear_effect_change(effect_id: int, scene: int, start: float, volume: float) -> void:
+	if not multiplayer.is_server():
+		return
+	if not _room_sync.remotes.has(multiplayer.get_remote_sender_id()):
+		return
+	var effect := _computer.find_effect(effect_id)
+	if effect != null and is_finite(volume) and _place_effect(effect, scene, start):
+		effect.volume = clampf(volume, 0.0, 1.0)
+		_computer.changed.emit()
+	_tell_everyone_the_effects()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hear_effect_erase(effect_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if not _room_sync.remotes.has(multiplayer.get_remote_sender_id()):
+		return
+	var effect := _computer.find_effect(effect_id)
+	if effect != null:
+		_computer.effects.erase(effect)
+		_computer.changed.emit()
+		_tell_everyone_the_effects()
 
 
 func _tell_everyone_the_choices() -> void:
@@ -128,6 +277,32 @@ func _hear_choices(ids: PackedInt32Array, volumes: PackedFloat32Array) -> void:
 		_computer.chosen[i] = _recorder.find_clip(ids[i])
 	for i in mini(volumes.size(), _computer.volumes.size()):
 		_computer.volumes[i] = volumes[i]
+	_computer.changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable", CamcorderSync.CLIPS_CHANNEL)
+func _hear_effect_piece(piece: PackedByteArray, is_last: bool, effect_id: int) -> void:
+	_pieces.append_array(piece)
+	if not is_last:
+		return
+	var effect := RecordedEffect.new()
+	effect.id = effect_id
+	effect.samples = _pieces
+	_pieces = PackedByteArray()
+	_computer.effects.append(effect)
+
+
+@rpc("authority", "call_remote", "reliable", CamcorderSync.CLIPS_CHANNEL)
+func _hear_effects(notes: Array) -> void:
+	var effects: Array[RecordedEffect] = []
+	for note: Array in notes:
+		var effect := _computer.find_effect(note[0])
+		if effect != null:
+			effect.scene = note[1]
+			effect.start = note[2]
+			effect.volume = note[3]
+			effects.append(effect)
+	_computer.effects = effects
 	_computer.changed.emit()
 
 

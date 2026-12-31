@@ -10,12 +10,18 @@ extends Node
 ##
 ## The mouth moves with the voice, also for the others in the room (BC1-B): [RoomSync] tells
 ## them about it, like the rest of the face.
+##
+## The microphone also records the effects of the [EditingScreen], one thing at a time. If the
+## camcorder starts in the middle of an effect, the clip only gets the voice after it.
 
 const VOICE_CHANNEL := 3
 ## More than this in a single message, in seconds, is not a voice.
 const MAX_PIECE_TIME := 1.0
 
 var microphone := Microphone.new()
+var is_recording_effect := false
+var _effect := PackedByteArray()
+var _effect_ticks := 0
 
 @onready var _room_sync: RoomSync = owner.get_node("RoomSync")
 @onready var _recorder: Recorder = (owner.get_node("Props/Camcorder") as Camcorder).recorder
@@ -33,7 +39,42 @@ func _exit_tree() -> void:
 	microphone.close()
 
 
+## Returns false when there is no microphone to use.
+func start_effect() -> bool:
+	microphone.close()
+	microphone.open()
+	is_recording_effect = microphone.is_open
+	_icon.visible = microphone.is_open
+	_player.face.voice = 0.0
+	_effect.clear()
+	_effect_ticks = 0
+	return is_recording_effect
+
+
+## Returns what was heard since [method start_effect].
+func finish_effect() -> PackedByteArray:
+	microphone.close()
+	is_recording_effect = false
+	_icon.visible = false
+	return _effect.slice(0, RecordedEffect.MAX_SIZE)
+
+
+func _hear_effect() -> void:
+	_effect_ticks += 1
+	var samples := microphone.read()
+	if _effect.is_empty() and not samples.is_empty():
+		# The microphone takes a moment to wake up, and without this silence everything would
+		# be heard that much too early.
+		var seconds := _effect_ticks / float(Engine.physics_ticks_per_second)
+		var whole := int(seconds * Microphone.RATE) * Microphone.BYTES_PER_SAMPLE
+		_effect.resize(maxi(whole - samples.size(), 0))
+	_effect.append_array(samples)
+
+
 func _physics_process(_delta: float) -> void:
+	if is_recording_effect:
+		_hear_effect()
+		return
 	var is_recording := _recorder.state == Recorder.State.RECORDING
 	var should_listen := is_recording and Session.settings.uses_microphone
 	var has_just_opened := should_listen and not microphone.is_open
@@ -61,6 +102,7 @@ func _physics_process(_delta: float) -> void:
 
 func _stop() -> void:
 	microphone.close()
+	is_recording_effect = false
 	_player.face.voice = 0.0
 	_icon.visible = false
 	set_physics_process(false)

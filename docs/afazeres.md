@@ -32,7 +32,7 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Voz gravada no trecho, pelo microfone (SOM1-B, SOM4-A, VZ1-A a VZ4-B)
 - [x] Boca do boneco mexendo com a voz (VZ5-B, BC1-B a BC3-A)
 - [x] Linha do tempo do comercial inteiro, com o volume de cada cena (SOM3-A, EF1-A)
-- [ ] Efeitos gravados na tela de edição, cada um com o próprio volume (SOM2-A, SOM3-A, EF2-A a EF5-A)
+- [x] Efeitos gravados na tela de edição, cada um com o próprio volume (SOM2-A, SOM3-A, EF2-A a EF5-A)
 
 ## Identidade visual
 
