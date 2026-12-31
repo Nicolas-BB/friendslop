@@ -43,6 +43,7 @@ var push_velocity := Vector3.ZERO
 ## What the other PC says about its player.
 var remote_on_floor := true
 var remote_drinks := false
+var remote_types := false
 ## Where the player looks. The head shows it, except during a fall, when it rolls freely.
 var look_rotation := Vector3.ZERO:
 	set(value):
@@ -59,6 +60,7 @@ var look_rotation := Vector3.ZERO:
 @onready var _viewer: ClipViewer = $ClipViewer
 @onready var _editing: EditingScreen = $EditingScreen
 @onready var _wardrobe: WardrobeScreen = $WardrobeScreen
+@onready var _desk_work: DeskWork = $DeskWork
 
 
 func _ready() -> void:
@@ -109,6 +111,11 @@ func is_pressing_drink() -> bool:
 	return can_act() and Input.is_action_pressed("drink") if is_local else remote_drinks
 
 
+## True with the hands on the desk of the computer.
+func is_typing() -> bool:
+	return _desk_work.is_typing() if is_local else remote_types
+
+
 ## Host only: pushes the props that a remote player walks into. Their PC only has copies
 ## of the props, which cannot be pushed.
 func push_ahead(delta: float) -> void:
@@ -135,7 +142,8 @@ func _physics_process(delta: float) -> void:
 	var acceleration := GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var speed := CARRY_SPEED if _grabber.get_held_body() != null else WALK_SPEED
-	horizontal = horizontal.move_toward(direction * speed, acceleration * delta)
+	var walk := direction * speed + _desk_work.step(delta)
+	horizontal = horizontal.move_toward(walk, acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	_shove.step()

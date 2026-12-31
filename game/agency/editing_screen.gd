@@ -140,6 +140,11 @@ func is_open() -> bool:
 	return mode != Mode.CLOSED
 
 
+## The computer the player is at, also while the commercial plays, or null.
+func get_computer_in_use() -> EditingComputer:
+	return _computer if mode == Mode.EDITING or _goes_back else null
+
+
 func open(computer: EditingComputer) -> void:
 	_show_window(computer)
 	_computer.forget_erased_clips()

@@ -115,6 +115,10 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | CR3-A | O `Esc` sai do comercial só na tela de quem apertou. |
 | CR4-A | Durante uma gravação, o botão de assistir fica bloqueado, com um aviso. |
 | CR5-B | Quem usa o computador aparece para os outros com as mãos no teclado. Vem num PR separado, depois do computador em rede. |
+| CR6-A | A versão 0.9.0 sai com o computador em rede, antes das mãos no teclado. |
+| MT1-A | O boneco digita sem parar enquanto a tela do computador está aberta, com uma mão de cada vez. |
+| MT2-A | Ao abrir o computador, o boneco desliza até a frente da mesa. Quem chega depois fica ao lado. |
+| MT3-A | Sem o teclado na mesa, o boneco digita na mesa vazia, e o computador continua funcionando. |
 | L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
 | L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
 | L3-A | Dois jogadores podem usar a mesma cor. |
