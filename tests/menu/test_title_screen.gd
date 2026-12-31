@@ -32,7 +32,7 @@ func _add_room(id: String, players: int, version: String) -> void:
 
 func test_goes_to_the_rooms_and_back() -> void:
 	assert_true(screen._start.visible)
-	screen._multiplayer_button.pressed.emit()
+	screen._play_button.pressed.emit()
 	assert_false(screen._start.visible)
 	assert_true(screen._rooms_page.visible)
 	assert_eq(screen._name_field.text, "Ana")
@@ -83,6 +83,53 @@ func test_remembers_the_name_and_the_address() -> void:
 	var again := PlayerSettings.new(PATH)
 	assert_eq(again.player_name, "Ana")
 	assert_eq(again.last_address, "10.0.0.7")
+
+
+func test_the_options_are_shown_and_remembered() -> void:
+	Session.settings.volume = 0.5
+	Session.settings.uses_microphone = false
+	screen._options_button.pressed.emit()
+	assert_true(screen._options_page.visible)
+	assert_false(screen._start.visible)
+	var box := screen._options
+	assert_eq(box._volume.value, 0.5)
+	assert_false(box._voice.button_pressed)
+	assert_false(box._fullscreen.button_pressed)
+	box._voice.button_pressed = true
+	box._fullscreen.button_pressed = true
+	var again := PlayerSettings.new(PATH)
+	assert_true(again.uses_microphone)
+	assert_true(again.is_fullscreen)
+	box._fullscreen.button_pressed = false
+	assert_false(PlayerSettings.new(PATH).is_fullscreen)
+	screen.show_start()
+	assert_false(screen._options_page.visible)
+
+
+func test_changes_clothes_without_a_room() -> void:
+	Session.settings.outfit = Outfit.new(0, 1)
+	screen._wardrobe_button.pressed.emit()
+	assert_true(screen._wardrobe.is_open())
+	(screen._wardrobe._options[&"hat"].get_child(2) as Button).pressed.emit()
+	await wait_physics_frames(2)
+	assert_eq(Session.settings.outfit.hat, 2)
+	assert_eq(PlayerSettings.new(PATH).outfit.hat, 2, "remembered")
+	screen._wardrobe.close()
+	assert_eq(Input.mouse_mode, Input.MOUSE_MODE_VISIBLE)
+	assert_false(get_viewport().disable_3d)
+	var head: Node = screen._lobby._dolls[0].get_node("Torso/HeadBall/Worn")
+	assert_eq(
+		head.get_child(head.get_child_count() - 1).scene_file_path,
+		(Outfit.PIECES[&"hat"][2] as PackedScene).resource_path,
+		"the doll of the menu wears it too"
+	)
+
+
+func test_the_player_and_three_friends_are_in_the_lobby() -> void:
+	assert_eq(screen._lobby._dolls.size(), 4)
+	for doll in screen._lobby._dolls:
+		assert_false(doll.is_in_group(Clip.RECORDED_GROUP))
+	assert_not_null(screen._lobby.get_viewport().get_camera_3d())
 
 
 func test_cleans_the_names() -> void:

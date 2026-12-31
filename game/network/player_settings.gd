@@ -2,7 +2,7 @@ class_name PlayerSettings
 extends RefCounted
 ## What the game remembers on this PC from one day to the next (U4-A): the name of the
 ## player, the last address typed, the outfit, which starts at random (L7-A), the volume
-## (SJ4-A), and whether the voice goes in the clips (VZ3-B).
+## (SJ4-A), whether the voice goes in the clips (VZ3-B), and the full screen (ME5-A).
 
 const PATH := "user://settings.cfg"
 const DEFAULT_NAME := "Jogador"
@@ -10,6 +10,7 @@ const MAX_NAME_LENGTH := 16
 const SECTION := "multiplayer"
 const OUTFIT_SECTION := "outfit"
 const SOUND_SECTION := "sound"
+const SCREEN_SECTION := "screen"
 const DEFAULT_VOLUME := 0.8
 const MASTER_BUS := 0
 
@@ -19,6 +20,7 @@ var outfit := Outfit.make_random()
 ## Of the whole game, from 0 to 1.
 var volume := DEFAULT_VOLUME
 var uses_microphone := true
+var is_fullscreen := false
 var _path: String
 
 
@@ -33,6 +35,7 @@ func _init(path := PATH) -> void:
 			outfit = outfit.change(choice, value)
 		volume = clampf(float(file.get_value(SOUND_SECTION, "volume", volume)), 0.0, 1.0)
 		uses_microphone = bool(file.get_value(SOUND_SECTION, "uses_microphone", true))
+		is_fullscreen = bool(file.get_value(SCREEN_SECTION, "is_fullscreen", false))
 
 
 func save() -> void:
@@ -43,12 +46,26 @@ func save() -> void:
 		file.set_value(OUTFIT_SECTION, choice, outfit.get(choice))
 	file.set_value(SOUND_SECTION, "volume", volume)
 	file.set_value(SOUND_SECTION, "uses_microphone", uses_microphone)
+	file.set_value(SCREEN_SECTION, "is_fullscreen", is_fullscreen)
 	file.save(_path)
 
 
 func apply_volume() -> void:
 	AudioServer.set_bus_mute(MASTER_BUS, is_zero_approx(volume))
 	AudioServer.set_bus_volume_linear(MASTER_BUS, volume)
+
+
+## Leaves the window alone when it is already right, or it would lose its size.
+func apply_fullscreen() -> void:
+	var is_now := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if is_fullscreen != is_now:
+		DisplayServer.window_set_mode(
+			(
+				DisplayServer.WINDOW_MODE_FULLSCREEN
+				if is_fullscreen
+				else DisplayServer.WINDOW_MODE_WINDOWED
+			)
+		)
 
 
 ## A name that fits on the screen. The ones that come from other PCs go through here too.

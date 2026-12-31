@@ -20,6 +20,11 @@ var camcorder: Camcorder
 var recorder: Recorder
 
 
+func before_all() -> void:
+	# The panel of GUT covers the middle of the screen and would take the clicks.
+	(get_tree().root.find_child("GutScene", true, false) as CanvasItem).hide()
+
+
 func before_each() -> void:
 	# With no window the screen has 64 pixels, and the buttons would be on top of each other.
 	get_tree().root.size = SCREEN_SIZE

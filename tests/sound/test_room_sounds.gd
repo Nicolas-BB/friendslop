@@ -166,7 +166,7 @@ func test_the_volume_changes_and_is_remembered() -> void:
 	var menu: PauseMenu = room.get_node("PauseMenu")
 	menu.open()
 	await ticks(2)
-	await click(menu.get_node("Back/Center/Buttons/Volume/Bar"))
+	await click(menu._options._volume)
 	var volume := Session.settings.volume
 	assert_almost_eq(volume, 0.5, 0.051)
 	assert_almost_eq(AudioServer.get_bus_volume_linear(0), volume, 0.01)

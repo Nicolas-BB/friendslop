@@ -8,12 +8,16 @@
 
 ### Jogar com amigos
 
-- **Quem cria:** Multiplayer → **Criar sala**. O IP aparece no menu do **Esc**.
-- **Quem entra:** Multiplayer → clicar na sala da lista. Se ela não aparecer, digite o IP de quem criou.
+- **Quem cria:** **Jogar** → **Criar sala**. O IP aparece no menu do **Esc**.
+- **Quem entra:** **Jogar** → clicar na sala da lista. Se ela não aparecer, digite o IP de quem criou.
 
 Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**. Se ninguém conseguir entrar, confira se a rede do Windows está como **"Privada"**.
 
 Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na própria tela. Quando alguém aperta **"Assistir ao comercial"**, ele abre para a sala inteira.
+
+### Roupa e tela cheia
+
+A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência. A **tela cheia** fica em **Opções** e no menu do **Esc**.
 
 ### Portas
 
@@ -49,4 +53,4 @@ Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, c
 | Usar o computador ou o guarda-roupa | E perto dele |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
-| Menu, volume e microfone | Esc |
+| Menu, volume, microfone e tela cheia | Esc |

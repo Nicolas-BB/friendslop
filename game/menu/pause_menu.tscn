@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/menu/pause_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/menu/options_box.tscn" id="options"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/quit.svg" id="quit"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 visible = false
@@ -11,7 +15,8 @@ script = ExtResource("script")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.06, 0.05, 0.09, 0.7)
+theme = ExtResource("theme")
+color = Color(0.03, 0.03, 0.05, 0.6)
 
 [node name="Center" type="CenterContainer" parent="Back"]
 layout_mode = 1
@@ -19,51 +24,43 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Buttons" type="VBoxContainer" parent="Back/Center"]
+[node name="Panel" type="PanelContainer" parent="Back/Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
 
-[node name="Continue" type="Button" parent="Back/Center/Buttons"]
-custom_minimum_size = Vector2(280, 56)
+[node name="Buttons" type="VBoxContainer" parent="Back/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Back/Center/Panel/Buttons"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Menu"
+horizontal_alignment = 1
+
+[node name="Continue" type="Button" parent="Back/Center/Panel/Buttons"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"MainButton"
+theme_override_constants/icon_max_width = 24
 theme_override_font_sizes/font_size = 22
 text = "Continuar"
+icon = ExtResource("play")
 
-[node name="Volume" type="HBoxContainer" parent="Back/Center/Buttons"]
+[node name="Options" parent="Back/Center/Panel/Buttons" instance=ExtResource("options")]
 layout_mode = 2
-theme_override_constants/separation = 14
 
-[node name="Label" type="Label" parent="Back/Center/Buttons/Volume"]
+[node name="Leave" type="Button" parent="Back/Center/Panel/Buttons"]
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 22
 theme_override_font_sizes/font_size = 20
-text = "Volume"
-
-[node name="Bar" type="HSlider" parent="Back/Center/Buttons/Volume"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-max_value = 1.0
-step = 0.05
-scrollable = false
-
-[node name="Voice" type="CheckButton" parent="Back/Center/Buttons"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 20
-text = "Minha voz nos trechos"
-
-[node name="Leave" type="Button" parent="Back/Center/Buttons"]
-custom_minimum_size = Vector2(280, 56)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 22
 text = "Sair da sala"
+icon = ExtResource("quit")
 
-[node name="Address" type="Label" parent="Back/Center/Buttons"]
+[node name="Address" type="Label" parent="Back/Center/Panel/Buttons"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MutedLabel"
 horizontal_alignment = 1

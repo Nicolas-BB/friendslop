@@ -2,7 +2,7 @@ class_name PlayerList
 extends CanvasLayer
 ## The names of who is in the room, while the key is held (S5). They show nowhere else (S3).
 
-@onready var _text: Label = $Panel/Margin/Names
+@onready var _text: Label = $Panel/Names
 @onready var _sync: RoomSync = owner.get_node("RoomSync")
 @onready var _player: Player = owner.get_node("Player")
 

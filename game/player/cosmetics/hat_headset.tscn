@@ -43,6 +43,7 @@ rings = 6
 
 [node name="MainBand" type="MeshInstance3D" parent="."]
 mesh = SubResource("band_mesh")
+metadata/bald_scale = Vector3(0.93, 0.81, 1)
 
 [node name="MainCupA" type="MeshInstance3D" parent="."]
 position = Vector3(0.415, 0, 0)

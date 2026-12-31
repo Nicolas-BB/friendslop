@@ -215,6 +215,13 @@ const PIECE_MAIN := "Main"
 const OWN_COLOR := &"own_color"
 ## A thick top says with this how much deeper the bags and the chains get, to go around it.
 const THICKNESS := &"thickness"
+## A low hair says with this how much it lifts the hats that sit on it, from 0 to 1. Without it,
+## the hair lifts them all the way.
+const HEIGHT := &"height"
+## The hats are made for the highest hair. Their parts say with these where they go and which
+## size they have on a head with no hair, or they would float.
+const BALD_POSITION := &"bald_position"
+const BALD_SCALE := &"bald_scale"
 ## The part of a top that goes on each arm, made around the shoulder.
 const SLEEVE := "Sleeve"
 const ARMS: Array[String] = ["Torso/LeftArm", "Torso/RightArm"]
@@ -310,6 +317,7 @@ func dress(body: Node3D) -> void:
 	var on_head := _replace_worn(body.get_node(HEAD))
 	on_head.position = ball.position
 	var on_torso := _replace_worn(body.get_node(TORSO))
+	var hair_height := 0.0
 	for kind in PIECES:
 		if PIECES[kind][get(kind)] == null:
 			continue
@@ -321,6 +329,11 @@ func dress(body: Node3D) -> void:
 			continue
 		var piece := _make_piece(kind)
 		_set_layers(piece, ball.layers)
+		# The hair comes before the hat.
+		if kind == &"hair":
+			hair_height = piece.get_meta(HEIGHT, 1.0)
+		elif kind == &"hat":
+			_fit_hat(piece, hair_height)
 		if kind == &"bottom":
 			for leg in LEGS:
 				_replace_worn(body.get_node(leg)).add_child(_take_part(piece, leg))
@@ -391,6 +404,19 @@ static func _make_material(albedo: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = albedo
 	return material
+
+
+## Brings the parts of [param piece] closer to the head, the lower the hair the more. The hats
+## that cover the hair press it down, so any hair is the same for them.
+func _fit_hat(piece: Node3D, hair_height: float) -> void:
+	var height := hair_height if hat in HATS_ON_HAIR else ceilf(hair_height)
+	var parts: Array[Node] = piece.find_children("*", "Node3D")
+	parts.append(piece)
+	for part: Node3D in parts:
+		if part.has_meta(BALD_POSITION):
+			part.position = (part.get_meta(BALD_POSITION) as Vector3).lerp(part.position, height)
+		if part.has_meta(BALD_SCALE):
+			part.scale = (part.get_meta(BALD_SCALE) as Vector3).lerp(part.scale, height)
 
 
 func _set_layers(piece: Node3D, layers: int) -> void:

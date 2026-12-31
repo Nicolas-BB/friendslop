@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/menu/player_list.gd" id="script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
 
 [node name="PlayerList" type="CanvasLayer"]
 visible = false
@@ -14,14 +15,9 @@ anchor_right = 0.5
 offset_top = 70.0
 offset_bottom = 70.0
 grow_horizontal = 2
+theme = ExtResource("theme")
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Names" type="Label" parent="Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 14
-
-[node name="Names" type="Label" parent="Panel/Margin"]
-layout_mode = 2
+theme_override_constants/line_spacing = 8
 theme_override_font_sizes/font_size = 20

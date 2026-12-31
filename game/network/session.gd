@@ -28,6 +28,7 @@ var _message := ""
 
 func _ready() -> void:
 	settings.apply_volume()
+	settings.apply_fullscreen()
 	var api := multiplayer as SceneMultiplayer
 	api.auth_callback = _on_version_received
 	api.peer_authenticating.connect(_on_peer_authenticating)

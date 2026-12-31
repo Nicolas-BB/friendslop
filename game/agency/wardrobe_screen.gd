@@ -2,13 +2,16 @@ class_name WardrobeScreen
 extends CanvasLayer
 ## The window of the [Wardrobe] (L6-A): the body of the player, which turns when they drag the
 ## mouse (L9), and a tab for each part of the looks (CS1-A). Each click is worn at once, so the
-## others see it too.
+## others see it too. In the main menu there is no player yet, and it changes only what the game
+## remembers (ME4-A).
 
-const BODY := preload("res://game/player/body.tscn")
+signal closed
+
 ## In radians for each pixel of the drag.
 const TURN_SPEED := 0.01
 const SWATCH_SIZE := Vector2(35.0, 40.0)
 const SWATCH_BORDER := 4
+const SWATCH_EDGE := 2
 const SWATCH_COLUMNS := 10
 const SWATCH_GAP := 5
 const PIECE_SIZE := Vector2(128.0, 40.0)
@@ -20,9 +23,9 @@ const TAB_SIZE := Vector2(76.0, 38.0)
 const GAP := 8
 ## Marks the choice (H4).
 const CHECK := preload("res://game/agency/check.svg")
-const CHOSEN_COLOR := Color(0.07, 0.56, 0.4)
-const BUTTON_COLOR := Color(0.97, 0.95, 0.98)
-const TEXT_COLOR := Color(0.35, 0.3, 0.42)
+const CHOSEN_COLOR := Color(0.024, 0.718, 0.478)
+## Around the colors that are not chosen, or the black one would vanish in the panel.
+const EDGE_COLOR := Color(0.33, 0.33, 0.4)
 ## In the order of the tabs. The names of the pieces are in the order of [constant
 ## Outfit.PIECES], and a tab with no pieces has only colors.
 const TABS: Array[Dictionary] = [
@@ -171,8 +174,9 @@ var _piece_colors: Dictionary[StringName, Control] = {}
 @onready var _tabs: GridContainer = $Window/Panel/Choices/Tabs
 @onready var _pages: Control = $Window/Panel/Choices/Pages
 @onready var _viewport: SubViewport = $Window/Screen/Viewport
-@onready var _player: Player = owner
-@onready var _grabber: Grabber = owner.get_node("%Grabber")
+## Both are null in the main menu.
+@onready var _player := owner as Player
+@onready var _grabber: Grabber = owner.get_node_or_null("%Grabber")
 
 
 func _ready() -> void:
@@ -196,7 +200,7 @@ func _process(_delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Someone knocked the player down.
-	if is_open() and not _player.is_standing():
+	if is_open() and _player != null and not _player.is_standing():
 		close()
 
 
@@ -221,11 +225,14 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	_doll = _make_doll()
+	_doll = Doll.make()
+	# Starts facing the camera.
+	_doll.rotation.y = PI
 	_viewport.add_child(_doll)
 	_show_outfit()
-	# The window takes the mouse, so the player would never let go.
-	_grabber.release()
+	if _grabber != null:
+		# The window takes the mouse, so the player would never let go.
+		_grabber.release()
 	_window.visible = true
 	get_viewport().disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -238,7 +245,9 @@ func close() -> void:
 	_window.visible = false
 	get_viewport().disable_3d = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if _player != null:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	closed.emit()
 
 
 ## The front of the body follows the mouse. The panel keeps the clicks on it, so a drag that
@@ -251,37 +260,31 @@ func _turn_doll(event: InputEvent) -> void:
 
 ## The choice stays for the next time the game opens (L7-A).
 func _wear(choice: StringName, value: int) -> void:
-	_player.wear(_player.outfit.change(choice, value))
-	_show_outfit()
-	Session.settings.outfit = _player.outfit
+	var outfit := _get_outfit().change(choice, value)
+	if _player != null:
+		_player.wear(outfit)
+	Session.settings.outfit = outfit
 	Session.settings.save()
+	_show_outfit()
+
+
+func _get_outfit() -> Outfit:
+	return _player.outfit if _player != null else Session.settings.outfit
 
 
 func _show_outfit() -> void:
-	_player.outfit.dress(_doll)
+	var outfit := _get_outfit()
+	outfit.dress(_doll)
 	for choice in _options:
-		var chosen: int = _player.outfit.get(choice)
+		var chosen: int = outfit.get(choice)
 		(_options[choice].get_child(chosen) as Button).button_pressed = true
 	for piece in _piece_colors:
-		_piece_colors[piece].visible = _player.outfit.has_color(piece)
+		_piece_colors[piece].visible = outfit.has_color(piece)
 
 
 func _open_tab(tab: int) -> void:
 	for i in _pages.get_child_count():
 		(_pages.get_child(i) as Control).visible = i == tab
-
-
-## The body with nothing that makes it move, and out of what the camcorders record.
-func _make_doll() -> Node3D:
-	var doll: Node3D = BODY.instantiate()
-	doll.set_script(null)
-	doll.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	doll.remove_from_group(Clip.RECORDED_GROUP)
-	for part in doll.find_children("*"):
-		part.remove_from_group(Clip.RECORDED_GROUP)
-	# Starts facing the camera.
-	doll.rotation.y = PI
-	return doll
 
 
 func _make_page(tab: Dictionary) -> Control:
@@ -328,18 +331,14 @@ func _make_options(choice: StringName, columns: int, gap: int) -> GridContainer:
 
 
 func _make_text_button(text: String, size: Vector2, group: ButtonGroup) -> Button:
-	var button := _make_button(size, BUTTON_COLOR, CHOSEN_COLOR, group)
+	var button := _make_button(size, group)
 	button.text = text
-	button.add_theme_font_size_override("font_size", 16)
-	for state: String in ["font_color", "font_hover_color"]:
-		button.add_theme_color_override(state, TEXT_COLOR)
-	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color.WHITE)
+	button.theme_type_variation = &"ChoiceButton"
 	return button
 
 
 func _make_swatch(color: Color, group: ButtonGroup) -> Button:
-	var button := _make_button(SWATCH_SIZE, color, color, group)
+	var button := _make_button(SWATCH_SIZE, group)
 	button.icon = CHECK
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -348,33 +347,30 @@ func _make_swatch(color: Color, group: ButtonGroup) -> Button:
 		button.add_theme_color_override(
 			"icon_%s_color" % state, Color.WHITE if "pressed" in state else Color.TRANSPARENT
 		)
-	return button
-
-
-## Only one of each [param group] stays pressed.
-func _make_button(size: Vector2, color: Color, chosen: Color, group: ButtonGroup) -> Button:
-	var button := Button.new()
-	button.custom_minimum_size = size
-	button.focus_mode = Control.FOCUS_NONE
-	button.toggle_mode = true
-	button.button_group = group
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var is_chosen := state.contains("pressed")
+		var is_chosen := "pressed" in state
 		var style := StyleBoxFlat.new()
-		style.bg_color = chosen if is_chosen else color
-		if state == "hover":
-			style.bg_color = color.lerp(CHOSEN_COLOR, 0.15)
-		style.border_color = CHOSEN_COLOR
-		style.set_border_width_all(SWATCH_BORDER if is_chosen else 0)
+		style.bg_color = color
+		style.border_color = EDGE_COLOR if state == "normal" else CHOSEN_COLOR
+		style.set_border_width_all(SWATCH_BORDER if is_chosen else SWATCH_EDGE)
 		style.set_corner_radius_all(12)
 		style.set_content_margin_all(0.0)
 		button.add_theme_stylebox_override(state, style)
 	return button
 
 
+## Only one of each [param group] stays pressed.
+func _make_button(size: Vector2, group: ButtonGroup) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = size
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	button.button_group = group
+	return button
+
+
 ## True with the wardrobe in the middle of the screen. With the camcorder in the hands, the
 ## same key records.
 func _is_aiming() -> bool:
-	if not _player.can_act() or _grabber.held is Camcorder:
+	if _player == null or not _player.can_act() or _grabber.held is Camcorder:
 		return false
 	return _grabber.get_collider() is Wardrobe

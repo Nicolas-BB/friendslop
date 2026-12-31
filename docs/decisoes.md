@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA e as UI, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI e as ME, de 2026-12-31.
 
 ## Base do jogo
 
@@ -166,12 +166,19 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | CA5-A | São dois PRs: primeiro a aba e os 13 tênis, depois as botas, o chinelo, o xadrez sem cadarço, o tamanco e o tênis de corrida. |
 | CA6-A | O chinelo mostra uma meia branca. |
 | UI1-A | Os calçados vêm antes dos menus, e a 0.15.0 sai com tudo. |
-| UI2-A | Os menus vêm em dois PRs: primeiro o tema, o menu inicial, o menu do `Esc` e a lista de jogadores, depois o guarda-roupa, a edição e os trechos. |
+| UI2-A | Os menus vêm em dois PRs: primeiro o tema, o menu inicial, o menu do `Esc` e a lista de jogadores, depois a edição e os trechos. O guarda-roupa passou para o primeiro, a pedido do usuário. |
 | UI3-A | Só entra nos menus o que funciona. XP, nível, moedas, corações e loja ficam de fora. |
 | UI4-A | O fundo do menu inicial é o saguão em 3D, parecido com a imagem de referência. |
 | UI5-A | A letra continua a mesma. |
 | UI6-A | O guarda-roupa ganha painel escuro, e o cenário lilás continua atrás do boneco. |
 | UI7 | Onde o jogo parecer travado, entra uma tela de carregamento. |
+| ME1-B | O jogo se chama "PostIt", mesmo com o risco de "Post-it" ser marca da 3M. |
+| ME2-A | "RD" continua como o logo da agência. As duas barras da imagem de referência não são usadas. |
+| ME3-A | "Jogar" abre a tela que se chamava "Multiplayer", com "Criar sala" e a lista de salas. Muda os textos da S1-A e da U1-A. |
+| ME4-A | "Personalizar" abre a mesma tela do guarda-roupa, sem precisar de uma sala. |
+| ME5-A | "Opções" tem o volume, a voz nos trechos e a tela cheia. |
+| ME6-A | No menu inicial aparecem quatro bonecos: o do jogador, com a roupa escolhida, e três sorteados. As poses são simples, porque as mãos não têm dedos. |
+| ME7-A | A tela de carregamento aparece ao abrir o jogo e ao entrar na sala, com o logo e uma barra verde, e some assim que tudo carrega. |
 
 ## Identidade visual
 
@@ -188,7 +195,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 | H1-A | As caixas de cantos redondos são desenhadas por um código do próprio jogo. |
 | H2-A | O logo aparece completo em lugares grandes e só com as letras "RD" em objetos pequenos. |
 | H3-A | O boneco muda num PR só dele, depois do guarda-roupa. O rosto é um desenho em 2D, com várias expressões, que reage ao que acontece: olha para quem está perto, se assusta com um impacto e fica com um X nos olhos enquanto está caído, entre outras. |
-| H4 | O guarda-roupa é lilás, com portas sempre abertas, espelho sem reflexo de verdade, luz quente e a placa "VISUAL". As roupas dentro são enfeite. A tela tem um painel claro, a escolha marcada em verde e o boneco num pedestal. |
+| H4 | O guarda-roupa é lilás, com portas sempre abertas, espelho sem reflexo de verdade, luz quente e a placa "VISUAL". As roupas dentro são enfeite. A tela tem a escolha marcada em verde e o boneco num pedestal. O painel claro do começo deu lugar ao escuro (UI6-A). |
 | H5-A | O guia de estilo fica no repositório, sem os links das imagens. |
 | I2-A | Olhos, sobrancelhas e boca são desenhos separados sobre a cabeça: os olhos se movem, e as peças se combinam em várias expressões. |
 | I3 | As primeiras expressões: calmo, piscando de vez em quando; olhos que acompanham a pessoa mais próxima, a até 4 m e à frente; susto por 1 segundo, com impacto ou esbarrão forte; pânico ao cair de alto; X nos olhos enquanto está caído; esforço com caixa pesada; olhos fechados ao beber. |
