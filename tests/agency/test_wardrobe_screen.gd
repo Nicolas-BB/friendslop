@@ -164,6 +164,41 @@ func test_picks_a_bottom_and_its_color() -> void:
 	assert_eq([again.bottom, again.bottom_color], [5, 3])
 
 
+## A real drag of 100 pixels to the right.
+func _drag_from(at: Vector2) -> void:
+	for step in 12:
+		var event: InputEventMouse
+		if step in [0, 11]:
+			event = InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = step == 0
+		else:
+			at.x += 10.0
+			event = InputEventMouseMotion.new()
+			event.relative = Vector2(10.0, 0.0)
+			event.button_mask = MOUSE_BUTTON_MASK_LEFT
+		event.position = at
+		event.global_position = at
+		get_tree().root.push_input(event)
+	await ticks(2)
+
+
+func test_the_body_only_turns_with_a_drag() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	var front := screen._doll.basis
+	await ticks(30)
+	assert_eq(screen._doll.basis, front, "it stays still")
+	var panel: Control = screen.get_node("Window/Panel")
+	await _drag_from(panel.global_position + Vector2(40.0, 30.0))
+	assert_eq(screen._doll.basis, front, "the panel does not turn it")
+	await _drag_from(Vector2(100.0, 200.0))
+	var turned := front.rotated(Vector3.UP, 100.0 * WardrobeScreen.TURN_SPEED)
+	assert_true(screen._doll.basis.is_equal_approx(turned), "the front follows the mouse")
+	await _click_option(&"color", 3)
+	assert_true(screen._doll.basis.is_equal_approx(turned), "it stays there with other clothes")
+
+
 func test_the_window_has_every_option() -> void:
 	for choice in Outfit.CHOICES:
 		assert_eq(screen._options[choice].get_child_count(), Outfit.count(choice), choice)

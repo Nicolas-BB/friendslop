@@ -1,12 +1,12 @@
 class_name WardrobeScreen
 extends CanvasLayer
-## The window of the [Wardrobe] (L6-A): the body of the player turns around while they pick
-## the looks, with a tab for each part (CS1-A). Each click is worn at once, so the others see
-## it too.
+## The window of the [Wardrobe] (L6-A): the body of the player, which turns when they drag the
+## mouse (L9), and a tab for each part of the looks (CS1-A). Each click is worn at once, so the
+## others see it too.
 
 const BODY := preload("res://game/player/body.tscn")
-## In radians per second.
-const TURN_SPEED := 0.8
+## In radians for each pixel of the drag.
+const TURN_SPEED := 0.01
 const SWATCH_SIZE := Vector2(35.0, 40.0)
 const SWATCH_BORDER := 4
 const SWATCH_COLUMNS := 10
@@ -150,14 +150,13 @@ func _ready() -> void:
 	(_tabs.get_child(0) as Button).button_pressed = true
 	_open_tab(0)
 	$Window/Panel/Choices/Done.pressed.connect(close)
+	_window.gui_input.connect(_turn_doll)
 	_window.visible = false
 	_hint.visible = false
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	_hint.visible = not is_open() and _is_aiming()
-	if is_open():
-		_doll.rotate_y(TURN_SPEED * delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -205,6 +204,14 @@ func close() -> void:
 	get_viewport().disable_3d = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## The front of the body follows the mouse. The panel keeps the clicks on it, so a drag that
+## starts there never gets here.
+func _turn_doll(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if is_open() and motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_doll.rotate_y(motion.relative.x * TURN_SPEED)
 
 
 ## The choice stays for the next time the game opens (L7-A).
