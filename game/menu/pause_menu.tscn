@@ -48,6 +48,13 @@ max_value = 1.0
 step = 0.05
 scrollable = false
 
+[node name="Voice" type="CheckButton" parent="Back/Center/Buttons"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Minha voz nos trechos"
+
 [node name="Leave" type="Button" parent="Back/Center/Buttons"]
 custom_minimum_size = Vector2(280, 56)
 layout_mode = 2

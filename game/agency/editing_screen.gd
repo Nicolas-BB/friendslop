@@ -317,6 +317,8 @@ func _show_clip(clip: Clip) -> void:
 
 func _set_paused(is_paused: bool) -> void:
 	_is_paused = is_paused
+	if is_paused:
+		_stage.stop_voices()
 	_pause_button.icon = PLAY_ICON if is_paused else PAUSE_ICON
 
 

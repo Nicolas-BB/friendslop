@@ -119,6 +119,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | MT1-A | O boneco digita sem parar enquanto a tela do computador está aberta, com uma mão de cada vez. |
 | MT2-A | Ao abrir o computador, o boneco desliza até a frente da mesa. Quem chega depois fica ao lado. |
 | MT3-A | Sem o teclado na mesa, o boneco digita na mesa vazia, e o computador continua funcionando. |
+| MT4-B | A versão 0.10.0 sai com a voz nos trechos, e não logo depois das mãos no teclado. |
 | L1-B | O visual, por enquanto, é a cor da roupa e o tom de pele. |
 | L2 | O visual é escolhido dentro da sala, num guarda-roupa que fica no lobby. |
 | L3-A | Dois jogadores podem usar a mesma cor. |
@@ -173,8 +174,13 @@ O trecho passa a ter som, e na tela de edição dá para gravar efeitos por cima
 | SOM1-B | O som do trecho tem a voz de quem joga e os sons do jogo. |
 | SOM2-A | Na tela de edição, cada som gravado vira um bloco solto, que é arrastado na linha do tempo. |
 | SOM3-A | Cada cena e cada efeito têm o próprio volume. |
-| SOM4-A | O microfone só fica ligado enquanto se grava, com um aviso na tela. O som não sai do PC. |
+| SOM4-A | O microfone só fica ligado enquanto se grava, com um aviso na tela. O som não sai do PC (corrigido pela VZ1-A). |
 | SOM5-A | O som vem antes da sala da agência, em três PRs: sons do jogo, voz no trecho e efeitos na tela de edição. |
+| VZ1-A | A voz vai dentro do trecho, só para quem está na sala, até para quem entra depois. Ela não fica salva no disco. |
+| VZ2-A | O trecho tem a voz de todos na sala. Cada uma sai do boneco de quem falou, e quem está longe da filmadora soa mais baixo. |
+| VZ3-B | O microfone começa ligado, e cada um desliga no menu do `Esc`. O jogo lembra a escolha. |
+| VZ4-B | Enquanto o microfone grava, aparece só um ícone vermelho, sem texto. |
+| VZ5-B | A boca do boneco vai mexer com a voz, num PR logo depois. |
 | SJ1-A | Os sons do jogo vêm do Freesound, só com licença CC0. A lista está em [sons.md](sons.md). |
 | SJ2-A | Primeiro o essencial: o boneco, as batidas dos objetos por força e por material, e as ações (arremessar, beber e o bipe da filmadora). |
 | SJ3-A | O volume muda com a distância e a direção. No trecho, quem ouve é a filmadora. |
