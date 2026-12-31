@@ -23,6 +23,7 @@ func _ready() -> void:
 	_recorder.clip_added.connect(_on_clips_changed)
 	_recorder.clip_erased.connect(_on_clips_changed)
 	_computer.clip_chosen.connect(_on_clip_chosen)
+	_computer.volume_chosen.connect(_on_volume_chosen)
 	_computer.premiere_asked.connect(_on_premiere_asked)
 
 
@@ -37,6 +38,15 @@ func _on_clip_chosen(scene: int, clip: Clip) -> void:
 	else:
 		_room_sync.send(
 			RoomSync.HOST_ID, _hear_choice.rpc_id.bind(RoomSync.HOST_ID, scene, clip.id), true
+		)
+
+
+func _on_volume_chosen(scene: int, volume: float) -> void:
+	if multiplayer.is_server():
+		_tell_everyone_the_choices()
+	else:
+		_room_sync.send(
+			RoomSync.HOST_ID, _hear_volume.rpc_id.bind(RoomSync.HOST_ID, scene, volume), true
 		)
 
 
@@ -56,7 +66,9 @@ func _tell_everyone_the_choices() -> void:
 
 
 func _tell_choices(id: int) -> void:
-	_camcorder_sync.post(id, _hear_choices.rpc_id.bind(id, _get_ids()))
+	_camcorder_sync.post(
+		id, _hear_choices.rpc_id.bind(id, _get_ids(), PackedFloat32Array(_computer.volumes))
+	)
 
 
 func _get_ids() -> PackedInt32Array:
@@ -70,8 +82,9 @@ func _start_premiere() -> void:
 	# Things may have changed while the message was on the way.
 	if not _computer.can_play():
 		return
+	var volumes := PackedFloat32Array(_computer.volumes)
 	for id in _room_sync.remotes:
-		_camcorder_sync.post(id, _hear_premiere.rpc_id.bind(id, _get_ids()))
+		_camcorder_sync.post(id, _hear_premiere.rpc_id.bind(id, _get_ids(), volumes))
 	_screen.play_for_all(_computer)
 
 
@@ -89,6 +102,18 @@ func _hear_choice(scene: int, clip_id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _hear_volume(scene: int, volume: float) -> void:
+	if not multiplayer.is_server():
+		return
+	if not _room_sync.remotes.has(multiplayer.get_remote_sender_id()):
+		return
+	if is_finite(volume) and scene >= 0 and scene < _computer.volumes.size():
+		_computer.volumes[scene] = clampf(volume, 0.0, 1.0)
+		_computer.changed.emit()
+	_tell_everyone_the_choices()
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _hear_ask_premiere() -> void:
 	if multiplayer.is_server() and _room_sync.remotes.has(multiplayer.get_remote_sender_id()):
 		_start_premiere()
@@ -98,15 +123,17 @@ func _hear_ask_premiere() -> void:
 #region Other PCs
 
 @rpc("authority", "call_remote", "reliable", CamcorderSync.CLIPS_CHANNEL)
-func _hear_choices(ids: PackedInt32Array) -> void:
+func _hear_choices(ids: PackedInt32Array, volumes: PackedFloat32Array) -> void:
 	for i in mini(ids.size(), _computer.chosen.size()):
 		_computer.chosen[i] = _recorder.find_clip(ids[i])
+	for i in mini(volumes.size(), _computer.volumes.size()):
+		_computer.volumes[i] = volumes[i]
 	_computer.changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable", CamcorderSync.CLIPS_CHANNEL)
-func _hear_premiere(ids: PackedInt32Array) -> void:
-	_hear_choices(ids)
+func _hear_premiere(ids: PackedInt32Array, volumes: PackedFloat32Array) -> void:
+	_hear_choices(ids, volumes)
 	if _computer.is_complete():
 		_screen.play_for_all(_computer)
 

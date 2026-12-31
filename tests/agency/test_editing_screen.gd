@@ -152,6 +152,93 @@ func test_the_video_pauses_and_goes_to_the_chosen_moment() -> void:
 	assert_gt(screen._time, from)
 
 
+func test_the_scenes_are_as_wide_as_their_clips_are_long() -> void:
+	await record(60)
+	await record(300)
+	await _open_computer()
+	await _drag_clip(0, _get_slot(0))
+	await _drag_clip(1, _get_slot(1))
+	await ticks(2)
+	assert_gt(_get_slot(1).size.x, _get_slot(0).size.x)
+	assert_true((_get_slot(1).get_node("Row/Picture") as Control).visible)
+	assert_false((_get_slot(0).get_node("Row/Picture") as Control).visible, "no room for it")
+	for i in 2:
+		var texts: Control = _get_slot(i).get_node("Row/Texts")
+		assert_lte(texts.get_combined_minimum_size().y, _get_slot(i).size.y)
+	var ruler := screen._ruler
+	assert_eq(ruler.global_position.x, screen._scene_slots.global_position.x)
+	var lengths := computer.get_lengths()
+	assert_almost_eq(ruler.get_x(lengths[0]), _get_slot(1).position.x, 1.0)
+	for time: float in [0.0, 0.5, lengths[0], 4.0]:
+		assert_almost_eq(ruler.get_time(ruler.get_x(time)), time, 0.01)
+	assert_almost_eq(ruler.get_time(5000.0), lengths[0] + lengths[1], 0.01, "the empty scene")
+
+
+func test_the_video_goes_from_one_scene_to_the_next() -> void:
+	for i in 2:
+		await record(60)
+	await _open_computer()
+	await _drag_clip(0, _get_slot(0))
+	await _drag_clip(1, _get_slot(2))
+	await click(_get_slot(0))
+	assert_eq(screen._scene, 0)
+	assert_string_ends_with(screen._clock.text, "/ 00:02", "of the two scenes")
+	await ticks(70)
+	assert_eq(screen._scene, 2, "the empty one is skipped")
+	assert_true(_get_slot(2).button_pressed)
+	await ticks(60)
+	assert_eq(screen._scene, 0, "and it starts again")
+	await _click_clip(1)
+	await ticks(70)
+	assert_eq(screen._shown, recorder.clips[1], "a clip of the list plays alone")
+	assert_eq(screen._scene, EditingScreen.NO_SCENE)
+
+
+func test_a_click_on_the_ruler_goes_to_that_moment() -> void:
+	for i in 2:
+		await record(60)
+	await _open_computer()
+	await _drag_clip(0, _get_slot(0))
+	await _drag_clip(1, _get_slot(1))
+	await click(screen._pause_button)
+	var ruler := screen._ruler
+	var middle := ruler.get_global_rect().get_center().y
+	var start := ruler.global_position.x
+	var length := recorder.clips[0].get_length()
+	_press_mouse(Vector2(start + ruler.get_x(length * 1.5), middle), true)
+	assert_eq(screen._scene, 1)
+	assert_almost_eq(screen._time, length / 2.0, 0.05)
+	var from := Vector2(start + ruler.get_x(length * 1.5), middle)
+	var to := Vector2(start + ruler.get_x(length * 0.5), middle)
+	_move_mouse(from, to)
+	_press_mouse(to, false)
+	assert_eq(screen._scene, 0)
+	assert_almost_eq(screen._time, length / 2.0, 0.05)
+	assert_true(screen._is_paused)
+	assert_false(screen._is_seeking)
+	await ticks(10)
+	assert_almost_eq(screen._time, length / 2.0, 0.05)
+
+
+func test_each_scene_has_its_own_volume() -> void:
+	await _edit_commercial()
+	await click(_get_slot(1))
+	await click(screen._volume)
+	assert_almost_eq(computer.volumes[1], 0.5, 0.06)
+	assert_almost_eq(screen._stage.volume, 0.5, 0.06)
+	assert_string_ends_with((_get_slot(1).get_node("Row/Texts/Content") as Label).text, "%")
+	await click(_get_slot(0))
+	assert_eq(screen._volume.value, 1.0)
+	assert_eq(screen._stage.volume, 1.0)
+	await _click_clip(1)
+	assert_false(screen._volume.editable, "a clip of the list has no volume")
+	assert_eq(screen._stage.volume, 1.0)
+	await click(screen._play_button)
+	for i in 3:
+		screen._play_scene(i)
+		assert_eq(screen._stage.volume, computer.volumes[i])
+
+
 func test_each_clip_is_drawn_once_and_then_cleaned() -> void:
 	await record(40)
 	await _open_computer()

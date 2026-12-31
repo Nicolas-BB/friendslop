@@ -11,6 +11,8 @@ const DASH := 9.0
 const EMPTY_COLOR := Color(0.16, 0.14, 0.2)
 const EMPTY_LINE := Color(0.55, 0.5, 0.65)
 const SELECTED_LINE := Color.WHITE
+## Narrower than this, in heights of the slot, only the texts fit, with no picture.
+const PICTURE_ROOM := 2.8
 
 ## The color of the scene while it has a clip.
 @export var color := Color.WHITE
@@ -23,16 +25,21 @@ var _is_target := false
 func _ready() -> void:
 	toggled.connect(func(_on: bool) -> void: queue_redraw())
 	mouse_exited.connect(_set_target.bind(false))
+	resized.connect(_fit_picture)
 
 
 ## Shows the clip of the scene. With no [param picture] the scene is empty.
 func show_content(title: String, content: String, picture: Texture2D) -> void:
 	_is_filled = picture != null
 	$Row/Picture.texture = picture
-	$Row/Picture.visible = _is_filled
 	$Row/Texts/Title.text = title
 	$Row/Texts/Content.text = content
+	_fit_picture()
 	queue_redraw()
+
+
+func _fit_picture() -> void:
+	$Row/Picture.visible = _is_filled and size.x >= size.y * PICTURE_ROOM
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:

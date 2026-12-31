@@ -106,6 +106,9 @@ func test_the_voice_comes_from_the_head_at_the_right_moment() -> void:
 	assert_false(voice.playing, "it is over")
 	stage.advance(0.3)
 	assert_true(voice.playing, "the clip started again")
+	stage.volume = 0.5
+	assert_almost_eq(voice.volume_db, -6.0, 0.1, "it changes while it plays")
+	assert_eq(voice.max_db, voice.volume_db)
 	stage.stop_voices()
 	assert_false(voice.playing)
 

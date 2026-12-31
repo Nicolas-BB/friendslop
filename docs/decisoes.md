@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. Todas são de 2026-12-30.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a BC4 e as EF, de 2026-12-31.
 
 ## Base do jogo
 
@@ -185,6 +185,13 @@ O trecho passa a ter som, e na tela de edição dá para gravar efeitos por cima
 | BC1-B | A boca mexe também na sala, enquanto a filmadora grava, e não só no trecho. |
 | BC2-A | Uma boca aberta só, que abre mais quanto mais alta é a voz, como um fantoche. |
 | BC3-A | A boca de quem fala aparece por cima de qualquer expressão. Os olhos e as sobrancelhas continuam com a emoção. |
+| BC4-A | A versão 0.11.0 sai logo depois da boca, sem esperar os efeitos. |
+| EF1-A | A linha do tempo mostra o comercial inteiro, com as 3 cenas em fila. Um efeito pode passar de uma cena para a outra. |
+| EF2-A | O efeito é gravado enquanto o vídeo toca, mudo, e o bloco já cai no momento certo. |
+| EF3-A | Ao trocar o trecho de uma cena, os efeitos ficam, presos à cena em que começam. |
+| EF4-A | Cada efeito tem até 5 segundos, e cabem no máximo 12. |
+| EF5-A | Todos podem mover, ajustar e apagar qualquer efeito. |
+| EF6-A | São dois PRs: a linha do tempo com o volume das cenas, e depois a gravação dos efeitos. |
 | SJ1-A | Os sons do jogo vêm do Freesound, só com licença CC0. A lista está em [sons.md](sons.md). |
 | SJ2-A | Primeiro o essencial: o boneco, as batidas dos objetos por força e por material, e as ações (arremessar, beber e o bipe da filmadora). |
 | SJ3-A | O volume muda com a distância e a direção. No trecho, quem ouve é a filmadora. |
