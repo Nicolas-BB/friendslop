@@ -24,6 +24,8 @@ var _version: String = ProjectSettings.get_setting("application/config/version")
 ## Where it is joining, or empty.
 var _joining := ""
 var _message := ""
+## Over the game while the room opens. It leaves by itself.
+var _loading: LoadingScreen
 
 
 func _ready() -> void:
@@ -47,10 +49,13 @@ func create_room() -> String:
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_server(PORT, MAX_PLAYERS - 1) != OK:
 		return "Não foi possível criar a sala: a porta %d já está em uso neste PC." % PORT
+	# Who enters says hello to the room, so nobody can come in before it is there.
+	peer.refuse_new_connections = true
 	multiplayer.multiplayer_peer = peer
 	is_hosting = true
 	settings.save()
-	get_tree().change_scene_to_file(ROOM)
+	_open_room()
+	_loading.opened.connect(func() -> void: peer.refuse_new_connections = false)
 	return ""
 
 
@@ -70,6 +75,9 @@ func join(address: String) -> void:
 func leave(message := "") -> void:
 	_message = message
 	_close_connection()
+	# The host may leave while the room still loads here.
+	if is_instance_valid(_loading):
+		_loading.queue_free()
 	get_tree().change_scene_to_file(TITLE_SCREEN)
 
 
@@ -95,9 +103,13 @@ func _close_connection() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 
 
+func _open_room() -> void:
+	_loading = LoadingScreen.open(get_tree(), ROOM)
+
+
 func _on_connected() -> void:
 	_joining = ""
-	get_tree().change_scene_to_file(ROOM)
+	_open_room()
 
 
 func _on_peer_authenticating(id: int) -> void:

@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/menu/loading_screen.gd" id="script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/menu/loading_picture.png" id="picture"]
+[ext_resource type="Texture2D" path="res://game/menu/logo.svg" id="logo"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/bulb.svg" id="bulb"]
+
+[sub_resource type="Gradient" id="left_shade"]
+offsets = PackedFloat32Array(0, 0.3, 0.56)
+colors = PackedColorArray(0.04, 0.04, 0.06, 0.95, 0.04, 0.04, 0.06, 0.82, 0.04, 0.04, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="left_shade_texture"]
+gradient = SubResource("left_shade")
+width = 256
+height = 4
+
+[sub_resource type="Gradient" id="bottom_shade"]
+offsets = PackedFloat32Array(0.66, 0.86, 1)
+colors = PackedColorArray(0.04, 0.04, 0.06, 0, 0.04, 0.04, 0.06, 0.75, 0.04, 0.04, 0.06, 0.95)
+
+[sub_resource type="GradientTexture2D" id="bottom_shade_texture"]
+gradient = SubResource("bottom_shade")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="FontVariation" id="slanted"]
+variation_embolden = 0.5
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
+[sub_resource type="FontVariation" id="bold"]
+variation_embolden = 0.8
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.07, 0.07, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.227, 0.227, 0.275, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.024, 0.8, 0.53, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="LoadingScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("script")
+
+[node name="Cover" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+
+[node name="Picture" type="TextureRect" parent="Cover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("picture")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="LeftShade" type="TextureRect" parent="Cover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("left_shade_texture")
+expand_mode = 1
+
+[node name="BottomShade" type="TextureRect" parent="Cover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("bottom_shade_texture")
+expand_mode = 1
+
+[node name="Side" type="VBoxContainer" parent="Cover"]
+layout_mode = 1
+offset_left = 64.0
+offset_top = 72.0
+offset_right = 384.0
+theme_override_constants/separation = 12
+
+[node name="Logo" type="TextureRect" parent="Cover/Side"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slogan" type="HBoxContainer" parent="Cover/Side"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="White" type="Label" parent="Cover/Side/Slogan"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("slanted")
+theme_override_font_sizes/font_size = 20
+text = "Crie. Poste."
+
+[node name="Green" type="Label" parent="Cover/Side/Slogan"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.05, 0.8, 0.55, 1)
+theme_override_fonts/font = SubResource("slanted")
+theme_override_font_sizes/font_size = 20
+text = "Conquiste."
+
+[node name="Gap" type="Control" parent="Cover/Side"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="TipCard" type="PanelContainer" parent="Cover/Side"]
+layout_mode = 2
+theme_type_variation = &"SmallPanel"
+
+[node name="Row" type="HBoxContainer" parent="Cover/Side/TipCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Bulb" type="TextureRect" parent="Cover/Side/TipCard/Row"]
+custom_minimum_size = Vector2(44, 56)
+layout_mode = 2
+texture = ExtResource("bulb")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Cover/Side/TipCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Cover/Side/TipCard/Row/Text"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("bold")
+theme_override_font_sizes/font_size = 17
+text = "Dica:"
+
+[node name="Tip" type="RichTextLabel" parent="Cover/Side/TipCard/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="Bottom" type="VBoxContainer" parent="Cover"]
+layout_mode = 1
+anchor_left = 0.17
+anchor_top = 1.0
+anchor_right = 0.83
+anchor_bottom = 1.0
+offset_top = -92.0
+offset_bottom = -26.0
+theme_override_constants/separation = 8
+
+[node name="Row" type="HBoxContainer" parent="Cover/Bottom"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Bar" type="ProgressBar" parent="Cover/Bottom/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_fill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Percent" type="Label" parent="Cover/Bottom/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_fonts/font = SubResource("bold")
+theme_override_font_sizes/font_size = 22
+text = "0%"
+
+[node name="Loading" type="Label" parent="Cover/Bottom"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = SubResource("slanted")
+text = "Carregando…"
+horizontal_alignment = 1
