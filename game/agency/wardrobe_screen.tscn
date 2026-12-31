@@ -2,60 +2,22 @@
 
 [ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://game/agency/wardrobe_screen.gd" id="screen_script"]
-[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="PackedScene" path="res://game/agency/dressing_room.tscn" id="room"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/save.svg" id="save"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/drag.svg" id="drag"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/zoom.svg" id="zoom"]
+[ext_resource type="Texture2D" path="res://game/menu/icons/palette.svg" id="palette"]
 
-[sub_resource type="Environment" id="environment"]
-background_mode = 1
-background_color = Color(0.33, 0.29, 0.45, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.78, 0.72, 1, 1)
-ambient_light_energy = 0.45
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.043, 0.043, 0.055, 0.95, 0.043, 0.043, 0.055, 0.75, 0.043, 0.043, 0.055, 0)
 
-[sub_resource type="StandardMaterial3D" id="wall"]
-albedo_color = Color(0.42, 0.37, 0.58, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.62, 0.42, 0.29, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="charcoal"]
-albedo_color = Color(0.25, 0.22, 0.28, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="light_charcoal"]
-albedo_color = Color(0.36, 0.32, 0.39, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="wall_mesh"]
-material = SubResource("wall")
-size = Vector3(12, 6, 0.1)
-
-[sub_resource type="PrimitiveMesh" id="baseboard_mesh"]
-script = ExtResource("rounded_box")
-material = SubResource("light_charcoal")
-size = Vector3(12, 0.16, 0.08)
-radius = 0.03
-
-[sub_resource type="BoxMesh" id="floor_mesh"]
-material = SubResource("floor")
-size = Vector3(12, 0.1, 6)
-
-[sub_resource type="CylinderMesh" id="pedestal_mesh"]
-material = SubResource("charcoal")
-top_radius = 0.6
-bottom_radius = 0.64
-height = 0.12
-radial_segments = 48
-rings = 1
-
-[sub_resource type="CylinderMesh" id="pedestal_top_mesh"]
-material = SubResource("light_charcoal")
-top_radius = 0.52
-bottom_radius = 0.52
-height = 0.02
-radial_segments = 48
-rings = 1
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade")
+width = 4
+height = 128
+fill_to = Vector2(0, 1)
 
 [node name="WardrobeScreen" type="CanvasLayer"]
 layer = 11
@@ -96,78 +58,213 @@ handle_input_locally = false
 msaa_3d = 2
 render_target_update_mode = 0
 
-[node name="Camera" type="Camera3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 0.99, 0.139, 0, -0.139, 0.99, 0, 1.6, 5)
-environment = SubResource("environment")
-h_offset = 1.0
-current = true
-fov = 28.0
+[node name="DressingRoom" parent="Window/Screen/Viewport" instance=ExtResource("room")]
 
-[node name="Lamp" type="DirectionalLight3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 3, 3)
-light_color = Color(1, 0.9, 0.76, 1)
-light_energy = 0.6
-light_specular = 0.3
-shadow_enabled = true
-directional_shadow_max_distance = 10.0
-
-[node name="Wall" type="MeshInstance3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -1.8)
-mesh = SubResource("wall_mesh")
-
-[node name="Baseboard" type="MeshInstance3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -1.74)
-mesh = SubResource("baseboard_mesh")
-
-[node name="Floor" type="MeshInstance3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 1.1)
-mesh = SubResource("floor_mesh")
-
-[node name="Pedestal" type="MeshInstance3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
-mesh = SubResource("pedestal_mesh")
-
-[node name="PedestalTop" type="MeshInstance3D" parent="Window/Screen/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
-mesh = SubResource("pedestal_top_mesh")
-
-[node name="Panel" type="PanelContainer" parent="Window"]
+[node name="Shade" type="TextureRect" parent="Window"]
 layout_mode = 1
-anchor_left = 0.95
-anchor_top = 0.5
-anchor_right = 0.95
-anchor_bottom = 0.5
-grow_horizontal = 0
-grow_vertical = 2
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1
 
-[node name="Choices" type="VBoxContainer" parent="Window/Panel"]
+[node name="Title" type="Label" parent="Window"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 14.0
+offset_right = 428.0
+offset_bottom = 56.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 34
+text = "Personalizar"
+
+[node name="Subtitle" type="Label" parent="Window"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 54.0
+offset_right = 429.0
+offset_bottom = 78.0
+theme_type_variation = &"MutedLabel"
+text = "Deixe o personagem com a sua cara!"
+
+[node name="Tabs" type="HBoxContainer" parent="Window"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -28.0
+offset_top = 20.0
+offset_right = -28.0
+offset_bottom = 66.0
+grow_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="Pieces" type="PanelContainer" parent="Window"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -604.0
+offset_top = 78.0
+offset_right = -28.0
+offset_bottom = -146.0
+grow_horizontal = 0
+theme_type_variation = &"SmallPanel"
+
+[node name="Colors" type="PanelContainer" parent="Window"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -604.0
+offset_top = -140.0
+offset_right = -28.0
+offset_bottom = -64.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"SmallPanel"
+
+[node name="Sides" type="HBoxContainer" parent="Window/Colors"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Window/Panel/Choices"]
+[node name="Skin" type="VBoxContainer" parent="Window/Colors/Sides"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Guarda-roupa"
+theme_override_constants/separation = 6
 
-[node name="Tabs" type="GridContainer" parent="Window/Panel/Choices"]
-layout_mode = 2
-theme_override_constants/h_separation = 5
-theme_override_constants/v_separation = 5
-columns = 5
-
-[node name="Line" type="ColorRect" parent="Window/Panel/Choices"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-color = Color(0.2, 0.2, 0.243, 1)
-
-[node name="Pages" type="Control" parent="Window/Panel/Choices"]
-custom_minimum_size = Vector2(400, 212)
+[node name="Title" type="HBoxContainer" parent="Window/Colors/Sides/Skin"]
 layout_mode = 2
 
-[node name="Done" type="Button" parent="Window/Panel/Choices"]
-custom_minimum_size = Vector2(0, 52)
+[node name="Icon" type="TextureRect" parent="Window/Colors/Sides/Skin/Title"]
+custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
+texture = ExtResource("palette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Window/Colors/Sides/Skin/Title"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Cor da pele"
+
+[node name="Line" type="ColorRect" parent="Window/Colors/Sides"]
+custom_minimum_size = Vector2(2, 0)
+layout_mode = 2
+color = Color(0.17, 0.17, 0.21, 1)
+
+[node name="Piece" type="VBoxContainer" parent="Window/Colors/Sides"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Title" type="HBoxContainer" parent="Window/Colors/Sides/Piece"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Window/Colors/Sides/Piece/Title"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+texture = ExtResource("palette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Window/Colors/Sides/Piece/Title"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="NoColor" type="Label" parent="Window/Colors/Sides/Piece"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+text = "Esta opção não tem cor para escolher."
+
+[node name="Controls" type="PanelContainer" parent="Window"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -104.0
+offset_right = 28.0
+offset_bottom = -66.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"SmallPanel"
+
+[node name="Row" type="HBoxContainer" parent="Window/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DragIcon" type="TextureRect" parent="Window/Controls/Row"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("drag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Drag" type="Label" parent="Window/Controls/Row"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+text = "Arrastar: girar   "
+
+[node name="ZoomIcon" type="TextureRect" parent="Window/Controls/Row"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("zoom")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Zoom" type="Label" parent="Window/Controls/Row"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+text = "Rodinha: aproximar"
+
+[node name="Footer" type="ColorRect" parent="Window"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -58.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_default_cursor_shape = 0
+color = Color(0.043, 0.043, 0.055, 0.96)
+
+[node name="Back" type="Button" parent="Window/Footer"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 8.0
+offset_right = 188.0
+offset_bottom = -8.0
+focus_mode = 0
+theme_type_variation = &"BackButton"
+theme_override_constants/icon_max_width = 20
+text = "Voltar (Esc)"
+icon = ExtResource("back")
+
+[node name="Save" type="Button" parent="Window/Footer"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -288.0
+offset_top = 6.0
+offset_right = -28.0
+offset_bottom = -6.0
+grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"MainButton"
-theme_override_font_sizes/font_size = 22
-text = "Pronto"
+theme_override_constants/icon_max_width = 22
+text = "Salvar personagem"
+icon = ExtResource("save")

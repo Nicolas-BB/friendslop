@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI e as ME, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB e as TP, de 2026-12-31.
 
 ## Base do jogo
 
@@ -170,7 +170,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | UI3-A | Só entra nos menus o que funciona. XP, nível, moedas, corações e loja ficam de fora. |
 | UI4-A | O fundo do menu inicial é o saguão em 3D, parecido com a imagem de referência. |
 | UI5-A | A letra continua a mesma. |
-| UI6-A | O guarda-roupa ganha painel escuro, e o cenário lilás continua atrás do boneco. |
+| UI6-A | O guarda-roupa ganha painel escuro, e o cenário lilás continua atrás do boneco. O cenário mudou depois, na TP5-A. |
 | UI7 | Onde o jogo parecer travado, entra uma tela de carregamento. |
 | ME1-B | O jogo se chama "PostIt", mesmo com o risco de "Post-it" ser marca da 3M. |
 | ME2-A | "RD" continua como o logo da agência. As duas barras da imagem de referência não são usadas. |
@@ -179,6 +179,22 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | ME5-A | "Opções" tem o volume, a voz nos trechos e a tela cheia. |
 | ME6-A | No menu inicial aparecem quatro bonecos: o do jogador, com a roupa escolhida, e três sorteados. As poses são simples, porque as mãos não têm dedos. |
 | ME7-A | A tela de carregamento aparece ao abrir o jogo e ao entrar na sala, com o logo e uma barra verde, e some assim que tudo carrega. |
+| CB1-A | Os 18 cabelos da imagem de referência entram, mais o "Nenhum". |
+| CB2-A | Os 4 cabelos do começo são redesenhados e viram Liso Curto, Cacheado Curto, Coque e Liso Longo. Quem já usa um continua com o equivalente. |
+| CB3-A | São dois PRs: primeiro os 9 lisos, cacheados e ondulados, depois os outros 9. |
+| CB4-A | O cabelo é escolhido num cartão com a foto da cabeça. Com a TP4-A e a TP8-A, a foto vale para todas as peças, e o nome aparece com o mouse em cima. |
+| CB5-A | Com boné ou gorro, a parte de cima do cabelo some, e o que cai para os lados e para trás continua. |
+| CB6-A | A faixa do "Cabelo com Faixa" é sempre grafite. |
+| CB7-A | A cabeça continua uma esfera lisa, sem as orelhas e os olhos brancos da imagem. |
+| CB8-A | Os cabelos vêm antes da tela de carregamento, e a 0.15.0 sai com tudo. |
+| TP1-A | A tela de personalização da imagem de referência vem antes dos cabelos, num PR só dela. |
+| TP2-A | As abas são três: Visual (cima, baixo e calçado), Acessórios (cabeça, óculos, pescoço e costas) e Cabelos. Substitui as abas da CS1-A. |
+| TP3-A | Cada peça continua com a própria cor. A faixa de baixo mostra a cor da pele e a da última peça clicada. |
+| TP4-A | O próprio jogo tira as fotos das peças ao abrir a tela. |
+| TP5-A | O fundo da tela é um closet escuro, com luz verde e o "RD". O móvel da agência continua como está. |
+| TP6-A | A roupa só vale depois de "Salvar personagem". "Voltar" e `Esc` desfazem, e os colegas só veem a roupa salva. |
+| TP7-A | A roda do mouse aproxima o boneco, e arrastar gira. |
+| TP8-A | O nome da peça aparece ao parar o mouse no cartão. |
 
 ## Identidade visual
 

@@ -60,7 +60,9 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Botas, chinelo, xadrez sem cadarço, tamanco e tênis de corrida (CA5-A, CA6-A)
 - [x] Menus no estilo novo: tema, menu inicial, menu do `Esc`, lista de jogadores e guarda-roupa (UI1-A a UI6-A, ME1-B a ME6-A)
 - [x] Acessórios de cabeça que se ajustam à altura do cabelo e à cabeça careca
-- [ ] Cabelos da referência
+- [x] Tela de personalização da referência, com a foto de cada peça (TP1-A a TP8-A)
+- [ ] Cabelos lisos, cacheados e ondulados da referência (CB1-A a CB8-A)
+- [ ] Os outros 9 cabelos da referência (CB3-A)
 - [ ] Tela de carregamento ao abrir o jogo e ao entrar na sala (UI7, ME7-A)
 - [ ] Edição e trechos no estilo novo (UI2-A)
 - [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)

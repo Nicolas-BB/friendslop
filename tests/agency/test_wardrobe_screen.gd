@@ -32,12 +32,36 @@ func _stand_at_wardrobe() -> void:
 	await ticks(3)
 
 
-## Clicks the tab where this choice is, and then the option.
+func _open_at_wardrobe() -> void:
+	await _stand_at_wardrobe()
+	await key(KEY_E)
+	# The pictures come one kind in each frame.
+	await ticks(4)
+
+
+## Clicks the tab where this choice is, and then the option. The color of a piece only shows
+## after a click on the piece.
 func _click_option(choice: StringName, value: int) -> void:
 	for i in WardrobeScreen.TABS.size():
-		if choice in WardrobeScreen.TABS[i].values():
-			await click(screen._tabs.get_child(i))
+		for section: Dictionary in WardrobeScreen.TABS[i]["sections"]:
+			if choice not in section.values():
+				continue
+			if screen._tab != i:
+				await click(screen._tabs.get_child(i))
+				await ticks(5)
+			if choice == section["color"]:
+				await _click_card(section["piece"], screen._draft.get(section["piece"]))
+			else:
+				await _click_card(choice, value)
+				return
 	await click(screen._options[choice].get_child(value))
+
+
+func _click_card(piece: StringName, value: int) -> void:
+	var card: Button = screen._options[piece].get_child(value)
+	(screen._options[piece].get_parent() as ScrollContainer).ensure_control_visible(card)
+	await ticks(2)
+	await click(card)
 
 
 func _get_color(mesh_path: String) -> Color:
@@ -89,15 +113,33 @@ func test_opens_and_closes_with_the_keys_and_the_button() -> void:
 	assert_false(get_tree().root.disable_3d)
 	await key(KEY_E)
 	assert_true(screen.is_open())
-	await click(screen.get_node("Window/Panel/Choices/Done"))
+	await click(screen._back_button)
+	assert_false(screen.is_open())
+	await key(KEY_E)
+	assert_true(screen.is_open())
+	await click(screen._save_button)
 	assert_false(screen.is_open())
 
 
-func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
-	await _stand_at_wardrobe()
+func test_going_back_forgets_what_was_not_saved() -> void:
+	await _open_at_wardrobe()
+	var before := player.outfit.to_bytes()
+	await _click_option(&"top", 3)
+	await _click_option(&"skin", 4)
+	assert_true(screen._doll.has_node("Torso/Worn/HoodieStar"), "the body here wears it")
+	assert_eq(player.outfit.to_bytes(), before, "the player does not, yet")
+	await click(screen._back_button)
+	assert_eq(player.outfit.to_bytes(), before)
+	assert_false(FileAccess.file_exists(PATH), "nothing was kept for the next time")
 	await key(KEY_E)
+	assert_eq(screen._draft.to_bytes(), before, "it starts again from what the player wears")
+
+
+func test_saving_changes_the_clothes_and_the_skin() -> void:
+	await _open_at_wardrobe()
 	await _click_option(&"color", 5)
 	await _click_option(&"skin", 4)
+	await click(screen._save_button)
 	assert_eq([player.outfit.color, player.outfit.skin], [5, 4])
 	assert_eq(_get_color("Body/Torso/Worn/TopHoodie/MainBody"), Outfit.COLORS[5])
 	assert_eq(_get_color("Head/Camera/Hands/LeftHand/Worn/Sleeve/MainSleeve"), Outfit.COLORS[5])
@@ -108,9 +150,10 @@ func test_a_click_changes_the_clothes_and_the_skin_at_once() -> void:
 
 
 func test_picks_every_piece_with_its_own_color() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
+	await _click_option(&"hat", 0)
 	assert_false(screen._options[&"hat_color"].visible, "no color without a hat")
+	assert_true(screen._no_color.visible)
 	await _click_option(&"hair", 2)
 	await _click_option(&"hair_color", 7)
 	await _click_option(&"hat", 3)
@@ -119,19 +162,21 @@ func test_picks_every_piece_with_its_own_color() -> void:
 	await _click_option(&"glasses_color", 9)
 	await _click_option(&"back", 5)
 	await _click_option(&"back_color", 4)
+	await click(screen._save_button)
 	var worn := "Body/Torso/HeadBall/Worn/"
 	assert_eq(_get_color(worn + "HairCurly/MainCap"), Outfit.HAIR_COLORS[7])
 	assert_eq(_get_color(worn + "HatBeanie/Base/MainCrown"), Outfit.COLORS[8])
 	assert_eq(_get_color(worn + "GlassesPixel/MainFrame"), Outfit.COLORS[9])
 	assert_eq(_get_color("Body/Torso/Worn/BackSling/Bag/MainBag"), Outfit.COLORS[4])
 	assert_eq(PlayerSettings.new(PATH).outfit.to_bytes(), player.outfit.to_bytes())
+	await key(KEY_E)
 	await _click_option(&"hat", 0)
+	await click(screen._save_button)
 	assert_null(player.get_node_or_null(worn + "HatBeanie"))
 
 
 func test_the_gold_chain_has_no_color_to_pick() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
 	await _click_option(&"neck", 2)
 	assert_true(screen._options[&"neck_color"].visible)
 	await _click_option(&"neck", Outfit.GOLD_CHAIN)
@@ -139,24 +184,21 @@ func test_the_gold_chain_has_no_color_to_pick() -> void:
 
 
 func test_picks_a_top_and_reaches_the_ones_below() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
 	await _click_option(&"top", 2)
-	assert_true(player.has_node("Body/Torso/Worn/HoodieFace"))
+	assert_true(screen._doll.has_node("Torso/Worn/HoodieFace"))
 	var last := Outfit.count(&"top") - 1
-	var button: Button = screen._options[&"top"].get_child(last)
-	(screen._options[&"top"].get_parent() as ScrollContainer).ensure_control_visible(button)
-	await ticks(2)
-	await click(button)
+	await _click_option(&"top", last)
+	await click(screen._save_button)
 	assert_eq(player.outfit.top, last)
 	assert_eq(PlayerSettings.new(PATH).outfit.top, last)
 
 
 func test_picks_a_bottom_and_its_color() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
 	await _click_option(&"bottom", 5)
 	await _click_option(&"bottom_color", 3)
+	await click(screen._save_button)
 	assert_true(player.has_node("Body/Worn/ShortsStar"))
 	assert_eq(_get_color("Body/LeftLeg/Worn/LeftLeg/MainLeg"), Outfit.COLORS[3])
 	var again := PlayerSettings.new(PATH).outfit
@@ -164,50 +206,15 @@ func test_picks_a_bottom_and_its_color() -> void:
 
 
 func test_picks_the_shoes_and_their_color() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
 	await _click_option(&"shoes", 5)
 	await _click_option(&"shoes_color", 4)
+	await click(screen._save_button)
 	for foot: String in ["LeftLeg", "RightLeg"]:
 		var path := "Body/%s/Foot/Worn/SneakerStripes/MainShoe" % foot
 		assert_eq(_get_color(path), Outfit.COLORS[4], foot)
 	var again := PlayerSettings.new(PATH).outfit
 	assert_eq([again.shoes, again.shoes_color], [5, 4])
-
-
-## A real drag of 100 pixels to the right.
-func _drag_from(at: Vector2) -> void:
-	for step in 12:
-		var event: InputEventMouse
-		if step in [0, 11]:
-			event = InputEventMouseButton.new()
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = step == 0
-		else:
-			at.x += 10.0
-			event = InputEventMouseMotion.new()
-			event.relative = Vector2(10.0, 0.0)
-			event.button_mask = MOUSE_BUTTON_MASK_LEFT
-		event.position = at
-		event.global_position = at
-		get_tree().root.push_input(event)
-	await ticks(2)
-
-
-func test_the_body_only_turns_with_a_drag() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
-	var front := screen._doll.basis
-	await ticks(30)
-	assert_eq(screen._doll.basis, front, "it stays still")
-	var panel: Control = screen.get_node("Window/Panel")
-	await _drag_from(panel.global_position + Vector2(40.0, 30.0))
-	assert_eq(screen._doll.basis, front, "the panel does not turn it")
-	await _drag_from(Vector2(100.0, 200.0))
-	var turned := front.rotated(Vector3.UP, 100.0 * WardrobeScreen.TURN_SPEED)
-	assert_true(screen._doll.basis.is_equal_approx(turned), "the front follows the mouse")
-	await _click_option(&"color", 3)
-	assert_true(screen._doll.basis.is_equal_approx(turned), "it stays there with other clothes")
 
 
 func test_the_window_has_every_option() -> void:
@@ -216,9 +223,9 @@ func test_the_window_has_every_option() -> void:
 
 
 func test_remembers_the_outfit() -> void:
-	await _stand_at_wardrobe()
-	await key(KEY_E)
+	await _open_at_wardrobe()
 	await _click_option(&"color", 3)
+	await click(screen._save_button)
 	var again := PlayerSettings.new(PATH).outfit
 	assert_eq([again.color, again.skin], [3, 1])
 

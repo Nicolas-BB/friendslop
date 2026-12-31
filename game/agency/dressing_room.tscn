@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/agency/dressing_room.gd" id="room_script"]
+[ext_resource type="Script" path="res://game/shapes/rounded_box_mesh.gd" id="rounded_box"]
+[ext_resource type="Script" path="res://game/shapes/leafy_plant.gd" id="plant"]
+[ext_resource type="Material" path="res://game/agency/furniture/leaf.tres" id="leaf"]
+[ext_resource type="Material" path="res://game/agency/furniture/soft_charcoal.tres" id="soft_charcoal"]
+[ext_resource type="PackedScene" path="res://game/agency/hanging_hoodie.tscn" id="hoodie"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.06, 0.06, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.74, 0.76, 0.95, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.13, 0.13, 0.165, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.2, 0.185, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.1, 0.1, 0.125, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="furniture"]
+albedo_color = Color(0.21, 0.2, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="box"]
+albedo_color = Color(0.36, 0.29, 0.25, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.5, 0.5, 0.56, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="green_light"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.92, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="warm_light"]
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.52, 1)
+
+[sub_resource type="StandardMaterial3D" id="neon"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.05, 0.95, 0.62, 1)
+albedo_texture = ExtResource("letters")
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("wall")
+size = Vector3(14, 6, 0.1)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor")
+size = Vector3(14, 0.1, 7)
+
+[sub_resource type="PrimitiveMesh" id="baseboard_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("dark")
+size = Vector3(14, 0.16, 0.08)
+radius = 0.03
+
+[sub_resource type="CylinderMesh" id="pedestal_mesh"]
+material = SubResource("furniture")
+top_radius = 0.72
+bottom_radius = 0.76
+height = 0.14
+radial_segments = 64
+rings = 1
+
+[sub_resource type="CylinderMesh" id="pedestal_top_mesh"]
+material = SubResource("dark")
+top_radius = 0.62
+bottom_radius = 0.62
+height = 0.02
+radial_segments = 64
+rings = 1
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("green_light")
+inner_radius = 0.545
+outer_radius = 0.57
+rings = 64
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="closet_back_mesh"]
+material = SubResource("dark")
+size = Vector3(1.7, 2.5, 0.04)
+
+[sub_resource type="PrimitiveMesh" id="side_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("furniture")
+size = Vector3(0.09, 2.56, 0.62)
+radius = 0.025
+
+[sub_resource type="PrimitiveMesh" id="shelf_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("furniture")
+size = Vector3(1.72, 0.07, 0.6)
+radius = 0.025
+
+[sub_resource type="BoxMesh" id="green_strip_mesh"]
+material = SubResource("green_light")
+size = Vector3(1.6, 0.03, 0.02)
+
+[sub_resource type="BoxMesh" id="warm_strip_mesh"]
+material = SubResource("warm_light")
+size = Vector3(1.6, 0.025, 0.02)
+
+[sub_resource type="CylinderMesh" id="rail_mesh"]
+material = SubResource("metal")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 1.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="PrimitiveMesh" id="box_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("box")
+size = Vector3(0.52, 0.26, 0.4)
+radius = 0.04
+
+[sub_resource type="PrimitiveMesh" id="cabinet_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("furniture")
+size = Vector3(0.95, 0.72, 0.5)
+radius = 0.05
+
+[sub_resource type="PrimitiveMesh" id="drawer_mesh"]
+script = ExtResource("rounded_box")
+material = SubResource("dark")
+size = Vector3(0.41, 0.26, 0.04)
+radius = 0.018
+
+[sub_resource type="QuadMesh" id="neon_mesh"]
+material = SubResource("neon")
+size = Vector2(0.78, 0.55)
+
+[node name="DressingRoom" type="Node3D"]
+script = ExtResource("room_script")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.139, 0, -0.139, 0.99, 0, 1.4, 5)
+environment = SubResource("environment")
+h_offset = 1.3
+current = true
+fov = 31.0
+
+[node name="Lamp" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 3, 3)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 0.75
+light_specular = 0.3
+shadow_enabled = true
+directional_shadow_max_distance = 10.0
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -1.8)
+mesh = SubResource("wall_mesh")
+
+[node name="Baseboard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -1.74)
+mesh = SubResource("baseboard_mesh")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 1.6)
+mesh = SubResource("floor_mesh")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+mesh = SubResource("pedestal_mesh")
+
+[node name="PedestalTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+mesh = SubResource("pedestal_top_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+mesh = SubResource("ring_mesh")
+
+[node name="RingLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.75)
+light_color = Color(0.1, 1, 0.65, 1)
+light_energy = 0.35
+light_specular = 0.0
+omni_range = 1.3
+
+[node name="Closet" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.16, -1.4)
+
+[node name="Back" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.3)
+mesh = SubResource("closet_back_mesh")
+
+[node name="LeftSide" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.28, 0)
+mesh = SubResource("side_mesh")
+
+[node name="RightSide" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.28, 0)
+mesh = SubResource("side_mesh")
+
+[node name="LowShelf" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("shelf_mesh")
+
+[node name="MiddleShelf" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("shelf_mesh")
+
+[node name="HighShelf" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0)
+mesh = SubResource("shelf_mesh")
+
+[node name="Top" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("shelf_mesh")
+
+[node name="GreenStrip" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.31)
+mesh = SubResource("green_strip_mesh")
+
+[node name="WarmStrip" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.81, 0.27)
+mesh = SubResource("warm_strip_mesh")
+
+[node name="WarmLight" type="OmniLight3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 0.5
+light_specular = 0.1
+omni_range = 1.7
+
+[node name="GreenLight" type="OmniLight3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.55)
+light_color = Color(0.1, 1, 0.65, 1)
+light_energy = 0.45
+light_specular = 0.0
+omni_range = 1.1
+
+[node name="Rail" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("rail_mesh")
+
+[node name="LeftBox" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.33, 0)
+mesh = SubResource("box_mesh")
+
+[node name="RightBox" type="MeshInstance3D" parent="Closet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.33, 0)
+mesh = SubResource("box_mesh")
+
+[node name="Hoodies" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.54, -1.38)
+
+[node name="First" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.836, 0, -0.996, 0, 1.3, 0, 0.996, 0, 0.836, -0.54, 0, 0)
+
+[node name="Second" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.836, 0, -0.996, 0, 1.3, 0, 0.996, 0, 0.836, -0.18, 0, 0)
+
+[node name="Third" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.836, 0, -0.996, 0, 1.3, 0, 0.996, 0, 0.836, 0.18, 0, 0)
+
+[node name="Fourth" parent="Hoodies" instance=ExtResource("hoodie")]
+transform = Transform3D(0.836, 0, -0.996, 0, 1.3, 0, 0.996, 0, 0.836, 0.54, 0, 0)
+
+[node name="Neon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.62, -1.7)
+mesh = SubResource("neon_mesh")
+
+[node name="NeonLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.62, -1.35)
+light_color = Color(0.1, 1, 0.65, 1)
+light_energy = 0.9
+light_specular = 0.0
+omni_range = 1.5
+
+[node name="Cabinet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.2, -1.45)
+mesh = SubResource("cabinet_mesh")
+
+[node name="TopLeftDrawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.36, -1.19)
+mesh = SubResource("drawer_mesh")
+
+[node name="TopRightDrawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 0.36, -1.19)
+mesh = SubResource("drawer_mesh")
+
+[node name="LowLeftDrawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.06, -1.19)
+mesh = SubResource("drawer_mesh")
+
+[node name="LowRightDrawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 0.06, -1.19)
+mesh = SubResource("drawer_mesh")
+
+[node name="Plant" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -0.16, -0.75)
+script = ExtResource("plant")
+pot_material = ExtResource("soft_charcoal")
+leaf_material = ExtResource("leaf")
