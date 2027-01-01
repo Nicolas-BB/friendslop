@@ -17,9 +17,13 @@ Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na
 
 ### Viagem de carro
 
-O carro da garagem leva a turma até a praça, e o de lá traz de volta. Mire nele e aperte **E** para entrar ou sair. Ele só parte **com todos dentro**, depois de uma contagem de 3 segundos.
+O carro da garagem leva a turma até o bairro, e o de lá traz de volta. Mire nele e aperte **E** para entrar ou sair. Ele só parte **com todos dentro**, depois de uma contagem de 3 segundos.
 
-A filmadora vai junto. Cada lugar guarda os próprios trechos e o próprio comercial: o que foi gravado na praça é montado no **notebook perto do carro**, e o que foi gravado na agência, no computador de lá. Dá para entrar na sala com a turma já na praça.
+A filmadora vai junto. Cada lugar guarda os próprios trechos e o próprio comercial: o que foi gravado no bairro é montado no **notebook perto do carro**, e o que foi gravado na agência, no computador de lá. Dá para entrar na sala com a turma já no bairro.
+
+### O bairro
+
+São nove áreas separadas por ruas: obra, prédios, quadra, mercadinho, praça, parque, beco, casas e a chegada, onde fica o carro. Dá para **entrar nos prédios e subir até o telhado**. Não há mapa na tela: siga as **placas das esquinas**, o guindaste e a caixa-d'água.
 
 ### Roupa e tela cheia
 

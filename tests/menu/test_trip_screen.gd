@@ -13,7 +13,7 @@ func after_each() -> void:
 
 
 func _open() -> TripScreen:
-	Session.travel.place = Travel.Place.PLAZA
+	Session.travel.place = Travel.Place.NEIGHBORHOOD
 	var screen: TripScreen = LoadingScreen.open(get_tree(), SMALL_SCENE, Travel.TRIP_SCENE)
 	Session.travel.screen = screen
 	return screen

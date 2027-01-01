@@ -6,11 +6,11 @@ extends Node
 ## The host arrives first. Then the others change their scene and say hello to the new room,
 ## as when they joined. When nobody is missing, everyone sees the new place at once (VG7-B).
 
-enum Place { AGENCY, PLAZA }
+enum Place { AGENCY, NEIGHBORHOOD }
 
 const SCENES: Dictionary[Place, String] = {
 	Place.AGENCY: "res://game/main.tscn",
-	Place.PLAZA: "res://game/missions/plaza.tscn",
+	Place.NEIGHBORHOOD: "res://game/missions/neighborhood/neighborhood.tscn",
 }
 const TRIP_SCENE := "res://game/menu/trip_screen.tscn"
 ## For how long, in seconds, the host waits for who is slow. After that they arrive later.

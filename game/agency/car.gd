@@ -9,7 +9,7 @@ const ARRIVAL_SPOTS: Array[Vector3] = [
 	Vector3(1.6, 0.0, 0.6), Vector3(1.6, 0.0, -0.6), Vector3(1.6, 0.0, 1.8), Vector3(1.6, 0.0, -1.8)
 ]
 
-@export var destination := Travel.Place.PLAZA
+@export var destination := Travel.Place.NEIGHBORHOOD
 ## The side where the players get out, looking away from the car: 1 is its left and -1 its right.
 @export var arrival_side := 1.0
 

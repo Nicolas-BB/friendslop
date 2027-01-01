@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS e as VG, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA e as FI, de 2026-12-31.
 
 ## Base do jogo
 
@@ -217,6 +217,27 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | VG5-A | A filmadora vai sempre junto, no porta-malas. |
 | VG6-A | Cada mapa começa arrumado a cada viagem. Os trechos, as cenas escolhidas e os efeitos continuam. |
 | VG7-B | Todos entram no mapa novo ao mesmo tempo, esperando o PC mais lento. |
+| PR1-A | O visual da missão parte de uma imagem de referência do usuário. |
+| PR2 | As missões se passam em mapas grandes e gerais. Os pedidos dos clientes são difíceis: os jogadores precisam achar itens e lugares, ou fazer ações específicas, no mapa. Muda a MS1-A. |
+| PR3-A | Quase tudo o que é pequeno dá para pegar e arremessar. |
+| PR4 | Os mapas são muito interativos. Entram a fonte que faz escorregar, a máquina que solta latas e mais. |
+| PR5-A | O carro ganha som de motor, num PR próprio, com candidatos CC0 do Freesound. |
+| PR6-A | A versão 0.16.0 sai depois do cenário. |
+| NV1-A | O primeiro mapa é um bairro: a praça no centro e, em volta, rua, mercadinho, obra, quadra e telhados. |
+| NV2-A | O mapa tem cerca de 120 × 120 m. |
+| NV3-A | O pedido é uma pista, que a turma precisa interpretar. |
+| NV4-A | O jogo confere se cada cena cumpriu o pedido, pelo que o trecho guarda. |
+| NV5-A | São três pedidos por missão, um para cada cena do comercial, sorteados de uma lista. |
+| NV6-A | O cliente dá de 1 a 5 estrelas e comenta cada cena. |
+| NV6-B | Não há nova tentativa: a turma decifra, assume que está certo e envia. Depois do envio, uma cena mostra os jogadores vendo o anúncio na TV, e em seguida vem a mensagem do cliente, com a bronca ou o elogio e as estrelas. |
+| NV7 | As primeiras interações: fonte que faz escorregar, máquina que solta latas ao apanhar, hidrante que esguicha e empurra, cama elástica ou toldo que joga para o alto, carrinho de mercado que leva um colega e pombos que voam quando alguém corre. |
+| NV8-A | A ordem é: o mapa grande em blocos, os pedidos, as interações e, por fim, o visual. Muda a MS2-A. |
+| BA1-A | O bairro tem nove áreas separadas por ruas. Ao norte: obra, prédios e quadra. No meio: mercadinho, praça e parque. Ao sul: beco, chegada (com o carro e o notebook) e casas. |
+| BA2 | Dá para entrar na maioria dos prédios. |
+| BA3-A | Não há mapa na tela. Os jogadores se acham pelos pontos altos, como o guindaste e a caixa-d'água, e pelas placas das esquinas. |
+| BA4-A | `Shift` corre. O boneco balança mais e cai se bater em alguma coisa. Vem num PR próprio. |
+| FI1-A | O anúncio é assistido na agência: o envio leva todos de volta, sentados no sofá em frente à TV. Só nessa hora o bairro também fica carregado, escondido (exceção à VG1-B). |
+| FI2-A | Qualquer um pode enviar, mas todos precisam confirmar, porque a chance é uma só. |
 
 ## Identidade visual
 

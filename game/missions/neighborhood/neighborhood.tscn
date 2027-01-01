@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://game/missions/neighborhood/map.tscn" id="map"]
+[ext_resource type="PackedScene" path="res://game/agency/car.tscn" id="car"]
+[ext_resource type="PackedScene" path="res://game/missions/notebook.tscn" id="notebook"]
+[ext_resource type="PackedScene" path="res://game/props/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://game/props/heavy_crate.tscn" id="heavy_crate"]
+[ext_resource type="PackedScene" path="res://game/props/ball.tscn" id="ball"]
+[ext_resource type="PackedScene" path="res://game/props/soda_can.tscn" id="can"]
+[ext_resource type="PackedScene" path="res://game/props/traffic_cone.tscn" id="cone"]
+[ext_resource type="PackedScene" path="res://game/props/office_chair.tscn" id="chair"]
+[ext_resource type="PackedScene" path="res://game/props/pc_tower.tscn" id="pc_tower"]
+[ext_resource type="PackedScene" path="res://game/props/pouf.tscn" id="pouf"]
+[ext_resource type="PackedScene" path="res://game/props/cushion.tscn" id="cushion"]
+[ext_resource type="PackedScene" path="res://game/props/rubber_duck.tscn" id="duck"]
+[ext_resource type="PackedScene" path="res://game/props/mug.tscn" id="mug"]
+
+[node name="Main" instance=ExtResource("room")]
+
+[node name="Map" parent="." instance=ExtResource("map")]
+
+[node name="Car" parent="." groups=["scenery"] instance=ExtResource("car")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 0.06, 42)
+destination = 0
+
+[node name="EditingComputer" parent="." instance=ExtResource("notebook")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.06, 40)
+
+[node name="Camcorder" parent="Props" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.41, 37.5)
+
+[node name="ArrivalConeA" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.361, 40.6)
+
+[node name="ArrivalConeB" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.361, 43.4)
+
+[node name="KioskCanA" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.16, -9.5)
+
+[node name="KioskCanB" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, -9.5)
+
+[node name="PlazaBall" parent="Props" instance=ExtResource("ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.28, 5)
+
+[node name="PlazaMug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.87, -8)
+
+[node name="MarketCanA" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 1.56, -7)
+
+[node name="MarketCanB" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 1.56, -5)
+
+[node name="MarketCanC" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.56, -6)
+
+[node name="MarketDuck" parent="Props" instance=ExtResource("duck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 1.55, -4)
+
+[node name="MarketMug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 1.13, 1)
+
+[node name="MarketCrateA" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.31, 7)
+
+[node name="MarketCrateB" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.4, 0.31, 7)
+
+[node name="WorksHeavyA" parent="Props" instance=ExtResource("heavy_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.51, -41)
+
+[node name="WorksHeavyB" parent="Props" instance=ExtResource("heavy_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 3.71, -48)
+
+[node name="WorksCrateA" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0.31, -36)
+
+[node name="WorksCrateB" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.4, 0.31, -36)
+
+[node name="WorksCrateC" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.7, 0.81, -36)
+
+[node name="WorksCrateD" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 9.91, -46)
+
+[node name="WorksConeA" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0.361, -24.5)
+
+[node name="WorksConeB" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 9.961, -50)
+
+[node name="TowerChairA" parent="Props" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.512, -49)
+
+[node name="TowerChairB" parent="Props" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.512, -48)
+
+[node name="TowerPc" parent="Props" instance=ExtResource("pc_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.302, -50)
+
+[node name="RoofCushion" parent="Props" instance=ExtResource("cushion")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3, 12.14, -46)
+
+[node name="CourtBall" parent="Props" instance=ExtResource("ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.28, -41)
+
+[node name="CourtCan" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 1.96, -29)
+
+[node name="LakeDuck" parent="Props" instance=ExtResource("duck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0.15, -7)
+
+[node name="GazeboCushion" parent="Props" instance=ExtResource("cushion")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 44, 0.2, 9)
+
+[node name="AlleyCrateA" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.8, 0.31, 50)
+
+[node name="AlleyCrateB" parent="Props" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.8, 0.81, 50)
+
+[node name="AlleyCan" parent="Props" instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.5, 1.46, 34)
+
+[node name="HousePouf" parent="Props" instance=ExtResource("pouf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.27, 33)
+
+[node name="HouseChair" parent="Props" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.512, 33)
+
+[node name="HouseMug" parent="Props" instance=ExtResource("mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 3.13, 33)
+
+[node name="HouseDuck" parent="Props" instance=ExtResource("duck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 3.15, 49)

@@ -1,7 +1,7 @@
 extends RoomTest
 ## Getting in the car alone: one is everybody, so it leaves (VG2-A, VG3-A, VG5-A, VG6-A).
 
-const PLAZA := preload("res://game/missions/plaza.tscn")
+const NEIGHBORHOOD := preload("res://game/missions/neighborhood/neighborhood.tscn")
 
 var car: Car
 var car_sync: CarSync
@@ -85,7 +85,7 @@ func test_leaves_after_the_countdown_with_the_work() -> void:
 	await ticks(170)
 	assert_eq(departures, [])
 	await ticks(20)
-	assert_eq(departures[0], Travel.Place.PLAZA)
+	assert_eq(departures[0], Travel.Place.NEIGHBORHOOD)
 	assert_eq(departures[1].clips.size(), 1)
 	assert_eq(departures[1].chosen[1], departures[1].clips[0])
 
@@ -137,13 +137,13 @@ func test_each_place_keeps_its_own_work() -> void:
 	await ticks(65)
 	room.get_node("EditingComputer").choose(0, recorder.clips[0])
 	Session.travel._works[Travel.Place.AGENCY] = room.get_node("ComputerSync").pack()
-	await _go_to(PLAZA, Travel.Place.PLAZA)
+	await _go_to(NEIGHBORHOOD, Travel.Place.NEIGHBORHOOD)
 	var notebook: EditingComputer = room.get_node("EditingComputer")
 	assert_eq(notebook.get_clips().size(), 0)
 	assert_eq(car.destination, Travel.Place.AGENCY)
 	record(60)
 	await ticks(65)
-	assert_eq(notebook.get_clips().size(), 1, "the plaza records too")
+	assert_eq(notebook.get_clips().size(), 1, "the neighborhood records too")
 	await _go_to(ROOM, Travel.Place.AGENCY)
 	var computer: EditingComputer = room.get_node("EditingComputer")
 	assert_eq(computer.get_clips().size(), 1)
@@ -154,8 +154,8 @@ func test_each_place_keeps_its_own_work() -> void:
 
 
 func test_arrives_beside_the_car_standing_on_the_floor() -> void:
-	for scene: PackedScene in [PLAZA, ROOM]:
-		await _go_to(scene, Travel.Place.PLAZA if scene == PLAZA else Travel.Place.AGENCY)
+	for place: Travel.Place in [Travel.Place.NEIGHBORHOOD, Travel.Place.AGENCY]:
+		await _go_to(ROOM if place == Travel.Place.AGENCY else NEIGHBORHOOD, place)
 		var distance := player.global_position.distance_to(car.global_position)
 		assert_between(distance, 1.2, 2.2)
 		assert_between(player.position.y, -0.02, 0.1)
@@ -164,18 +164,8 @@ func test_arrives_beside_the_car_standing_on_the_floor() -> void:
 		assert_gt(ahead.dot(away.normalized()), 0.8, "looks away from the car")
 
 
-func test_nobody_leaves_the_plaza_walking() -> void:
-	await _go_to(PLAZA, Travel.Place.PLAZA)
-	for yaw: float in [0.0, PI / 2.0, PI, -PI / 2.0]:
-		put_player(Vector3(-9.0, 0.0, 4.0))
-		player.look_rotation = Vector3(0.0, yaw, 0.0)
-		await hold_action("move_forward", 330)
-		assert_lt(maxf(absf(player.position.x), absf(player.position.z)), 13.2)
-		assert_almost_eq(player.position.y, 0.0, 0.05)
-
-
 func test_the_notebook_opens_the_editing_screen() -> void:
-	await _go_to(PLAZA, Travel.Place.PLAZA)
+	await _go_to(NEIGHBORHOOD, Travel.Place.NEIGHBORHOOD)
 	var notebook: EditingComputer = room.get_node("EditingComputer")
 	put_player(notebook.to_global(Vector3(0.0, 0.0, 0.9)))
 	aim(notebook.to_global(Vector3(0.0, 1.0, -0.2)))
