@@ -159,7 +159,7 @@ func show_standing() -> void:
 
 
 func fall() -> void:
-	if state != State.STANDING:
+	if state != State.STANDING or _player.is_riding:
 		return
 	state = State.FALLEN
 	is_flying = true

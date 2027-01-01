@@ -29,7 +29,7 @@ var viewing: Camcorder
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player.is_standing():
+	if not _player.is_standing() or _player.is_riding:
 		return
 	if event.is_action_pressed("toggle_tripod"):
 		toggle_tripod()

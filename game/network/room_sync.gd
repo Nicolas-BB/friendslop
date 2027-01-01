@@ -82,6 +82,8 @@ func _ready() -> void:
 	if multiplayer.is_server():
 		names[HOST_ID] = player_name
 		_spots[0] = HOST_ID
+		if Session.travel.came_by_car:
+			_put_player(_get_spot(0), _get_spot_turn())
 	else:
 		enter()
 
@@ -190,11 +192,20 @@ func _hear_hello(new_name: String, outfit: PackedByteArray) -> void:
 	_spots[spot] = id
 	_said[id] = SnapshotBuffer.new()
 	var remote := _add_remote(id)
-	remote.position = SPOTS[spot]
+	remote.position = _get_spot(spot)
 	remote.wear(Outfit.from_bytes(outfit))
-	_hear_spot.rpc_id(id, spot)
+	_hear_spot.rpc_id(id, _get_spot(spot), _get_spot_turn())
 	_tell_people()
 	joined.emit(id)
+
+
+## After a trip the players get out of the car.
+func _get_spot(spot: int) -> Vector3:
+	return Car.find_in(owner).get_arrival_spot(spot) if Session.travel.came_by_car else SPOTS[spot]
+
+
+func _get_spot_turn() -> float:
+	return Car.find_in(owner).get_arrival_turn() if Session.travel.came_by_car else 0.0
 
 
 ## When the answers take a little longer to come, ENet throws away some of the fast messages
@@ -393,9 +404,8 @@ func _hear_people(new_names: Dictionary, outfits: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _hear_spot(spot: int) -> void:
-	_player.position = SPOTS[spot]
-	_player.reset_physics_interpolation()
+func _hear_spot(at: Vector3, turn: float) -> void:
+	_put_player(at, turn)
 
 
 func _on_grabbed(_prop: RigidBody3D, point: Vector3) -> void:
@@ -412,6 +422,12 @@ func _on_let_go(throw_direction: Vector3) -> void:
 
 
 #endregion
+
+
+func _put_player(at: Vector3, turn: float) -> void:
+	_player.position = at
+	_player.look_rotation = Vector3(0.0, turn, 0.0)
+	_player.reset_physics_interpolation()
 
 
 func _on_outfit_changed() -> void:
@@ -440,7 +456,7 @@ func _show_player(player: Player, from: Array, to: Array, weight: float) -> void
 	# for a very fast move, and throw the props in the way.
 	var has_jumped := player.position.distance_to(last_position) > MAX_STEP
 	var collision: CollisionShape3D = player.get_node("Collision")
-	collision.disabled = has_jumped or not player.is_standing()
+	collision.disabled = has_jumped or not player.is_standing() or player.is_riding
 
 
 ## What a player holds, in a way that every PC understands: whose body it is, or

@@ -15,6 +15,12 @@ Na primeira vez, o Windows pergunta sobre o **Firewall**: clique em **Permitir**
 
 Todos podem gravar, assistir aos trechos e montar o comercial juntos, cada um na própria tela. Quando alguém aperta **"Assistir ao comercial"**, ele abre para a sala inteira.
 
+### Viagem de carro
+
+O carro da garagem leva a turma até a praça, e o de lá traz de volta. Mire nele e aperte **E** para entrar ou sair. Ele só parte **com todos dentro**, depois de uma contagem de 3 segundos.
+
+A filmadora vai junto. Cada lugar guarda os próprios trechos e o próprio comercial: o que foi gravado na praça é montado no **notebook perto do carro**, e o que foi gravado na agência, no computador de lá. Dá para entrar na sala com a turma já na praça.
+
 ### Roupa e tela cheia
 
 A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência, e só vale depois de **Salvar personagem**. A **tela cheia** fica em **Opções** e no menu do **Esc**.
@@ -50,7 +56,8 @@ Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, c
 | Abrir ou fechar o tripé | T |
 | Olhar pela câmera | C |
 | Assistir aos trechos (X apaga) | R |
-| Usar o computador ou o guarda-roupa | E perto dele |
+| Usar o computador, o notebook ou o guarda-roupa | E perto dele |
+| Entrar no carro e sair | E mirando nele |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
 | Menu, volume, microfone e tela cheia | Esc |

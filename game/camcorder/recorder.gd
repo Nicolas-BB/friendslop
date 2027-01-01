@@ -28,8 +28,9 @@ var state := State.IDLE
 ## How long the countdown or the recording has been going, in seconds.
 var time := 0.0
 var clips: Array[Clip] = []
+## Of the clips, to never repeat one.
+var last_id := 0
 var _current: Clip
-var _last_id := 0
 
 @onready var _camcorder: Camcorder = owner
 @onready var _light: MeshInstance3D = owner.get_node("PanTilt/RecordLight")
@@ -90,8 +91,8 @@ func stop() -> void:
 		_beep()
 		clip.trim_voices()
 		if clip.get_length() >= MIN_CLIP_TIME:
-			_last_id += 1
-			clip.id = _last_id
+			last_id += 1
+			clip.id = last_id
 			add(clip)
 
 

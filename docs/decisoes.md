@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB e as TP, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS e as VG, de 2026-12-31.
 
 ## Base do jogo
 
@@ -204,6 +204,19 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | ED3-A | Nos trechos, o vídeo ocupa a tela toda, com uma faixa escura embaixo: o nome do trecho, a barra verde e as teclas desenhadas. Antes de apagar, abre o cartão "Apagar este trecho?". Tudo continua pelo teclado. |
 | ED4-A | Os avisos durante o jogo e o estado da filmadora viram uma etiqueta escura, com a tecla em destaque. |
 | ED5-A | A edição tem o botão "Voltar (Esc)", que funciona com o mouse e com a tecla. |
+| MS1-A | A primeira missão se passa numa praça com um quiosque de bebidas, ao ar livre. |
+| MS2-A | São três PRs: a viagem, com um mapa simples de blocos; o cenário da praça; e a escolha da missão no PC. |
+| MS3-A | O carro só sai quando todos estão dentro dele. |
+| MS4-A | O comercial é montado na agência: a turma grava na missão, volta de carro com a filmadora e usa o PC de lá. Mudou com a VG1-B. |
+| MS5-A | A missão não tem limite de tempo, por enquanto. |
+| MS6-B | Dá para entrar na sala durante a missão, e quem chega aparece direto nela. |
+| VG1-B | Os trechos da missão são assistidos e montados lá mesmo, num notebook perto do carro. Dois mapas nunca ficam carregados juntos. |
+| VG2-A | Para entrar no carro, é só mirar nele e apertar `E`. O boneco some lá dentro, a câmera mostra o carro por fora e a tela diz "2 de 4 no carro". `E` de novo sai. |
+| VG3-A | Quando o último entra, começa uma contagem de 3 segundos. Se alguém sair do carro, ela para. |
+| VG4-A | O carregamento é a própria viagem: o carro sai de um lugar, anda pela rua e chega no outro, com a barra verde embaixo. |
+| VG5-A | A filmadora vai sempre junto, no porta-malas. |
+| VG6-A | Cada mapa começa arrumado a cada viagem. Os trechos, as cenas escolhidas e os efeitos continuam. |
+| VG7-B | Todos entram no mapa novo ao mesmo tempo, esperando o PC mais lento. |
 
 ## Identidade visual
 

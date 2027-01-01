@@ -23,7 +23,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_view") and _operator.viewing == null:
+	if _operator.viewing != null or _player.is_riding:
+		return
+	if event.is_action_pressed("toggle_view"):
 		show_view((view + 1) % View.size() as View)
 
 
