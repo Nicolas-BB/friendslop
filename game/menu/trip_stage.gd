@@ -38,7 +38,7 @@ var _has_arrived := false
 @onready var _camera: Node3D = $View
 @onready var _ground: Node3D = $Ground
 @onready var _fronts: Dictionary[Travel.Place, Node3D] = {
-	Travel.Place.AGENCY: $Agency, Travel.Place.PLAZA: $Plaza
+	Travel.Place.AGENCY: $Agency, Travel.Place.NEIGHBORHOOD: $Plaza
 }
 
 

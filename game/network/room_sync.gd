@@ -28,8 +28,8 @@ const MAX_NUMBER := 32767
 ## The ones of the rotation leave one bit free, and are never bigger than this.
 const MAX_HALF_NUMBER := 16383
 const MAX_TURN_PART := sqrt(0.5)
-## Positions go in millimeters, so nothing can be farther than 32 m from the middle.
-const POSITION_SCALE := 1000.0
+## Positions go in steps of 2 mm, so nothing can be farther than 65 m from the middle.
+const POSITION_SCALE := 500.0
 const BODY_PARTS := 6
 const NOTHING := -1
 const NOBODY := 0

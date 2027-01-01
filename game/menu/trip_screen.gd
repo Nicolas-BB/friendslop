@@ -15,8 +15,8 @@ func _ready() -> void:
 	_fit_view()
 	get_viewport().size_changed.connect(_fit_view)
 	var destination := Session.travel.place
-	var is_going := destination == Travel.Place.PLAZA
-	_stage.leave(Travel.Place.AGENCY if is_going else Travel.Place.PLAZA, destination)
+	var is_going := destination == Travel.Place.NEIGHBORHOOD
+	_stage.leave(Travel.Place.AGENCY if is_going else Travel.Place.NEIGHBORHOOD, destination)
 
 
 func _finish() -> void:

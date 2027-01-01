@@ -62,7 +62,7 @@ func test_a_place_arrives_almost_the_same() -> void:
 	var sent: Array[Transform3D] = [Transform3D(turn, Vector3(-5.4321, 1.2345, 6.0))]
 	var bytes := host._write_places(sent)
 	var place := guest._read_places(bytes, bytes, 0.0)[0]
-	assert_lt(place.origin.distance_to(sent[0].origin), 0.001)
+	assert_lt(place.origin.distance_to(sent[0].origin), 0.002)
 	assert_lt(place.basis.get_rotation_quaternion().angle_to(turn.get_rotation_quaternion()), 0.001)
 
 

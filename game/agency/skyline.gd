@@ -1,13 +1,11 @@
 @tool
 class_name Skyline
 extends Node3D
-## The city around the agency, only to be seen through the windows. It is always the same, and
+## The city around a place, only to be seen from far away. It is always the same, and
 ## everything of one kind is a single mesh, so it costs almost nothing to draw.
 
 const SEED := 7
 const BUILDING_COUNT := 56
-const NEAREST := 60.0
-const FARTHEST := 120.0
 const NEAR_COLOR := Color(0.6, 0.5, 0.72)
 ## What is far away fades into the color of the sky.
 const FAR_COLOR := Color(0.88, 0.68, 0.72)
@@ -15,12 +13,13 @@ const FAR_COLOR := Color(0.88, 0.68, 0.72)
 const SIDE_LIGHTS: Array[float] = [0.8, 1.08, 1.0, 0.74]
 ## One window every so many meters.
 const WINDOW_SIZE := 3.0
-const TREE_COUNT := 90
-const TREES_NEAREST := 22.0
-const TREES_FARTHEST := 38.0
 
 @export var building_material: Material
 @export var tree_material: Material
+## The nearest and the farthest from the middle, in meters. A bigger place pushes them away.
+@export var building_range := Vector2(60.0, 120.0)
+@export var tree_range := Vector2(22.0, 38.0)
+@export var tree_count := 90
 
 
 func _ready() -> void:
@@ -35,12 +34,12 @@ func _make_buildings(random: RandomNumberGenerator) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in BUILDING_COUNT:
 		var angle := TAU * (i + random.randf_range(-0.3, 0.3)) / BUILDING_COUNT
-		var distance := random.randf_range(NEAREST, FARTHEST)
+		var distance := random.randf_range(building_range.x, building_range.y)
 		var at := Vector3(cos(angle), 0.0, sin(angle)) * distance
 		var size := Vector3(
 			random.randi_range(3, 5), random.randi_range(4, 10), random.randi_range(3, 5)
 		)
-		var fade := inverse_lerp(NEAREST, FARTHEST, distance)
+		var fade := inverse_lerp(building_range.x, building_range.y, distance)
 		_add_building(tool, at, size * WINDOW_SIZE, NEAR_COLOR.lerp(FAR_COLOR, fade))
 	return tool.commit()
 
@@ -76,9 +75,9 @@ func _make_trees(random: RandomNumberGenerator) -> ArrayMesh:
 	ball.rings = 7
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in TREE_COUNT:
-		var angle := TAU * i / TREE_COUNT
-		var distance := random.randf_range(TREES_NEAREST, TREES_FARTHEST)
+	for i in tree_count:
+		var angle := TAU * i / tree_count
+		var distance := random.randf_range(tree_range.x, tree_range.y)
 		var width := random.randf_range(3.0, 5.5)
 		var at := Vector3(cos(angle) * distance, width * 0.25, sin(angle) * distance)
 		tool.append_from(ball, 0, Transform3D(Basis.from_scale(Vector3.ONE * width), at))
