@@ -107,6 +107,12 @@ func test_things_in_their_places(
 func test_things_out_of_their_places() -> void:
 	await _film_prop("TowerDuck", Vector3(30.0, 0.3, 4.0))
 	_assert_shows([])
+	# The right prop in the wrong place is almost there, and the others are only wrong.
+	var judge := RequestJudge.new(clip, room)
+	var all := ClientRequest.get_all()
+	assert_eq(judge.grade(all[Want.DUCK_IN_LAKE]), ClientVerdict.Grade.ALMOST)
+	assert_eq(judge.grade(all[Want.MUG_ON_WORKS]), ClientVerdict.Grade.WRONG)
+	assert_eq(judge.grade(all[Want.CARRY_IN_PARK]), ClientVerdict.Grade.WRONG)
 
 
 func test_nothing_is_ready_when_the_players_arrive() -> void:
@@ -234,14 +240,11 @@ func test_each_scene_is_worth_one_request() -> void:
 	var pouf := clip
 	# In any order, and the same clip twice does not help.
 	var clips: Array[Clip] = [pouf, duck, duck]
-	var scenes := RequestJudge.find_scenes(wanted, clips, room)
-	assert_true(scenes[0] in [1, 2])
-	assert_eq(scenes[1], -1)
-	assert_eq(scenes[2], 0)
+	assert_eq(RequestJudge.grade_all(wanted, clips, room), [2, 0, 2] as Array[int])
 	# One clip that shows two requests.
 	await _film(OVER_LAKE + Vector3(0.0, 1.5, 4.0), OVER_LAKE, 80)
 	assert_eq(_get_shown(), [Want.DUCK_IN_LAKE, Want.POUF_IN_MARKET] as Array[int])
 	clips = [clip, null, null]
-	assert_eq(RequestJudge.find_scenes(wanted, clips, room).count(-1), 2)
+	assert_eq(RequestJudge.grade_all(wanted, clips, room).count(0), 2)
 	clips = [clip, duck, null]
-	assert_eq(RequestJudge.find_scenes(wanted, clips, room), [1, -1, 0] as Array[int])
+	assert_eq(RequestJudge.grade_all(wanted, clips, room), [2, 0, 2] as Array[int])

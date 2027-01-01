@@ -21,8 +21,11 @@
 [ext_resource type="PackedScene" path="res://game/props/cushion.tscn" id="cushion"]
 [ext_resource type="PackedScene" path="res://game/props/pouf.tscn" id="pouf"]
 [ext_resource type="PackedScene" path="res://game/props/traffic_cone.tscn" id="cone"]
+[ext_resource type="PackedScene" path="res://game/missions/delivery/client_message.tscn" id="client_message"]
 
 [node name="Main" instance=ExtResource("room")]
+
+[node name="ClientMessage" parent="." instance=ExtResource("client_message")]
 
 [node name="Agency" parent="." instance=ExtResource("agency")]
 

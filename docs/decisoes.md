@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA, as FI, as CO e as PE, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA, as FI, as CO e as PE, de 2026-12-31, e as EN, de 2027-01-01.
 
 ## Base do jogo
 
@@ -251,6 +251,14 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | PE6 | A lista e o tom das pistas, na tabela abaixo. O pato que já começava no lago saiu de lá, e o pedido 7 não é sorteado para quem joga sozinho. |
 | PE7-A | A tecla `P` abre e fecha o papel. |
 | PE8-A | A ordem não importa: cada pedido precisa aparecer numa cena do comercial. |
+| EN1-A | Só dá para enviar com as 3 cenas preenchidas. |
+| EN2-A | Alguém pede o envio no notebook, e cada um confirma com uma tecla, de onde estiver. Uma recusa ou 30 segundos sem todas as respostas cancelam. |
+| EN3-A | `Y` confirma e `N` recusa. |
+| EN4-A | Cada pedido vale 2 pontos se estiver certo e 1 se for "quase": o objeto certo apareceu, mas faltou o lugar ou a ação. No pedido 7, que não tem objeto, "quase" é carregar fora do parque. De 0 a 6 pontos, as estrelas são 1, 2, 2, 3, 4, 4 e 5. |
+| EN5-A | O cliente comenta com humor e, no que não ficou certo, conta o que queria. |
+| EN6-A | Na cena da TV, os bonecos aparecem no sofá, vistos de fora. A câmera se aproxima, e o anúncio ocupa a tela toda. No fim, volta ao sofá e chega a mensagem do cliente. |
+| EN7-A | Depois das estrelas, todos ficam livres na agência. Entrar no carro começa uma missão nova, com outros pedidos e o bairro arrumado. |
+| EN8-A | São dois PRs: primeiro o envio, a nota e a mensagem numa tela simples; depois, a cena da TV. |
 
 Os pedidos (PE6). O jogador só lê a pista:
 

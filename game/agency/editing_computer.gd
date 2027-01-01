@@ -17,6 +17,8 @@ signal effect_changed(effect: RecordedEffect)
 signal effect_erased(effect: RecordedEffect)
 ## The player of this PC wants to show the commercial to the whole room (CR2-A).
 signal premiere_asked
+## The player of this PC wants to send the commercial to the client (EN2-A).
+signal delivery_asked
 
 const CAMCORDER_GROUP := &"camcorder"
 ## Of recorded effects (EF4-A).
@@ -45,6 +47,8 @@ var effects: Array[RecordedEffect] = []
 ## What the note of the client says. Each mission writes its own.
 var briefing := "Cliente: %s\n\nProduto: %s\n\n“%s”" % [CLIENT, PRODUCT, REQUEST]
 var scene_names: Array[String] = SCENES.duplicate()
+## In a mission, where a [ClientDelivery] sends the commercial.
+var takes_delivery := false
 
 
 ## Every clip recorded by the camcorders of the agency.
