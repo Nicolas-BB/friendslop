@@ -52,6 +52,35 @@ func test_climbs_the_tallest_building_up_to_the_roof() -> void:
 		assert_almost_eq(player.position.y, GROUND + tower.size.y * (level + 1), 0.1)
 
 
+func test_jumps_from_the_tallest_roof_to_the_next_one() -> void:
+	put_player(Vector3(4.0, 12.1, -46.0))
+	player.look_rotation = Vector3(0.0, PI / 2.0, 0.0)
+	await ticks(5)
+	Input.action_press("move_forward")
+	while player.position.x > 1.1 and player.is_standing():
+		await ticks(1)
+	Input.action_press("jump")
+	await ticks(90)
+	assert_between(player.position.x, -15.0, -3.0)
+	assert_between(player.position.y, 8.9, 10.5, "on the roof of 9 m")
+
+
+func test_crosses_the_alley_on_the_plank() -> void:
+	# From the roof on the right, over the low walls.
+	put_player(Vector3(-36.5, 6.1, 43.0))
+	player.look_rotation = Vector3(0.0, PI / 2.0, 0.0)
+	await ticks(5)
+	Input.action_press("move_forward")
+	while player.position.x > -37.2:
+		await ticks(1)
+	Input.action_press("jump")
+	await ticks(5)
+	Input.action_release("jump")
+	await ticks(100)
+	assert_lt(player.position.x, -42.5)
+	assert_gt(player.position.y, 5.9)
+
+
 func test_nobody_leaves_the_map_walking() -> void:
 	for yaw: float in [0.0, PI / 2.0, PI, -PI / 2.0]:
 		var out := Vector3.FORWARD.rotated(Vector3.UP, yaw)
