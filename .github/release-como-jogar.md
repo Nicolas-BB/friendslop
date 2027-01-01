@@ -29,7 +29,7 @@ São nove áreas separadas por ruas: obra, prédios, quadra, mercadinho, praça,
 
 No bairro, aperte **P** para ler os três pedidos do cliente. Cada um é uma **pista**: descubram que objeto, lugar ou ação ele quer, e gravem uma cena para cada pedido, em qualquer ordem. Tudo precisa **aparecer na imagem ao mesmo tempo**, por pelo menos 1 segundo. Os pedidos mudam a cada viagem.
 
-Com as três cenas montadas no notebook, alguém clica em **"Enviar ao cliente"**, e **todos** precisam confirmar com **Y** (**N** recusa). **A chance é uma só:** a turma volta para a agência, e o cliente responde com uma mensagem e de 1 a 5 estrelas. Depois disso, a próxima viagem é uma missão nova, e o que foi gravado no bairro some.
+Com as três cenas montadas no notebook, alguém clica em **"Enviar ao cliente"**, e **todos** precisam confirmar com **Y** (**N** recusa). **A chance é uma só:** a turma volta para a agência, assiste ao comercial na TV, no sofá (**Esc** pula, só para você), e o cliente responde com uma mensagem e de 1 a 5 estrelas. Depois disso, a próxima viagem é uma missão nova, e o que foi gravado no bairro some.
 
 ### Roupa e tela cheia
 

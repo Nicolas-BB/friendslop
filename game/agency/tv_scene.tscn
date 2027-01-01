@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/agency/tv_scene.gd" id="scene_script"]
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="Script" path="res://game/menu/key_tip.gd" id="tip_script"]
+[ext_resource type="Theme" path="res://game/menu/theme.tres" id="theme"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+
+[sub_resource type="QuadMesh" id="screen_mesh"]
+size = Vector2(1.76, 0.99)
+
+[node name="TvScene" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("scene_script")
+
+[node name="Seats" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.46, 0.2, 0)
+
+[node name="Tv" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.9, 0, 0)
+
+[node name="Frame" type="StaticBody3D" parent="Tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+script = ExtResource("block")
+size = Vector3(1.86, 1.09, 0.08)
+material = ExtResource("charcoal")
+radius = 0.03
+is_solid = false
+
+[node name="Screen" type="MeshInstance3D" parent="Tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.045)
+cast_shadow = 0
+mesh = SubResource("screen_mesh")
+
+[node name="Cabinet" type="StaticBody3D" parent="Tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+script = ExtResource("block")
+size = Vector3(1.6, 0.4, 0.42)
+material = ExtResource("wood")
+radius = 0.04
+is_solid = false
+
+[node name="Neck" type="StaticBody3D" parent="Tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, -0.02)
+script = ExtResource("block")
+size = Vector3(0.3, 0.16, 0.08)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="Wide" type="Marker3D" parent="."]
+transform = Transform3D(0.9805807, 0.0624407, -0.1859109, 0, 0.9479748, 0.3183456, 0.1961161, -0.3121636, 0.9295658, 3.6, 1.8, 3.3)
+
+[node name="Close" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.802, 1.05, 0)
+
+[node name="Front" type="Marker3D" parent="."]
+transform = Transform3D(0, 0.1483405, -0.9889364, 0, 0.9889364, 0.1483405, 1, 0, 0, 3.3, 1.2, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+cull_mask = 1048571
+fov = 60.0
+near = 0.03
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 13
+
+[node name="Picture" type="TextureRect" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Tip" type="PanelContainer" parent="Interface"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_type_variation = &"HintPanel"
+
+[node name="Keys" type="HBoxContainer" parent="Interface/Tip"]
+layout_mode = 2
+script = ExtResource("tip_script")
+keys = PackedStringArray("Esc")
+text = "Pular"

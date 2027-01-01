@@ -18,7 +18,6 @@ enum Mode { CLOSED, EDITING, PLAYING, END_CARD }
 const CLIP_CARD := preload("res://game/agency/clip_card.tscn")
 const PLAY_ICON := preload("res://game/agency/play.svg")
 const PAUSE_ICON := preload("res://game/agency/pause.svg")
-const END_CARD_TIME := 3.5
 ## Where the picture goes in the window while editing: left, top, right and bottom, from 0 to 1.
 ## It has the shape of the full screen, or the picture would not be the same there.
 const PREVIEW_AREA: Array[float] = [0.4275, 0.06, 0.9325, 0.565]
@@ -87,9 +86,6 @@ var _voice: VoiceSync
 
 
 func _ready() -> void:
-	$Window/EndCard/Brand.text = EditingComputer.BRAND
-	$Window/EndCard/Slogan.text = EditingComputer.SLOGAN
-	$Window/EndCard/Client.text = EditingComputer.CLIENT
 	_play_button.pressed.connect(play)
 	_send_button.pressed.connect(func() -> void: _computer.delivery_asked.emit())
 	_back_button.pressed.connect(close)
@@ -139,7 +135,7 @@ func _process(delta: float) -> void:
 				_show_end_card()
 		Mode.END_CARD:
 			_time += delta
-			if _time >= END_CARD_TIME:
+			if _time >= EndCard.TIME:
 				_leave_commercial()
 
 

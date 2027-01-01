@@ -236,7 +236,7 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | BA2 | Dá para entrar na maioria dos prédios. |
 | BA3-A | Não há mapa na tela. Os jogadores se acham pelos pontos altos, como o guindaste e a caixa-d'água, e pelas placas das esquinas. |
 | BA4-A | `Shift` corre. O boneco balança mais e cai se bater em alguma coisa. Vem num PR próprio. |
-| FI1-A | O anúncio é assistido na agência: o envio leva todos de volta, sentados no sofá em frente à TV. Só nessa hora o bairro também fica carregado, escondido (exceção à VG1-B). |
+| FI1-A | O anúncio é assistido na agência: o envio leva todos de volta, sentados no sofá em frente à TV. A ideia era deixar o bairro carregado, escondido, só nessa hora. **Proposto:** levar na viagem apenas a aparência das 3 cenas, e assim o bairro fecha normalmente (VG1-B continua valendo). |
 | FI2-A | Qualquer um pode enviar, mas todos precisam confirmar, porque a chance é uma só. |
 | CO1-A | A corrida vai a 7 m/s. Andar continua a 4,5. |
 | CO2-A | Correr contra parede, móvel fixo ou objeto pesado derruba. Os objetos leves saem voando. |

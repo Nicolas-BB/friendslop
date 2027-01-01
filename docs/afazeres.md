@@ -70,7 +70,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Correr com `Shift` (BA4-A, CO1-A a CO5-A)
 - [x] Pedidos do cliente em forma de pista, conferidos pelo jogo (NV3-A a NV5-A, PE1-A a PE8-A)
 - [x] Envio para o cliente, com a confirmação de todos, as estrelas e a mensagem (NV6, FI2-A, EN1-A a EN5-A, EN7-A)
-- [ ] Cena da TV, com todos no sofá da agência (FI1-A, EN6-A)
+- [x] Cena da TV, com todos no sofá da agência (FI1-A, EN6-A)
 - [ ] Interações do bairro (PR3-A, PR4, NV7)
 - [ ] Visual do bairro, a partir da imagem de referência (PR1-A)
 - [ ] Escolha da missão no PC da agência (L5)
