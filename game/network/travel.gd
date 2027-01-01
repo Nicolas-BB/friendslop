@@ -6,6 +6,9 @@ extends Node
 ## The host arrives first. Then the others change their scene and say hello to the new room,
 ## as when they joined. When nobody is missing, everyone sees the new place at once (VG7-B).
 
+## They leave with the commercial sent. The last moment when the old place is still there.
+signal commercial_sent
+
 enum Place { AGENCY, NEIGHBORHOOD }
 
 const SCENES: Dictionary[Place, String] = {
@@ -23,6 +26,8 @@ var came_by_car := false
 var screen: LoadingScreen
 ## The answer of the client, which waits here for the [ClientMessage] of the agency, or null.
 var verdict: ClientVerdict
+## The commercial for the [TvScene], or null.
+var premiere: Premiere
 ## Host only: the work left in each place.
 var _works: Dictionary[Place, RoomWork] = {}
 ## Host only: who is still on the way.
@@ -44,10 +49,21 @@ func reset() -> void:
 	place = Place.AGENCY
 	came_by_car = false
 	verdict = null
+	carry(null)
 	_works.clear()
 	_missing.clear()
 	_is_host_there = false
 	_trip += 1
+
+
+## Keeps [param new_premiere] from one place to the other. With null, it only lets go of the
+## last one.
+func carry(new_premiere: Premiere) -> void:
+	if premiere != null:
+		premiere.queue_free()
+	premiere = new_premiere
+	if premiere != null:
+		add_child(premiere)
 
 
 func is_covering() -> bool:
@@ -83,8 +99,12 @@ func get_work() -> RoomWork:
 func _go(destination: Place) -> void:
 	_close_screen()
 	_trip += 1
+	carry(null)
+	if verdict != null:
+		commercial_sent.emit()
 	place = destination
-	came_by_car = true
+	# After the TV they are in the lobby, and not beside the car.
+	came_by_car = verdict == null
 	screen = LoadingScreen.open(get_tree(), SCENES[destination], TRIP_SCENE)
 	screen.can_change = false
 	screen.can_open = false

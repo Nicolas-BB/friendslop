@@ -1,7 +1,9 @@
 class_name ClientMessage
 extends CanvasLayer
 ## The answer of the client, back at the agency: the stars, the message and a comment on each
-## request (NV6-A, EN5-A). Each player closes their own.
+## request (NV6-A, EN5-A). It comes after the [TvScene], and each player closes their own.
+
+signal closed
 
 const STAR := preload("res://game/menu/icons/star.svg")
 const STAR_SIZE := Vector2(52, 52)
@@ -19,6 +21,7 @@ const GRADE_WIDTH := 76.0
 @onready var _comments: Control = %Comments
 @onready var _close_button: Button = %Close
 @onready var _player: Player = owner.get_node("Player")
+@onready var _tv_scene: TvScene = owner.get_node("TvScene")
 
 
 func _ready() -> void:
@@ -28,7 +31,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible and Session.travel.verdict != null and not Session.travel.is_covering():
+	if visible or Session.travel.verdict == null:
+		return
+	if not Session.travel.is_covering() and not _tv_scene.is_busy():
 		_open(Session.travel.verdict)
 		Session.travel.verdict = null
 
@@ -46,6 +51,7 @@ func close() -> void:
 	visible = false
 	_player.is_in_menu = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	closed.emit()
 
 
 func _open(verdict: ClientVerdict) -> void:

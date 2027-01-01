@@ -34,6 +34,7 @@ func _ready() -> void:
 	_room_sync.joined.connect(_tell)
 	multiplayer.peer_disconnected.connect(func(id: int) -> void: votes.erase(id))
 	multiplayer.server_disconnected.connect(set_physics_process.bind(false))
+	Session.travel.commercial_sent.connect(_pack_premiere)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +69,16 @@ func answer(is_yes: bool) -> void:
 
 func has_confirmed() -> bool:
 	return _player.id in votes
+
+
+## On every PC, just before leaving. Who has just joined may not have the clips yet, and then
+## goes straight to the answer of the client.
+func _pack_premiere() -> void:
+	if not _computer.is_complete():
+		return
+	var premiere := Premiere.make()
+	Session.travel.carry(premiere)
+	premiere.pack(_computer, owner)
 
 
 #region Host

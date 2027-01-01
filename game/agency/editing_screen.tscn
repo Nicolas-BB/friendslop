@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/agency/effects_player.gd" id="effects_script"]
 [ext_resource type="Texture2D" path="res://game/agency/pause.svg" id="pause_icon"]
 [ext_resource type="Texture2D" path="res://game/menu/icons/back.svg" id="back"]
+[ext_resource type="PackedScene" path="res://game/agency/end_card.tscn" id="end_card"]
 
 [sub_resource type="FontVariation" id="bold_font"]
 variation_embolden = 0.7
@@ -415,40 +416,6 @@ current = true
 fov = 60.0
 near = 0.03
 
-[node name="EndCard" type="ColorRect" parent="Window"]
+[node name="EndCard" parent="Window" instance=ExtResource("end_card")]
 visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.1, 0.6, 0.72, 1)
-
-[node name="Brand" type="Label" parent="Window/EndCard"]
-layout_mode = 1
-anchor_top = 0.25
-anchor_right = 1.0
-anchor_bottom = 0.55
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 120
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Slogan" type="Label" parent="Window/EndCard"]
-layout_mode = 1
-anchor_top = 0.56
-anchor_right = 1.0
-anchor_bottom = 0.66
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Client" type="Label" parent="Window/EndCard"]
-layout_mode = 1
-anchor_top = 0.88
-anchor_right = 1.0
-anchor_bottom = 0.95
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-vertical_alignment = 1

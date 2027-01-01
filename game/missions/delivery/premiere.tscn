@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/missions/delivery/premiere.gd" id="premiere_script"]
+[ext_resource type="Script" path="res://game/camcorder/clip_stage.gd" id="stage_script"]
+[ext_resource type="Script" path="res://game/agency/effects_player.gd" id="effects_script"]
+[ext_resource type="PackedScene" path="res://game/agency/end_card.tscn" id="end_card"]
+
+[node name="Premiere" type="SubViewport"]
+own_world_3d = true
+audio_listener_enable_3d = true
+handle_input_locally = false
+gui_disable_input = true
+size_2d_override_stretch = true
+render_target_update_mode = 0
+script = ExtResource("premiere_script")
+
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("effects_script")
+
+[node name="Scene1" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("stage_script")
+
+[node name="Camera" type="Camera3D" parent="Scene1"]
+fov = 60.0
+near = 0.03
+
+[node name="Scene2" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("stage_script")
+
+[node name="Camera" type="Camera3D" parent="Scene2"]
+fov = 60.0
+near = 0.03
+
+[node name="Scene3" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("stage_script")
+
+[node name="Camera" type="Camera3D" parent="Scene3"]
+fov = 60.0
+near = 0.03
+
+[node name="EndCard" parent="." instance=ExtResource("end_card")]
+visible = false

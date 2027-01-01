@@ -22,10 +22,13 @@
 [ext_resource type="PackedScene" path="res://game/props/pouf.tscn" id="pouf"]
 [ext_resource type="PackedScene" path="res://game/props/traffic_cone.tscn" id="cone"]
 [ext_resource type="PackedScene" path="res://game/missions/delivery/client_message.tscn" id="client_message"]
+[ext_resource type="PackedScene" path="res://game/agency/tv_scene.tscn" id="tv_scene"]
 
 [node name="Main" instance=ExtResource("room")]
 
 [node name="ClientMessage" parent="." instance=ExtResource("client_message")]
+
+[node name="TvScene" parent="." instance=ExtResource("tv_scene")]
 
 [node name="Agency" parent="." instance=ExtResource("agency")]
 
