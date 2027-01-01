@@ -29,6 +29,8 @@ São nove áreas separadas por ruas: obra, prédios, quadra, mercadinho, praça,
 
 No bairro, aperte **P** para ler os três pedidos do cliente. Cada um é uma **pista**: descubram que objeto, lugar ou ação ele quer, e gravem uma cena para cada pedido, em qualquer ordem. Tudo precisa **aparecer na imagem ao mesmo tempo**, por pelo menos 1 segundo. Os pedidos mudam a cada viagem.
 
+Com as três cenas montadas no notebook, alguém clica em **"Enviar ao cliente"**, e **todos** precisam confirmar com **Y** (**N** recusa). **A chance é uma só:** a turma volta para a agência, e o cliente responde com uma mensagem e de 1 a 5 estrelas. Depois disso, a próxima viagem é uma missão nova, e o que foi gravado no bairro some.
+
 ### Roupa e tela cheia
 
 A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência, e só vale depois de **Salvar personagem**. A **tela cheia** fica em **Opções** e no menu do **Esc**.
@@ -68,6 +70,7 @@ Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, c
 | Usar o computador, o notebook ou o guarda-roupa | E perto dele |
 | Entrar no carro e sair | E mirando nele |
 | Ler os pedidos do cliente, no bairro | P |
+| Confirmar ou recusar o envio ao cliente | Y ou N |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
 | Menu, volume, microfone e tela cheia | Esc |

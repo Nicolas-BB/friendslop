@@ -21,6 +21,8 @@ var place := Place.AGENCY
 var came_by_car := false
 ## Over the game while a place opens. It leaves by itself.
 var screen: LoadingScreen
+## The answer of the client, which waits here for the [ClientMessage] of the agency, or null.
+var verdict: ClientVerdict
 ## Host only: the work left in each place.
 var _works: Dictionary[Place, RoomWork] = {}
 ## Host only: who is still on the way.
@@ -41,6 +43,7 @@ func reset() -> void:
 	_close_screen()
 	place = Place.AGENCY
 	came_by_car = false
+	verdict = null
 	_works.clear()
 	_missing.clear()
 	_is_host_there = false
@@ -57,15 +60,17 @@ func open_first_place() -> void:
 	screen.opened.connect(_let_people_in)
 
 
-## Host only: everyone leaves for [param destination], and [param work] stays here.
-func start(destination: Place, work: RoomWork) -> void:
+## Host only: everyone leaves for [param destination], and [param work] stays here. They take
+## [param new_verdict] along when they sent the commercial.
+func start(destination: Place, work: RoomWork, new_verdict: ClientVerdict = null) -> void:
 	_works[place] = work
+	verdict = new_verdict
 	# Who joined now would find no room to say hello to.
 	multiplayer.multiplayer_peer.refuse_new_connections = true
 	_is_host_there = false
 	_missing.assign(multiplayer.get_peers())
 	for id in _missing:
-		_hear_start.rpc_id(id, destination)
+		_hear_start.rpc_id(id, destination, verdict.to_data() if verdict != null else [])
 	_go(destination)
 	screen.can_change = true
 
@@ -153,8 +158,9 @@ func _hear_place(new_place: int) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _hear_start(destination: int) -> void:
+func _hear_start(destination: int, new_verdict: Array) -> void:
 	if destination in SCENES:
+		verdict = ClientVerdict.from_data(new_verdict)
 		_go(destination as Place)
 
 

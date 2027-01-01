@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://game/props/mug.tscn" id="mug"]
 [ext_resource type="Script" path="res://game/missions/requests/client_requests.gd" id="requests_script"]
 [ext_resource type="PackedScene" path="res://game/missions/requests/request_paper.tscn" id="request_paper"]
+[ext_resource type="Script" path="res://game/missions/delivery/client_delivery.gd" id="delivery_script"]
+[ext_resource type="PackedScene" path="res://game/missions/delivery/delivery_panel.tscn" id="delivery_panel"]
 
 [node name="Main" instance=ExtResource("room")]
 
@@ -33,6 +35,11 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.06, 40)
 script = ExtResource("requests_script")
 
 [node name="RequestPaper" parent="." instance=ExtResource("request_paper")]
+
+[node name="ClientDelivery" type="Node" parent="."]
+script = ExtResource("delivery_script")
+
+[node name="DeliveryPanel" parent="." instance=ExtResource("delivery_panel")]
 
 [node name="Camcorder" parent="Props" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.41, 37.5)

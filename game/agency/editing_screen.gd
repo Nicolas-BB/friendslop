@@ -76,6 +76,7 @@ var _voice: VoiceSync
 @onready var _dub_button: Button = $Window/Dub
 @onready var _effects: EffectsPlayer = $Effects
 @onready var _play_button: Button = $Window/Play
+@onready var _send_button: Button = $Window/Send
 @onready var _back_button: Button = $Window/Back
 @onready var _end_card: Control = $Window/EndCard
 @onready var _player: Player = owner
@@ -90,6 +91,7 @@ func _ready() -> void:
 	$Window/EndCard/Slogan.text = EditingComputer.SLOGAN
 	$Window/EndCard/Client.text = EditingComputer.CLIENT
 	_play_button.pressed.connect(play)
+	_send_button.pressed.connect(func() -> void: _computer.delivery_asked.emit())
 	_back_button.pressed.connect(close)
 	_pause_button.pressed.connect(_toggle_pause)
 	_bar.drag_started.connect(_hold_time.bind(true))
@@ -113,6 +115,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# The trip needs the 3D, which every window turns off.
+	if Session.travel.is_covering():
+		_close_the_rest()
+		if is_open():
+			close()
 	_hint.visible = mode == Mode.CLOSED and _find_computer() != null
 	match mode:
 		Mode.EDITING:
@@ -186,6 +193,7 @@ func _show_window(computer: EditingComputer) -> void:
 	_computer = computer
 	_voice = computer.owner.get_node("VoiceSync")
 	_briefing.text = computer.briefing
+	_send_button.visible = computer.takes_delivery
 	if not _computer.changed.is_connected(_on_computer_changed):
 		_computer.changed.connect(_on_computer_changed)
 	# The window takes the mouse, so the player would never let go.
@@ -636,6 +644,7 @@ func _update_texts() -> void:
 	_track.show_effects(_computer)
 	_erase_button.visible = _selected != null
 	_play_button.disabled = not _computer.can_play() or _dub != null
+	_send_button.disabled = _play_button.disabled
 	var is_full := _computer.effects.size() >= EditingComputer.MAX_EFFECTS
 	var has_scene := _computer.find_scene(0.0) != NO_SCENE
 	_dub_button.disabled = (_dub == null and (is_full or not has_scene or _computer.is_recording()))
@@ -648,6 +657,8 @@ func _update_texts() -> void:
 		_status.text = "Nenhum trecho gravado. Grave as cenas com a filmadora e volte aqui."
 	elif _computer.is_complete() and _computer.is_recording():
 		_status.text = "A filmadora está gravando. Dá para assistir quando ela parar."
+	elif _computer.is_complete() and _computer.takes_delivery:
+		_status.text = "Tudo pronto! Assistam ao comercial e, quando estiver bom, enviem ao cliente."
 	elif _computer.is_complete():
 		_status.text = "Tudo pronto! Assista ao comercial, ou arraste outro trecho para trocar."
 	else:

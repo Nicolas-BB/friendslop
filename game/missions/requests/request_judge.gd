@@ -63,6 +63,8 @@ var _room: Node3D
 var _map: Node3D
 ## The first name in the keys of each player.
 var _people: Array[StringName] = []
+## By the name of their scene file.
+var _props: Dictionary[StringName, Array] = {}
 
 
 func _init(clip: Clip, room: Node3D) -> void:
@@ -72,59 +74,90 @@ func _init(clip: Clip, room: Node3D) -> void:
 	_people.assign(clip.outfits.keys())
 
 
-## For each request, the scene that shows it, or -1. Any order will do, but a scene is only
-## worth one request (PE8-A).
-static func find_scenes(
+## The [enum ClientVerdict.Grade] of each request. Any order will do, but a scene is only worth
+## one request (PE8-A), so it looks for the way to share them that gives the most points.
+static func grade_all(
 	requests: Array[ClientRequest], clips: Array[Clip], room: Node3D
 ) -> Array[int]:
-	var shows := []
+	var judges: Array[RequestJudge] = []
+	for clip in clips:
+		if clip != null:
+			judges.append(RequestJudge.new(clip, room))
+	var table := []
 	for request in requests:
-		var scenes: Array[int] = []
-		for i in clips.size():
-			if clips[i] != null and RequestJudge.new(clips[i], room).is_shown(request):
-				scenes.append(i)
-		shows.append(scenes)
-	var best: Array[int] = []
-	best.resize(requests.size())
-	best.fill(-1)
-	return _match(shows, 0, best.duplicate(), best)
+		table.append(judges.map(func(judge: RequestJudge) -> int: return judge.grade(request)))
+	return _share(table, 0, [])
+
+
+func grade(request: ClientRequest) -> ClientVerdict.Grade:
+	if is_shown(request):
+		return ClientVerdict.Grade.RIGHT
+	if _is_seen_for(ClientRequest.SEEN_TIME, _is_almost_at.bind(request)):
+		return ClientVerdict.Grade.ALMOST
+	return ClientVerdict.Grade.WRONG
 
 
 func is_shown(request: ClientRequest) -> bool:
+	return _is_seen_for(request.needed_time, _is_shown_at.bind(request))
+
+
+## The best grades from the request number [param index] on, with the scenes not
+## [param taken] yet. The table has a row for each request and a column for each scene.
+static func _share(table: Array, index: int, taken: Array) -> Array[int]:
+	var best: Array[int] = []
+	if index == table.size():
+		return best
+	var best_points := -1
+	for scene in range(-1, table[index].size()):
+		if scene in taken:
+			continue
+		var is_free := scene == -1
+		var grades: Array[int] = [0 if is_free else table[index][scene]]
+		grades.append_array(_share(table, index + 1, taken if is_free else taken + [scene]))
+		var points: int = grades.reduce(func(sum: int, each: int) -> int: return sum + each)
+		if points > best_points:
+			best_points = points
+			best = grades
+	return best
+
+
+## Adds up every moment of the clip when [param test] is true.
+func _is_seen_for(seconds: float, test: Callable) -> bool:
 	var seen := 0.0
 	for frame in range(0, _clip.lens.size(), FRAME_STEP):
-		if _is_shown_at(request, frame):
+		if test.call(frame):
 			seen += FRAME_STEP / float(Engine.physics_ticks_per_second)
-			if seen >= request.needed_time - 0.01:
+			if seen >= seconds - 0.01:
 				return true
 	return false
 
 
-## Tries every way to share the scenes, and keeps the one with the most requests.
-static func _match(shows: Array, index: int, taken: Array[int], best: Array[int]) -> Array[int]:
-	if index == shows.size():
-		return taken.duplicate() if best.count(-1) > taken.count(-1) else best
-	for scene: int in shows[index] + [-1]:
-		if scene == -1 or scene not in taken.slice(0, index):
-			taken[index] = scene
-			best = _match(shows, index + 1, taken, best)
-	taken[index] = -1
-	return best
+## The right prop, with no place and no action. The request with no prop is its action, done
+## anywhere (EN4-A).
+func _is_almost_at(frame: int, request: ClientRequest) -> bool:
+	for key in _find_props(request.prop):
+		if _clip.tracks[key].visibility[frame] == 1:
+			var size := _get_size(_room.get_node(key))
+			if _is_in_picture(_get_place(key, frame).origin, size, frame):
+				return true
+	if not request.prop.is_empty():
+		return false
+	for person in _people:
+		if _is_person_seen(person, frame) and _does(person, request.action, frame):
+			return true
+	return false
 
 
-func _is_shown_at(request: ClientRequest, frame: int) -> bool:
+func _is_shown_at(frame: int, request: ClientRequest) -> bool:
 	var props: Array[Vector3] = []
-	for key in _clip.tracks:
-		if _is_prop(key, request.prop) and _is_prop_shown(request, key, frame):
+	for key in _find_props(request.prop):
+		if _is_prop_shown(request, key, frame):
 			props.append(_get_place(key, frame).origin)
 	if request.action == ClientRequest.Action.NONE:
 		return not props.is_empty()
 	for person in _people:
-		# Who is in the car or already left is not seen.
-		if _clip.tracks[_get_key(person, TORSO)].visibility[frame] == 0:
-			continue
 		var at := _get_part(person, TORSO, frame).origin
-		if not _is_in(request.place, at) or not _is_in_picture(at, PERSON_SIZE, frame):
+		if not _is_in(request.place, at) or not _is_person_seen(person, frame):
 			continue
 		if not _does(person, request.action, frame):
 			continue
@@ -136,11 +169,25 @@ func _is_shown_at(request: ClientRequest, frame: int) -> bool:
 	return false
 
 
-func _is_prop(key: NodePath, prop: StringName) -> bool:
-	if prop.is_empty() or key.get_name(0) in _people:
+## Who is in the car or already left is not seen.
+func _is_person_seen(person: StringName, frame: int) -> bool:
+	if _clip.tracks[_get_key(person, TORSO)].visibility[frame] == 0:
 		return false
-	var node := _room.get_node_or_null(key)
-	return node != null and node.scene_file_path.get_file().get_basename() == prop
+	return _is_in_picture(_get_part(person, TORSO, frame).origin, PERSON_SIZE, frame)
+
+
+## The keys of every prop of this kind.
+func _find_props(kind: StringName) -> Array[NodePath]:
+	if not _props.has(kind):
+		var found: Array[NodePath] = []
+		for key in _clip.tracks:
+			if kind.is_empty() or key.get_name(0) in _people:
+				continue
+			var node := _room.get_node_or_null(key)
+			if node != null and node.scene_file_path.get_file().get_basename() == kind:
+				found.append(key)
+		_props[kind] = found
+	return _props[kind]
 
 
 ## The place counts for the prop only when nobody has to act: then it counts for them.
@@ -186,10 +233,9 @@ func _is_lying(person: StringName, frame: int) -> bool:
 
 func _drinks(person: StringName, frame: int) -> bool:
 	var mouth := _get_part(person, HEAD, frame).orthonormalized() * SodaCan.MOUTH_POINT
-	for key in _clip.tracks:
-		if _is_prop(key, &"soda_can"):
-			if _get_place(key, frame).origin.distance_to(mouth) < MOUTH_DISTANCE:
-				return true
+	for key in _find_props(&"soda_can"):
+		if _get_place(key, frame).origin.distance_to(mouth) < MOUTH_DISTANCE:
+			return true
 	return false
 
 
