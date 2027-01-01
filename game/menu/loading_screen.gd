@@ -21,6 +21,7 @@ const TIPS: Array[String] = [
 	"Ponha a filmadora no *tripé* para aparecer na cena.",
 	"Um colega caiu? Dá para *agarrar e arremessar*.",
 	"Aperte *TAB* para ver quem está na sala.",
+	"Segure *SHIFT* para correr, mas cuidado com as paredes.",
 	"Na montagem, grave *efeitos sonoros* com o seu microfone.",
 	"Passe no *guarda-roupa* antes de gravar.",
 ]

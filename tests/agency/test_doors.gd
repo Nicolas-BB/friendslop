@@ -38,6 +38,15 @@ func test_walks_through_the_doors_both_ways(
 	assert_true(player.is_standing(), "the doors hurt nobody who only walks")
 
 
+func test_runs_through_the_doors_standing(
+	way: Vector3 = use_parameters([LOUNGE_WAY, GARAGE_WAY])
+) -> void:
+	Input.action_press("run")
+	await _walk(way, EAST, 38)
+	assert_gt(player.position.x, 7.3, "went into the other room")
+	assert_true(player.is_standing())
+
+
 func test_the_door_opens_to_where_it_is_pushed_and_closes() -> void:
 	var door := _get_door("LoungeDoorA")
 	var hinge := door.get_hinge()
