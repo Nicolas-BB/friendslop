@@ -2,8 +2,8 @@ class_name TripScreen
 extends LoadingScreen
 ## The loading screen of a trip: shows the car on its way while the place loads (VG4-A).
 
-## In seconds. Enough for the car to leave and drive a little.
-const MIN_TRIP_TIME := 3.0
+## In seconds. Enough for the car to start, leave and drive a little.
+const MIN_TRIP_TIME := 4.0
 
 @onready var _view: SubViewport = $View
 @onready var _stage: TripStage = $View/TripStage
