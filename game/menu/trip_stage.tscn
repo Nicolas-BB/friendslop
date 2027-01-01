@@ -11,6 +11,10 @@
 [ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
 [ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
 [ext_resource type="Material" path="res://game/agency/furniture/lamp.tres" id="lamp"]
+[ext_resource type="AudioStream" path="res://game/sound/files/car_start.ogg" id="car_start"]
+[ext_resource type="AudioStream" path="res://game/sound/files/car_engine.ogg" id="car_engine"]
+[ext_resource type="AudioStream" path="res://game/sound/files/skid.ogg" id="skid"]
+[ext_resource type="AudioStream" path="res://game/sound/files/handbrake.ogg" id="handbrake"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.44, 0.82, 1)
@@ -100,6 +104,21 @@ fov = 42.0
 
 [node name="Car" parent="." instance=ExtResource("car")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="StartSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("car_start")
+volume_db = -3.0
+
+[node name="EngineSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("car_engine")
+
+[node name="SkidSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("skid")
+volume_db = -8.0
+
+[node name="HandbrakeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("handbrake")
+volume_db = -5.0
 
 [node name="Ground" type="Node3D" parent="."]
 

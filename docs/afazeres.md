@@ -65,7 +65,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Janela e `.exe` com o nome "PostIt" (TC4-A)
 - [x] Edição, trechos e avisos no estilo novo (UI2-A, ED1-A a ED5-A)
 - [x] Viagem de carro até a missão e a volta, com um mapa simples (L5, MS2-A a MS6-B, VG1-B a VG7-B)
-- [ ] Som de motor no carro (PR5-A)
+- [x] Som de motor no carro (PR5-A)
 - [x] Bairro grande, em blocos, no lugar da praça (NV1-A, NV2-A, NV8-A, BA1-A a BA3-A)
 - [ ] Correr com `Shift` (BA4-A)
 - [ ] Pedidos do cliente em forma de pista, conferidos pelo jogo (NV3-A a NV5-A)

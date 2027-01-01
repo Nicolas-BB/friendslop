@@ -39,6 +39,33 @@ func test_leaves_one_place_and_arrives_at_the_other() -> void:
 	assert_almost_eq(ends[1], 0.0, 0.02)
 
 
+## The key, the engine, the tires and the handbrake, each with what the car does (PR5-A).
+func test_the_sounds_follow_the_car() -> void:
+	var stage: TripStage = load("res://game/menu/trip_stage.tscn").instantiate()
+	add_child_autofree(stage)
+	stage.set_process(false)
+	stage.leave(Travel.Place.AGENCY, Travel.Place.NEIGHBORHOOD)
+	assert_true(stage._start_sound.playing)
+	stage._process(0.05)
+	assert_false(stage._engine_sound.playing, "the key is still turning")
+	assert_eq(stage._car.position.x, 0.0)
+	for i in 100:
+		stage._process(0.05)
+	assert_true(stage._engine_sound.playing)
+	assert_almost_eq(stage._engine_sound.volume_linear, TripStage.ENGINE_VOLUME.y, 0.01)
+	assert_almost_eq(stage._engine_sound.pitch_scale, TripStage.ENGINE_PITCH.y, 0.01)
+	assert_false(stage._skid_sound.playing)
+	stage.arrive()
+	while not stage._skid_sound.playing:
+		stage._process(0.05)
+	assert_between(stage._speed, 2.0, TripStage.SKID_SPEED)
+	assert_false(stage._handbrake_sound.playing, "still moving")
+	while not stage._has_arrived:
+		stage._process(0.05)
+	assert_true(stage._handbrake_sound.playing)
+	assert_almost_eq(stage._engine_sound.volume_linear, 0.0, 0.01)
+
+
 func test_waits_for_the_others_before_and_after_the_change() -> void:
 	var before := get_tree().current_scene
 	var screen := _open()

@@ -20,6 +20,12 @@ Os arquivos estão em `game/sound/files/`. Cada um veio da prévia pública do s
 | Arremesso | `throw.ogg` | [Whoosh #1](https://freesound.org/s/427823/) | Kinoton | CC0 |
 | Beber | `drink.ogg` | [Drink / Drinking liquid](https://freesound.org/s/445970/) | Breviceps | CC0 |
 | Bipe da filmadora | `beep.ogg` | [DSLR Beep](https://freesound.org/s/740670/) | qubodup | CC0 |
+| Partida do carro | `car_start.ogg` | [Car_StartDriveAway.aif](https://freesound.org/s/119829/) | kbnevel | CC0 |
+| Motor do carro | `car_engine.ogg` | [Sedan engine loop](https://freesound.org/s/748027/) | Dmitry_mansurev64 | CC0 |
+| Freio de mão | `handbrake.ogg` | [Handbrake.wav](https://freesound.org/s/173007/) | ninebilly | CC0 |
+| Derrapagem | `skid.ogg` | [tire_skid_02](https://freesound.org/s/774265/) | loganzsound | CC0 |
+
+A partida junta dois pedaços do original, a chave girando e a arrancada, sem a espera entre eles. O motor repete um trecho de 8 segundos, com o fim emendado no começo, e fica mais agudo quanto mais rápido o carro anda. Os quatro sons do carro só tocam na viagem, em `game/menu/trip_stage.tscn`.
 
 ## Um objeto novo
 
