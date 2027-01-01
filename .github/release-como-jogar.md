@@ -50,6 +50,7 @@ Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, c
 | Ação | Tecla |
 |---|---|
 | Andar | W A S D |
+| Correr (bater em algo duro ou num colega derruba) | Segurar Shift |
 | Olhar | Mouse |
 | Pular | Espaço |
 | Pegar um objeto ou um amigo caído | Segurar o botão esquerdo do mouse |

@@ -139,6 +139,20 @@ func test_walking_against_someone_only_pushes(
 	assert_gt(guest_player.position.x, host_player.position.x, "does not go through")
 
 
+func test_running_into_someone_knocks_both_down(
+	params: Array = use_parameters([[true, 0], [false, 0], [true, 6], [false, 6]])
+) -> void:
+	await connect_both(params[1])
+	var runner := host_player if params[0] else guest_player
+	var victim := guest_player if params[0] else host_player
+	Input.action_press("run")
+	await _walk_into(runner, victim, 3.5, 40)
+	Input.action_release("run")
+	await play(20)
+	assert_false(runner.is_standing())
+	assert_false(victim.is_standing())
+
+
 func test_who_is_pushed_and_caught_again_stays_up() -> void:
 	await connect_both()
 	await _walk_into(guest_player, host_player, 0.75, 10)

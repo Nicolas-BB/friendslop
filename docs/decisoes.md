@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA e as FI, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA, as FI e as CO, de 2026-12-31.
 
 ## Base do jogo
 
@@ -238,6 +238,11 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | BA4-A | `Shift` corre. O boneco balança mais e cai se bater em alguma coisa. Vem num PR próprio. |
 | FI1-A | O anúncio é assistido na agência: o envio leva todos de volta, sentados no sofá em frente à TV. Só nessa hora o bairro também fica carregado, escondido (exceção à VG1-B). |
 | FI2-A | Qualquer um pode enviar, mas todos precisam confirmar, porque a chance é uma só. |
+| CO1-A | A corrida vai a 7 m/s. Andar continua a 4,5. |
+| CO2-A | Correr contra parede, móvel fixo ou objeto pesado derruba. Os objetos leves saem voando. |
+| CO3-A | Correr contra um colega derruba os dois. |
+| CO4-A | Não há fôlego: o risco de cair é o preço de correr. |
+| CO5-A | Dá para correr com coisas leves na mão, inclusive a filmadora. Cair derruba o que se carrega. |
 
 ## Identidade visual
 

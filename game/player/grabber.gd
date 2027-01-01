@@ -171,6 +171,11 @@ func is_holding_near() -> bool:
 	return held != null and not held is Camcorder and held.mass < LIGHT_MASS
 
 
+## True with nothing that is too heavy to run with (CO5-A).
+func has_light_hands() -> bool:
+	return held == null or held is Camcorder or is_holding_near()
+
+
 func uses_one_hand() -> bool:
 	return is_holding_near() and held_radius < SMALL_RADIUS
 

@@ -67,7 +67,7 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Viagem de carro até a missão e a volta, com um mapa simples (L5, MS2-A a MS6-B, VG1-B a VG7-B)
 - [x] Som de motor no carro (PR5-A)
 - [x] Bairro grande, em blocos, no lugar da praça (NV1-A, NV2-A, NV8-A, BA1-A a BA3-A)
-- [ ] Correr com `Shift` (BA4-A)
+- [x] Correr com `Shift` (BA4-A, CO1-A a CO5-A)
 - [ ] Pedidos do cliente em forma de pista, conferidos pelo jogo (NV3-A a NV5-A)
 - [ ] Envio para o cliente, a cena da TV e as estrelas (NV6, FI1-A, FI2-A)
 - [ ] Interações do bairro (PR3-A, PR4, NV7)

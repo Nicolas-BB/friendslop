@@ -2,7 +2,7 @@ class_name PlayerShove
 extends Node
 ## What happens to the player of this PC when someone else bumps into them (B1-A). Walking
 ## against them only pushes. Jumping on them, or throwing a fallen body at them, knocks
-## them down (W2-A, W6).
+## them down (W2-A, W6). Running into them knocks both down (CO3-A).
 ##
 ## Each PC only moves its own player, so each one works out only its own half of a bump.
 
@@ -80,7 +80,13 @@ func step() -> void:
 			if other not in were_close:
 				var jumped := not other.is_grounded()
 				is_hit = jumped and _get_hit_speed(other, direction) >= JUMP_SPEED
-				if (other.velocity - _player.velocity).dot(direction) >= BUMP_SPEED:
+				# Each PC looks at who runs on both sides, so both fall.
+				var closing_speed := (other.velocity - _player.velocity).dot(direction)
+				var run_speed := maxf(
+					other.velocity.dot(direction), -_player.velocity.dot(direction)
+				)
+				is_hit = is_hit or minf(run_speed, closing_speed) >= Player.CRASH_SPEED
+				if closing_speed >= BUMP_SPEED:
 					_reactions.get_scared()
 		if is_hit and _player.is_standing():
 			_player.velocity += other.velocity * KNOCK_CARRY
