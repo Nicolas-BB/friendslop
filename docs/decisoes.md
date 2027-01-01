@@ -1,6 +1,6 @@
 # Decisões
 
-O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA, as FI e as CO, de 2026-12-31.
+O que já foi decidido, com o código usado na conversa. Os códigos aparecem também nos comentários do código e nunca são renumerados. São de 2026-12-30, menos a L9, a BC4, as EF, as AG, as MP, as GA, a PX1, as CS, as RF, as PS, as PI, as PB, as CA, as UI, as ME, as CB, as TP, as TC, as ED, as MS, as VG, as PR, as NV, as BA, as FI, as CO e as PE, de 2026-12-31.
 
 ## Base do jogo
 
@@ -243,6 +243,31 @@ O que já foi decidido, com o código usado na conversa. Os códigos aparecem ta
 | CO3-A | Correr contra um colega derruba os dois. |
 | CO4-A | Não há fôlego: o risco de cair é o preço de correr. |
 | CO5-A | Dá para correr com coisas leves na mão, inclusive a filmadora. Cair derruba o que se carrega. |
+| PE1-A | Cada pedido esconde de 2 a 3 partes: um objeto, um lugar e uma ação. |
+| PE2-A | Tudo precisa aparecer na imagem, junto, por pelo menos 1 segundo e sem parede na frente. |
+| PE3-A | Os pedidos ficam num papel que cada jogador abre com uma tecla, em qualquer lugar do mapa. |
+| PE4-A | São 12 pedidos para começar. |
+| PE5-A | Os pedidos mudam a cada viagem até o bairro. |
+| PE6 | A lista e o tom das pistas, na tabela abaixo. O pato que já começava no lago saiu de lá, e o pedido 7 não é sorteado para quem joga sozinho. |
+| PE7-A | A tecla `P` abre e fecha o papel. |
+| PE8-A | A ordem não importa: cada pedido precisa aparecer numa cena do comercial. |
+
+Os pedidos (PE6). O jogador só lê a pista:
+
+| Nº | Pista | O que precisa aparecer |
+|---|---|---|
+| 1 | Quero frescor nas alturas! | Alguém bebendo a lata num telhado |
+| 2 | Nosso patinho merece férias. | O pato no lago do parque |
+| 3 | Um produto de tirar o fôlego. | Alguém caído na quadra, com a bola |
+| 4 | O café de quem constrói o futuro. | A caneca no alto da obra |
+| 5 | Trabalhe onde quiser! | A cadeira de escritório ao lado da fonte |
+| 6 | Segurança até na hora da música. | O cone no coreto |
+| 7 | Um amigo para carregar você. | Alguém carregando um colega caído no parque |
+| 8 | Tecnologia que decola. | O gabinete do PC no ar, jogado de um telhado |
+| 9 | Sonhe alto. | Alguém caído num telhado, com a almofada |
+| 10 | Tão rápido que ninguém viu. | Alguém correndo no beco com a lata na mão |
+| 11 | Sinta-se em casa até nas compras. | O pufe dentro do mercadinho |
+| 12 | Nossos preços estão pulando! | Alguém pulando no mercadinho, com uma caixa |
 
 ## Identidade visual
 

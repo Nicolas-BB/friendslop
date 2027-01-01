@@ -25,6 +25,10 @@ A filmadora vai junto. Cada lugar guarda os próprios trechos e o próprio comer
 
 São nove áreas separadas por ruas: obra, prédios, quadra, mercadinho, praça, parque, beco, casas e a chegada, onde fica o carro. Dá para **entrar nos prédios e subir até o telhado**. Não há mapa na tela: siga as **placas das esquinas**, o guindaste e a caixa-d'água.
 
+### Os pedidos do cliente
+
+No bairro, aperte **P** para ler os três pedidos do cliente. Cada um é uma **pista**: descubram que objeto, lugar ou ação ele quer, e gravem uma cena para cada pedido, em qualquer ordem. Tudo precisa **aparecer na imagem ao mesmo tempo**, por pelo menos 1 segundo. Os pedidos mudam a cada viagem.
+
 ### Roupa e tela cheia
 
 A roupa do boneco muda em **Personalizar**, no menu inicial, ou no guarda-roupa da agência, e só vale depois de **Salvar personagem**. A **tela cheia** fica em **Opções** e no menu do **Esc**.
@@ -63,6 +67,7 @@ Com fone de ouvido, o som do jogo não entra no microfone. Se a voz não sair, c
 | Assistir aos trechos (X apaga) | R |
 | Usar o computador, o notebook ou o guarda-roupa | E perto dele |
 | Entrar no carro e sair | E mirando nele |
+| Ler os pedidos do cliente, no bairro | P |
 | Ver o boneco de fora | V |
 | Lista de jogadores | Segurar Tab |
 | Menu, volume, microfone e tela cheia | Esc |

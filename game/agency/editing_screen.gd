@@ -89,7 +89,6 @@ func _ready() -> void:
 	$Window/EndCard/Brand.text = EditingComputer.BRAND
 	$Window/EndCard/Slogan.text = EditingComputer.SLOGAN
 	$Window/EndCard/Client.text = EditingComputer.CLIENT
-	_briefing.text = _get_briefing_text()
 	_play_button.pressed.connect(play)
 	_back_button.pressed.connect(close)
 	_pause_button.pressed.connect(_toggle_pause)
@@ -186,6 +185,7 @@ func open(computer: EditingComputer) -> void:
 func _show_window(computer: EditingComputer) -> void:
 	_computer = computer
 	_voice = computer.owner.get_node("VoiceSync")
+	_briefing.text = computer.briefing
 	if not _computer.changed.is_connected(_on_computer_changed):
 		_computer.changed.connect(_on_computer_changed)
 	# The window takes the mouse, so the player would never let go.
@@ -628,7 +628,7 @@ func _update_texts() -> void:
 				content += " · mudo"
 			elif _computer.volumes[i] < 1.0:
 				content += " · %d%%" % roundi(_computer.volumes[i] * 100.0)
-		slot.show_content("%d. %s" % [i + 1, EditingComputer.SCENES[i]], content, picture)
+		slot.show_content("%d. %s" % [i + 1, _computer.scene_names[i]], content, picture)
 		slot.button_pressed = i == _scene
 	_update_volume()
 	_show_clock()
@@ -653,7 +653,7 @@ func _update_texts() -> void:
 	else:
 		var empty := _find_empty_scene()
 		_status.text = (
-			"Arraste um trecho até a cena %d: %s" % [empty + 1, EditingComputer.SCENES[empty]]
+			"Arraste um trecho até a cena %d: %s" % [empty + 1, _computer.scene_names[empty]]
 		)
 
 
@@ -664,13 +664,6 @@ func _update_volume() -> void:
 		return
 	_stage.volume = _get_volume()
 	_volume.set_value_no_signal(_get_volume() if _selected == null else _selected.volume)
-
-
-func _get_briefing_text() -> String:
-	return (
-		"Cliente: %s\n\nProduto: %s\n\n“%s”"
-		% [EditingComputer.CLIENT, EditingComputer.PRODUCT, EditingComputer.REQUEST]
-	)
 
 
 func _format_length(clip: Clip) -> String:
