@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://game/props/cushion.tscn" id="cushion"]
 [ext_resource type="PackedScene" path="res://game/props/rubber_duck.tscn" id="duck"]
 [ext_resource type="PackedScene" path="res://game/props/mug.tscn" id="mug"]
+[ext_resource type="Script" path="res://game/missions/requests/client_requests.gd" id="requests_script"]
+[ext_resource type="PackedScene" path="res://game/missions/requests/request_paper.tscn" id="request_paper"]
 
 [node name="Main" instance=ExtResource("room")]
 
@@ -26,6 +28,11 @@ destination = 0
 
 [node name="EditingComputer" parent="." instance=ExtResource("notebook")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.06, 40)
+
+[node name="ClientRequests" type="Node" parent="."]
+script = ExtResource("requests_script")
+
+[node name="RequestPaper" parent="." instance=ExtResource("request_paper")]
 
 [node name="Camcorder" parent="Props" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.41, 37.5)
@@ -111,8 +118,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.28, -41)
 [node name="CourtCan" parent="Props" instance=ExtResource("can")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 1.96, -29)
 
-[node name="LakeDuck" parent="Props" instance=ExtResource("duck")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0.15, -7)
+[node name="TowerDuck" parent="Props" instance=ExtResource("duck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.15, -47)
 
 [node name="GazeboCushion" parent="Props" instance=ExtResource("cushion")]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 44, 0.2, 9)

@@ -42,6 +42,9 @@ var chosen: Array[Clip] = [null, null, null]
 ## stays when the clip is changed.
 var volumes: Array[float] = [1.0, 1.0, 1.0]
 var effects: Array[RecordedEffect] = []
+## What the note of the client says. Each mission writes its own.
+var briefing := "Cliente: %s\n\nProduto: %s\n\n“%s”" % [CLIENT, PRODUCT, REQUEST]
+var scene_names: Array[String] = SCENES.duplicate()
 
 
 ## Every clip recorded by the camcorders of the agency.
