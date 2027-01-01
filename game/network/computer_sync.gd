@@ -41,6 +41,33 @@ func _ready() -> void:
 	_computer.effect_changed.connect(_on_effect_changed)
 	_computer.effect_erased.connect(_on_effect_erased)
 	_computer.premiere_asked.connect(_on_premiere_asked)
+	if multiplayer.is_server():
+		_unpack(Session.travel.get_work())
+
+
+## Host only: what was made in this place, to be here again when everyone comes back. A
+## recording ends now.
+func pack() -> RoomWork:
+	_recorder.stop()
+	var work := RoomWork.new()
+	work.clips = _recorder.clips
+	work.last_clip_id = _recorder.last_id
+	work.chosen = _computer.chosen
+	work.volumes = _computer.volumes
+	work.effects = _computer.effects
+	work.last_effect_id = _last_effect_id
+	return work
+
+
+func _unpack(work: RoomWork) -> void:
+	if work == null:
+		return
+	_recorder.clips = work.clips
+	_recorder.last_id = work.last_clip_id
+	_computer.chosen = work.chosen
+	_computer.volumes = work.volumes
+	_computer.effects = work.effects
+	_last_effect_id = work.last_effect_id
 
 
 func _physics_process(_delta: float) -> void:

@@ -23,8 +23,6 @@ O que falta fazer, em ordem. A lista muda junto com o código, no mesmo PR.
 - [x] Filmadora e gravação em rede, logo depois dos sons do jogo e antes da voz no trecho (FR2-A a FR7-A)
 - [x] Montagem e comercial assistidos juntos (CR1-A a CR4-A)
 - [x] Boneco com as mãos no teclado enquanto usa o computador (CR5-B, MT1-A a MT3-A)
-- [ ] Escolha da missão no PC da agência (L5)
-- [ ] Carro que leva à missão, com o carregamento e o corte da viagem (L5)
 
 ## Agora: som
 
@@ -66,7 +64,9 @@ O estilo está em [identidade-visual.md](identidade-visual.md).
 - [x] Tela de carregamento ao abrir o jogo e ao entrar na sala (UI7, ME7-A, TC1-A a TC3-A)
 - [x] Janela e `.exe` com o nome "PostIt" (TC4-A)
 - [x] Edição, trechos e avisos no estilo novo (UI2-A, ED1-A a ED5-A)
-- [ ] Missão: escolher no PC, entrar no carro e chegar a outro mapa (L5)
+- [x] Viagem de carro até a missão e a volta, com um mapa simples (L5, MS2-A a MS6-B, VG1-B a VG7-B)
+- [ ] Cenário da praça com o quiosque (MS1-A)
+- [ ] Escolha da missão no PC da agência (L5)
 
 ## Ideias para depois
 

@@ -4,6 +4,8 @@ extends CanvasLayer
 ## another thread, so the bar keeps moving. It stays over everything until the new scene had
 ## time to draw, because the first frames of a scene are the slowest.
 
+## The new scene is there, still covered.
+signal changed
 ## The new scene is on the screen, and this is about to leave.
 signal opened
 
@@ -22,18 +24,24 @@ const TIPS: Array[String] = [
 	"Na montagem, grave *efeitos sonoros* com o seu microfone.",
 	"Passe no *guarda-roupa* antes de gravar.",
 ]
+const WAITING := "Esperando os colegas…"
 
+## In a trip, [Travel] holds each of these until it is time.
+var can_change := true
+var can_open := true
+var _min_time := MIN_TIME
 var _path := ""
 var _time := 0.0
 
 @onready var _tip: RichTextLabel = %Tip
 @onready var _bar: ProgressBar = %Bar
 @onready var _percent: Label = %Percent
+@onready var _doing: Label = %Doing
 
 
 ## Covers the game and changes to the scene in [param path] when it is ready.
-static func open(tree: SceneTree, path: String) -> LoadingScreen:
-	var screen: LoadingScreen = (load(SCENE) as PackedScene).instantiate()
+static func open(tree: SceneTree, path: String, scene := SCENE) -> LoadingScreen:
+	var screen: LoadingScreen = (load(scene) as PackedScene).instantiate()
 	screen._path = path
 	# The root cannot take anyone while the first scene is still coming in.
 	tree.root.add_child.call_deferred(screen)
@@ -59,15 +67,18 @@ func _process(delta: float) -> void:
 	_time += delta
 	var progress := []
 	var status := ResourceLoader.load_threaded_get_status(_path, progress)
-	_show_progress(minf(progress[0], _time / MIN_TIME))
-	if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS and _time >= MIN_TIME:
+	_show_progress(minf(progress[0], _time / _min_time))
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS or _time < _min_time:
+		return
+	if can_change:
 		_change_scene()
+	else:
+		_doing.text = WAITING
 
 
-## The keys would still reach the screen below.
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		get_viewport().set_input_as_handled()
+## The keys and the mouse would still reach what is below.
+func _input(_event: InputEvent) -> void:
+	get_viewport().set_input_as_handled()
 
 
 func _show_progress(progress: float) -> void:
@@ -80,5 +91,16 @@ func _change_scene() -> void:
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(_path))
 	for i in HIDDEN_FRAMES:
 		await get_tree().process_frame
+	changed.emit()
+	if not can_open:
+		_doing.text = WAITING
+	while not can_open:
+		await get_tree().process_frame
+	await _finish()
 	opened.emit()
 	queue_free()
+
+
+## What still has to be seen before the new scene.
+func _finish() -> void:
+	pass

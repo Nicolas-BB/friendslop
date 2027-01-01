@@ -38,6 +38,19 @@ var id := 1
 ## The players of the other PCs. Only the one of this PC knows them.
 var others: Array[Player] = []
 var is_in_menu := false
+## Inside the [Car], where nobody is seen and nothing touches them. [CarSync] changes it.
+var is_riding := false:
+	set(value):
+		if is_riding == value:
+			return
+		is_riding = value
+		velocity = Vector3.ZERO
+		push_velocity = Vector3.ZERO
+		$Body.visible = not is_riding
+		($Collision as CollisionShape3D).disabled = is_riding
+		if is_local:
+			_grabber.release()
+			$Interface.visible = not is_riding
 ## Changed with [method wear].
 var outfit := Outfit.new(0, 1)
 ## The speed before the contacts took some of it away, which is what pushes the props.
@@ -80,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if _operator.is_framing():
 			_operator.frame(event.screen_relative)
-		elif is_standing():
+		elif is_standing() and not is_riding:
 			_look(event.screen_relative)
 
 
@@ -90,10 +103,12 @@ func is_standing() -> bool:
 
 
 ## False also while framing with the camera on the tripod, watching the clips, using the
-## computer or the wardrobe, or in the pause menu, when the player stands still.
+## computer or the wardrobe, in the car, in the pause menu or while a place opens, when the
+## player stands still.
 func can_act() -> bool:
 	var has_window := _viewer.is_open() or _editing.is_open() or _wardrobe.is_open()
-	var is_busy := _operator.is_framing() or has_window or is_in_menu
+	var is_away := is_in_menu or is_riding or Session.travel.is_covering()
+	var is_busy := _operator.is_framing() or has_window or is_away
 	return is_standing() and not is_busy
 
 
@@ -132,6 +147,8 @@ func push_ahead(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_riding:
+		return
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif can_act() and Input.is_action_just_pressed("jump"):

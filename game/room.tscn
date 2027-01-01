@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://game/camcorder/camcorder.tscn" id="camcorder"]
+[ext_resource type="Script" path="res://game/sound/room_sounds.gd" id="room_sounds"]
+[ext_resource type="Script" path="res://game/network/computer_sync.gd" id="computer_sync"]
+[ext_resource type="Script" path="res://game/network/voice_sync.gd" id="voice_sync"]
+[ext_resource type="Texture2D" path="res://game/sound/microphone.svg" id="microphone"]
+[ext_resource type="Script" path="res://game/sound/prop_sounds.gd" id="prop_sounds"]
+[ext_resource type="Script" path="res://game/network/room_sync.gd" id="room_sync"]
+[ext_resource type="Script" path="res://game/network/camcorder_sync.gd" id="camcorder_sync"]
+[ext_resource type="Script" path="res://game/network/car_sync.gd" id="car_sync"]
+[ext_resource type="Script" path="res://game/network/room_beacon.gd" id="room_beacon"]
+[ext_resource type="PackedScene" path="res://game/menu/player_list.tscn" id="player_list"]
+[ext_resource type="PackedScene" path="res://game/agency/car_panel.tscn" id="car_panel"]
+[ext_resource type="PackedScene" path="res://game/menu/pause_menu.tscn" id="pause_menu"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.36, 0.44, 0.82, 1)
+sky_horizon_color = Color(0.98, 0.72, 0.66, 1)
+sky_curve = 0.2
+ground_bottom_color = Color(0.6, 0.5, 0.6, 1)
+ground_horizon_color = Color(0.98, 0.72, 0.66, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.92, 0.82, 0.92, 1)
+ambient_light_energy = 0.5
+reflected_light_source = 1
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Camcorder" parent="Props" instance=ExtResource("camcorder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.35, 1.6)
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="RoomSounds" type="Node3D" parent="."]
+script = ExtResource("room_sounds")
+
+[node name="PropSounds" type="Node" parent="."]
+script = ExtResource("prop_sounds")
+
+[node name="RoomSync" type="Node" parent="."]
+script = ExtResource("room_sync")
+
+[node name="CamcorderSync" type="Node" parent="."]
+script = ExtResource("camcorder_sync")
+
+[node name="ComputerSync" type="Node" parent="."]
+script = ExtResource("computer_sync")
+
+[node name="VoiceSync" type="Node" parent="."]
+script = ExtResource("voice_sync")
+
+[node name="Icon" type="CanvasLayer" parent="VoiceSync"]
+layer = 30
+visible = false
+
+[node name="Picture" type="TextureRect" parent="VoiceSync/Icon"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -72.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = ExtResource("microphone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CarSync" type="Node" parent="."]
+script = ExtResource("car_sync")
+
+[node name="RoomBeacon" type="Node" parent="."]
+script = ExtResource("room_beacon")
+
+[node name="PlayerList" parent="." instance=ExtResource("player_list")]
+
+[node name="CarPanel" parent="." instance=ExtResource("car_panel")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]

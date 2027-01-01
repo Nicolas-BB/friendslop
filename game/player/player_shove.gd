@@ -65,6 +65,8 @@ func step() -> void:
 	_close = []
 	_remember_walks()
 	for other in _player.others:
+		if other.is_riding:
+			continue
 		var gap := _player.position - other.position
 		var apart := Vector3(gap.x, 0.0, gap.z)
 		var distance := apart.length()

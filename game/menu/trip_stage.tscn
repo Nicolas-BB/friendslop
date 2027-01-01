@@ -1,0 +1,366 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/menu/trip_stage.gd" id="stage"]
+[ext_resource type="Script" path="res://game/shapes/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://game/agency/car.tscn" id="car"]
+[ext_resource type="Texture2D" path="res://game/agency/building_windows.svg" id="windows"]
+[ext_resource type="Texture2D" path="res://game/agency/logo_letters.svg" id="letters"]
+[ext_resource type="Material" path="res://game/agency/furniture/charcoal.tres" id="charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/soft_charcoal.tres" id="soft_charcoal"]
+[ext_resource type="Material" path="res://game/agency/furniture/green.tres" id="green"]
+[ext_resource type="Material" path="res://game/agency/furniture/white.tres" id="white"]
+[ext_resource type="Material" path="res://game/agency/furniture/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://game/agency/furniture/lamp.tres" id="lamp"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.36, 0.44, 0.82, 1)
+sky_horizon_color = Color(0.98, 0.72, 0.66, 1)
+sky_curve = 0.2
+ground_bottom_color = Color(0.6, 0.5, 0.6, 1)
+ground_horizon_color = Color(0.98, 0.72, 0.66, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.92, 0.82, 0.92, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 1
+
+[sub_resource type="StandardMaterial3D" id="asphalt"]
+albedo_color = Color(0.33, 0.3, 0.38, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="sidewalk"]
+albedo_color = Color(0.72, 0.65, 0.7, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.5, 0.78, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="purple"]
+albedo_color = Color(0.62, 0.52, 0.76, 1)
+albedo_texture = ExtResource("windows")
+roughness = 1.0
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="pink"]
+albedo_color = Color(0.9, 0.6, 0.6, 1)
+albedo_texture = ExtResource("windows")
+roughness = 1.0
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.95, 0.82, 0.66, 1)
+albedo_texture = ExtResource("windows")
+roughness = 1.0
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+
+[sub_resource type="SphereMesh" id="tree_top"]
+material = SubResource("grass")
+radius = 1.2
+height = 2.2
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="trunk"]
+material = ExtResource("wood")
+top_radius = 0.13
+bottom_radius = 0.18
+height = 1.6
+radial_segments = 12
+rings = 1
+
+[node name="TripStage" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("stage")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8480, 0.2809, -0.4495, 0, 0.8480, 0.5300, 0.5300, -0.4495, 0.7191, 0, 8, 0)
+light_color = Color(1, 0.8, 0.62, 1)
+light_energy = 0.5
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="View" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9945, 0.1045, 0, -0.1045, 0.9945, 0, 2.5, 9.6)
+current = true
+fov = 42.0
+
+[node name="Car" parent="." instance=ExtResource("car")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Road" type="StaticBody3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 2)
+script = ExtResource("block")
+size = Vector3(140, 0.2, 10)
+material = SubResource("asphalt")
+is_solid = false
+
+[node name="Sidewalk" type="StaticBody3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -4.5)
+script = ExtResource("block")
+size = Vector3(140, 0.24, 3)
+material = SubResource("sidewalk")
+is_solid = false
+
+[node name="Grass" type="StaticBody3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
+script = ExtResource("block")
+size = Vector3(140, 0.2, 60)
+material = SubResource("grass")
+is_solid = false
+
+[node name="Street" type="Node3D" parent="."]
+
+[node name="LineA" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="LineB" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="LineC" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="LineD" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="LineE" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="LineF" type="StaticBody3D" parent="Street" groups=["road"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.005, 2)
+script = ExtResource("block")
+size = Vector3(2, 0.02, 0.16)
+material = ExtResource("white")
+is_solid = false
+
+[node name="BuildingA" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4.5, -11)
+script = ExtResource("block")
+size = Vector3(7, 9, 6)
+material = SubResource("purple")
+is_solid = false
+
+[node name="BuildingB" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, -11.5)
+script = ExtResource("block")
+size = Vector3(6, 6, 6)
+material = SubResource("cream")
+is_solid = false
+
+[node name="BuildingC" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -12)
+script = ExtResource("block")
+size = Vector3(7, 11, 6)
+material = SubResource("pink")
+is_solid = false
+
+[node name="BuildingD" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.4, -11)
+script = ExtResource("block")
+size = Vector3(5.5, 6.8, 6)
+material = SubResource("purple")
+is_solid = false
+
+[node name="TreeA" type="MeshInstance3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 2.4, -6.4)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Street/TreeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
+
+[node name="TreeB" type="MeshInstance3D" parent="Street"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -4, 2.8, -7.5)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Street/TreeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
+
+[node name="TreeC" type="MeshInstance3D" parent="Street"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.4, 2.2, -6.6)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Street/TreeC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
+
+[node name="TreeD" type="MeshInstance3D" parent="Street"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 20.5, 2.6, -7)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Street/TreeD"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
+
+[node name="PoleA" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -3.5)
+script = ExtResource("block")
+size = Vector3(0.12, 4, 0.12)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="Light" type="StaticBody3D" parent="Street/PoleA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.35)
+script = ExtResource("block")
+size = Vector3(0.24, 0.14, 0.8)
+material = ExtResource("lamp")
+radius = 0.05
+is_solid = false
+
+[node name="PoleB" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, -3.5)
+script = ExtResource("block")
+size = Vector3(0.12, 4, 0.12)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="Light" type="StaticBody3D" parent="Street/PoleB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.35)
+script = ExtResource("block")
+size = Vector3(0.24, 0.14, 0.8)
+material = ExtResource("lamp")
+radius = 0.05
+is_solid = false
+
+[node name="Agency" type="Node3D" parent="."]
+
+[node name="Building" type="StaticBody3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -9)
+script = ExtResource("block")
+size = Vector3(11, 7, 5)
+material = ExtResource("soft_charcoal")
+radius = 0.12
+is_solid = false
+
+[node name="Gate" type="StaticBody3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.45, -6.48)
+script = ExtResource("block")
+size = Vector3(4, 2.7, 0.1)
+material = ExtResource("lamp")
+is_solid = false
+
+[node name="GateTop" type="StaticBody3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.9, -6.35)
+script = ExtResource("block")
+size = Vector3(4.4, 0.24, 0.4)
+material = ExtResource("charcoal")
+radius = 0.05
+is_solid = false
+
+[node name="Door" type="StaticBody3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.3, -6.48)
+script = ExtResource("block")
+size = Vector3(2, 2.4, 0.1)
+material = ExtResource("lamp")
+is_solid = false
+
+[node name="Awning" type="StaticBody3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.75, -6)
+script = ExtResource("block")
+size = Vector3(2.8, 0.2, 1.2)
+material = ExtResource("green")
+radius = 0.06
+is_solid = false
+
+[node name="Letters" type="Sprite3D" parent="Agency"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 4.6, -6.42)
+pixel_size = 0.006
+texture = ExtResource("letters")
+
+[node name="Plaza" type="Node3D" parent="."]
+
+[node name="Paving" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -11)
+script = ExtResource("block")
+size = Vector3(13, 0.2, 10)
+material = SubResource("sidewalk")
+is_solid = false
+
+[node name="Counter" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -8.4)
+script = ExtResource("block")
+size = Vector3(4, 1.1, 0.7)
+material = ExtResource("wood")
+radius = 0.05
+is_solid = false
+
+[node name="Back" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.4)
+script = ExtResource("block")
+size = Vector3(4, 2.6, 0.2)
+material = ExtResource("white")
+is_solid = false
+
+[node name="PostA" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.4, -8.2)
+script = ExtResource("block")
+size = Vector3(0.14, 2.6, 0.14)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="PostB" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.4, -8.2)
+script = ExtResource("block")
+size = Vector3(0.14, 2.6, 0.14)
+material = ExtResource("charcoal")
+is_solid = false
+
+[node name="Roof" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -9.1)
+script = ExtResource("block")
+size = Vector3(4.8, 0.3, 3.4)
+material = ExtResource("green")
+radius = 0.1
+is_solid = false
+
+[node name="TreeA" type="MeshInstance3D" parent="Plaza"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -5, 3, -9)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Plaza/TreeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
+
+[node name="TreeB" type="MeshInstance3D" parent="Plaza"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 4.8, 2.6, -8.4)
+mesh = SubResource("tree_top")
+
+[node name="Trunk" type="MeshInstance3D" parent="Plaza/TreeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("trunk")
